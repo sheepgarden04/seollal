@@ -1,0 +1,33 @@
+{
+  "flags": [
+    {
+      "id": "ignored_intercom_day3",
+      "description": "3시 이후 인터폰을 무시했다",
+      "day": 3,
+      "unlocks": ["intercom_whisper"]
+    },
+    {
+      "id": "checked_b13_location",
+      "description": "B-13 위치를 직접 확인했다",
+      "day": 3,
+      "unlocks": ["b13_empty_space_sound"]
+    },
+    {
+      "id": "wrote_contradictory_log",
+      "description": "일지에 모순되는 내용을 적었다",
+      "day": 3,
+      "unlocks": ["log_auto_edit"]
+    },
+    {
+      "id": "realized_senior_absent",
+      "description": "선임의 기록이 없다는 것을 느꼈다",
+      "day": 4,
+      "requires": ["met_senior", "senior_log_missing"]
+    },
+    {
+      "id": "company_coverup_hint",
+      "description": "회사의 과거 사고 은폐 흔적을 발견했다",
+      "day": 4
+    }
+  ]
+}

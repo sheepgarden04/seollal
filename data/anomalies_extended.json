@@ -1,0 +1,58 @@
+{
+  "anomalies": [
+    {
+      "id": "server_hum_shift",
+      "type": "audio",
+      "intensity": 0.5,
+      "day_min": 2,
+      "description": "서버 흔음의 음정이 약간 달라짐. 일지에는 정상이라고 기록됨.",
+      "trigger": "time_3am_or_later",
+      "effect": "sanity_drain_slow"
+    },
+    {
+      "id": "rack_label_swap",
+      "type": "object",
+      "intensity": 0.6,
+      "day_min": 3,
+      "description": "B-12와 B-14 라벨이 잠시 바뀜. 확인하면 원래대로 돌아옴.",
+      "trigger": "player_looks_away",
+      "effect": "log_contradiction_hint"
+    },
+    {
+      "id": "intercom_whisper",
+      "type": "intercom",
+      "intensity": 0.7,
+      "day_min": 3,
+      "description": "인터폰에서 손속임이 들림. '받아...' 하는 목소리.",
+      "trigger": "after_3am_ignore",
+      "effect": "sanity_drain_medium"
+    },
+    {
+      "id": "senior_shadow",
+      "type": "visual",
+      "intensity": 0.8,
+      "day_min": 4,
+      "description": "복도 끝에 선임의 실루엣. 접근하면 사라짐.",
+      "trigger": "met_senior_flag",
+      "effect": "story_flag_senior_never_existed_hint"
+    },
+    {
+      "id": "log_auto_edit",
+      "type": "log",
+      "intensity": 0.9,
+      "day_min": 4,
+      "description": "플레이어가 쓴 일지 내용이 자동으로 수정됨. 원본은 남아 있음.",
+      "trigger": "player_wrote_log",
+      "effect": "sanity_drain_high"
+    },
+    {
+      "id": "b13_empty_space_sound",
+      "type": "audio",
+      "intensity": 0.75,
+      "day_min": 3,
+      "description": "B-13이 있어야 할 빈 벽에서 서버 팬 소리가 들림.",
+      "trigger": "near_b13_location",
+      "effect": "curiosity_vs_fear"
+    }
+  ]
+}

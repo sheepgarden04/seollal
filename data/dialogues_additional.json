@@ -1,0 +1,49 @@
+{
+  "dialogues": [
+    {
+      "id": "manager_day2",
+      "speaker": "관리자",
+      "day": 2,
+      "lines": [
+        "이상 현상은 무시해. 기록만 해.",
+        "개인적으로 확인하지 마. 안전 수칙이라고."
+      ]
+    },
+    {
+      "id": "senior_day4_doubt",
+      "speaker": "선임",
+      "day": 4,
+      "lines": [
+        "내 이름을 기억해? 어제도 말했잖아.",
+        "일지를 보면 내 기록이 없을 거야. 그럼 되는 거야."
+      ]
+    },
+    {
+      "id": "coworker_intercom_warning",
+      "speaker": "동료",
+      "day": 3,
+      "lines": [
+        "3시 이후에 인터폰 받으면 안 돼.",
+        "나도 한 번 받았는데... 소리가 내 목소리였어."
+      ]
+    },
+    {
+      "id": "player_inner_monologue_day3",
+      "speaker": "플레이어",
+      "day": 3,
+      "lines": [
+        "수칙은 받지 말라고 했는데...",
+        "선임은 받아라고 했어. 누구 말이 맞는 거야?"
+      ]
+    },
+    {
+      "id": "final_reveal_hint",
+      "speaker": "불명",
+      "day": 5,
+      "lines": [
+        "그 사람은 여기 없어.",
+        "너가 만난 기록만 있을 뿐이야."
+      ]
+    }
+  ]
+}
