@@ -1,0 +1,34 @@
+{
+  "anomalies": [
+    {
+      "id": "temp_drop_b13",
+      "type": "environmental",
+      "intensity": 0.65,
+      "description": "B-13 위치에서 급격한 온도 하락"
+    },
+    {
+      "id": "keyboard_ghost_type",
+      "type": "object",
+      "intensity": 0.75,
+      "description": "아무도 없는 키보드가 스스로 타이핑"
+    },
+    {
+      "id": "mirror_wrong_reflection",
+      "type": "visual",
+      "intensity": 0.85,
+      "description": "모니터/유리 반사에 다른 사람이 보임"
+    },
+    {
+      "id": "log_auto_rewrite",
+      "type": "log",
+      "intensity": 0.7,
+      "description": "일지가 플레이어가 쓴 내용과 다르게 자동 수정됨"
+    },
+    {
+      "id": "intercom_whisper",
+      "type": "intercom",
+      "intensity": 0.6,
+      "description": "인터폰에서 속삭임 (3시 이전에도)"
+    }
+  ]
+}

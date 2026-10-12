@@ -1,0 +1,29 @@
+{
+  "flags": [
+    {
+      "id": "heard_unknown_voice",
+      "description": "불명의 목소리를 들었다",
+      "day": 4
+    },
+    {
+      "id": "saw_wrong_reflection",
+      "description": "반사에 다른 사람을 봤다",
+      "day": 4
+    },
+    {
+      "id": "log_rewritten_noticed",
+      "description": "일지 자동 수정을 눈치챘다",
+      "day": 4
+    },
+    {
+      "id": "temp_anomaly_b13",
+      "description": "B-13 온도 이상을 확인했다",
+      "day": 5
+    },
+    {
+      "id": "system_count_mismatch",
+      "description": "근무자 수 불일치 경고를 받았다",
+      "day": 5
+    }
+  ]
+}

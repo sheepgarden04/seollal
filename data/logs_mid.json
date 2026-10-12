@@ -1,0 +1,26 @@
+{
+  "log_entries": [
+    {
+      "id": "ghost_log_day4",
+      "day": 4,
+      "author": "(자동)",
+      "text": "이상 현상 없음. 모든 랙 정상. 근무자 1명 확인.",
+      "contradiction": true,
+      "note": "플레이어가 이상 현상을 목격했음에도 기록됨"
+    },
+    {
+      "id": "previous_worker_warning",
+      "day": 4,
+      "author": "이전 근무자",
+      "text": "다음 사람은 오지 마라. B-13은... (이하 삭제됨)",
+      "note": "일부 텍스트가 지워져 있음"
+    },
+    {
+      "id": "player_attempt_day5",
+      "day": 5,
+      "author": "플레이어",
+      "text": "불명 목소리 들림. 일지 수정됨. 선임 기록 없음.",
+      "auto_edited_to": "이상 없음. 정상 근무 완료."
+    }
+  ]
+}

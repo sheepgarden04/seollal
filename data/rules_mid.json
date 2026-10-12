@@ -1,0 +1,22 @@
+{
+  "hidden": [
+    {
+      "id": "dont_look_b13_wall",
+      "text": "B-13 자리 빈 벽을 오래 보지 말 것. 보이면 안 되는 것이 보인다.",
+      "source": "벽 낙서",
+      "is_fake": false
+    },
+    {
+      "id": "log_is_trap",
+      "text": "일지에 적는 순간 다음 근무자가 온다. 적지 마라.",
+      "source": "이전 근무자 메모",
+      "is_fake": true
+    },
+    {
+      "id": "alone_is_safe",
+      "text": "혼자 있을 때만 안전하다. 누구와 이야기하면 안 된다.",
+      "source": "시스템 로그 일부",
+      "is_fake": false
+    }
+  ]
+}
