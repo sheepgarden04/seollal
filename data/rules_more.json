@@ -1,0 +1,31 @@
+{
+  "person_examples": [
+    {
+      "id": "ignore_anomalies",
+      "speaker": "관리자",
+      "text": "이상 현상은 무시해. 기록하면 혼란만 된다."
+    },
+    {
+      "id": "log_everything",
+      "speaker": "이전 근무자",
+      "text": "모든 것을 일지에 적어라. 그렇지 않으면 사라진다."
+    }
+  ],
+  "discovered_examples": [
+    {
+      "id": "time_loop_warning",
+      "text": "시계가 이상하면 출구를 찾아라. 일지는 신뢰하지 마라.",
+      "is_fake": false
+    },
+    {
+      "id": "b13_is_safe",
+      "text": "B-13은 안전하다. 들어가도 된다.",
+      "is_fake": true
+    },
+    {
+      "id": "no_one_left",
+      "text": "선임은 오래전에 사직됐다. 너는 혼자다.",
+      "is_fake": false
+    }
+  ]
+}

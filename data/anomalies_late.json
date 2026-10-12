@@ -1,0 +1,40 @@
+{
+  "anomalies": [
+    {
+      "id": "hall_length_change",
+      "type": "spatial",
+      "intensity": 0.75,
+      "day_min": 4,
+      "description": "복도가 길어지거나 짧아짐. 발자국 소리가 자기 앞에서 들림.",
+      "trigger": "walk_corridor",
+      "effect": "sanity_drain_high"
+    },
+    {
+      "id": "server_hum_voice",
+      "type": "audio",
+      "intensity": 0.8,
+      "day_min": 4,
+      "description": "서버 흠 소리에 사람 목소리가 섞힌.",
+      "trigger": "near_servers",
+      "effect": "paranoia_high"
+    },
+    {
+      "id": "clock_skip",
+      "type": "temporal",
+      "intensity": 0.7,
+      "day_min": 5,
+      "description": "벽 시계가 서늘 3시를 건너뛴. 일지에는 정상 기록.",
+      "trigger": "check_time",
+      "effect": "confusion"
+    },
+    {
+      "id": "empty_rack_presence",
+      "type": "presence",
+      "intensity": 0.85,
+      "day_min": 5,
+      "description": "B-13 자리에 아무도 없는데 온도가 높고 음직임이 느껴짐.",
+      "trigger": "near_b13_wall",
+      "effect": "sanity_drain_critical"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "dialogues": [
+    {
+      "id": "senior_day4_echo",
+      "speaker": "선임",
+      "day": 4,
+      "lines": [
+        "아직 있는 거야? 내 말 들어. 받아.",
+        "일지는 쓰지 마. 누가 거짓 수정해."
+      ]
+    },
+    {
+      "id": "coworker_day5_whisper",
+      "speaker": "동료",
+      "day": 5,
+      "lines": [
+        "B-13은 실제로 있어. 그나 들어가지 마.",
+        "나는 이미 나갔어. 너는 남아야 해."
+      ]
+    },
+    {
+      "id": "player_internal_day4",
+      "speaker": "플레이어",
+      "day": 4,
+      "lines": [
+        "선임이 말한 것이 모두 사실이 아니었나.",
+        "아무도 맘지 말아도 소리가 들린다."
+      ]
+    },
+    {
+      "id": "manager_day5_final",
+      "speaker": "관리자",
+      "day": 5,
+      "lines": [
+        "이상 없음으로 보고 완료. 넘어가.",
+        "더 이상 물을 것 없다."
+      ]
+    }
+  ]
+}

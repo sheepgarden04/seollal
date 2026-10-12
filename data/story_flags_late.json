@@ -1,0 +1,29 @@
+{
+  "flags": [
+    {
+      "id": "hall_changed",
+      "description": "복도 길이가 변했다는 것을 인지함",
+      "day": 4
+    },
+    {
+      "id": "heard_server_voice",
+      "description": "서버 흠에서 목소리를 들음",
+      "day": 4
+    },
+    {
+      "id": "time_skipped",
+      "description": "시간이 건너뛴었다는 것을 알아차림",
+      "day": 5
+    },
+    {
+      "id": "b13_presence_felt",
+      "description": "B-13 자리에서 존재감을 느낌",
+      "day": 5
+    },
+    {
+      "id": "realized_alone",
+      "description": "실제로 혼자 있었다는 사실을 깨달음",
+      "day": 5
+    }
+  ]
+}
