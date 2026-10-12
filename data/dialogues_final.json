@@ -1,0 +1,31 @@
+{
+  "dialogues": [
+    {
+      "id": "unknown_voice_day4",
+      "speaker": "불명",
+      "day": 4,
+      "lines": [
+        "불을 끄지 마라. 시간이 일어나니까.",
+        "일지를 보면 네 이름이 없어."
+      ]
+    },
+    {
+      "id": "echo_of_senior_day5",
+      "speaker": "선임?",
+      "day": 5,
+      "lines": [
+        "나는 여기 없어. 그래도 들리지.",
+        "B-13에 들어가지 마라. 지금은."
+      ]
+    },
+    {
+      "id": "system_alert_final",
+      "speaker": "시스템",
+      "day": 5,
+      "lines": [
+        "인수인계 완료. 다음 근무자 대기 중.",
+        "이상 현상 없음."
+      ]
+    }
+  ]
+}

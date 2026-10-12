@@ -1,0 +1,32 @@
+{
+  "official_additional": [
+    {
+      "id": "no_solo_check",
+      "text": "단독 점검은 금지. 항상 2인 이상으로 이동할 것."
+    }
+  ],
+  "person_examples": [
+    {
+      "id": "check_alone_ok",
+      "speaker": "동료",
+      "text": "혼자 가도 괜찮아. 선임도 그렇게 했어."
+    }
+  ],
+  "discovered_examples": [
+    {
+      "id": "mirror_warning",
+      "text": "거울을 오래 보지 마라. 다른 사람이 보인다.",
+      "is_fake": false
+    },
+    {
+      "id": "log_is_trap",
+      "text": "일지는 함정이다. 적지 마라.",
+      "is_fake": true
+    },
+    {
+      "id": "exit_before_3",
+      "text": "새벽 3시 전에 나가라. 그 후는 없다.",
+      "is_fake": false
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "anomalies": [
+    {
+      "id": "mirror_reflection_wrong",
+      "type": "visual",
+      "intensity": 0.72,
+      "day_min": 4,
+      "description": "화장실 거울에 보이는 내 양이 약간 다름. 시선을 돌리면 정상.",
+      "trigger": "look_in_mirror",
+      "effect": "sanity_drain_medium"
+    },
+    {
+      "id": "keyboard_typing_alone",
+      "type": "audio",
+      "intensity": 0.68,
+      "day_min": 3,
+      "description": "빈 책상에서 키보드 타이핑 소리. 가서 보면 없음.",
+      "trigger": "near_desk",
+      "effect": "paranoia_increase"
+    },
+    {
+      "id": "temperature_drop_b13",
+      "type": "environment",
+      "intensity": 0.78,
+      "day_min": 5,
+      "description": "B-13 자리 근처 온도가 급감히 낮아짐. 손이 시려움.",
+      "trigger": "approach_b13",
+      "effect": "sanity_drain_high"
+    },
+    {
+      "id": "log_auto_delete",
+      "type": "log",
+      "intensity": 0.82,
+      "day_min": 5,
+      "description": "플레이어가 쓴 일지 항목이 자동으로 삭제됨.",
+      "trigger": "write_log",
+      "effect": "confusion_high"
+    }
+  ]
+}

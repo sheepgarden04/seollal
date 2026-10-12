@@ -1,0 +1,26 @@
+{
+  "log_entries": [
+    {
+      "id": "system_final_report",
+      "day": 5,
+      "author": "시스템",
+      "text": "모든 이상 현상 해결. 근무 종료.",
+      "contradiction": true,
+      "note": "플레이어 기록과 충돌"
+    },
+    {
+      "id": "previous_worker_warning",
+      "day": 4,
+      "author": "이전 근무자",
+      "text": "거울을 보지 마라. 나도 보았어.",
+      "contradiction": false
+    },
+    {
+      "id": "player_final_entry",
+      "day": 5,
+      "author": "플레이어",
+      "text": "더 이상 아무도 없다. 나갈게.",
+      "auto_edited_to": "이상 없음. 인수인계 완료."
+    }
+  ]
+}

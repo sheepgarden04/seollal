@@ -1,0 +1,29 @@
+{
+  "flags": [
+    {
+      "id": "saw_wrong_reflection",
+      "description": "거울에 잘못된 모습을 보았다",
+      "day": 4
+    },
+    {
+      "id": "heard_typing",
+      "description": "빈 책상에서 타이핑 소리를 들었다",
+      "day": 3
+    },
+    {
+      "id": "felt_cold_b13",
+      "description": "B-13 근처에서 차가운 냉기를 느낀다",
+      "day": 5
+    },
+    {
+      "id": "log_deleted",
+      "description": "작성한 일지가 삭제되는 것을 목격했다",
+      "day": 5
+    },
+    {
+      "id": "heard_unknown_voice",
+      "description": "불명의 목소리를 들었다",
+      "day": 4
+    }
+  ]
+}
