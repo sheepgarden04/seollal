@@ -1,0 +1,25 @@
+{
+  "log_entries": [
+    {
+      "id": "temp_note_day1",
+      "day": 1,
+      "author": "플레이어",
+      "text": "서버 룸이 추운데 일지에는 정상이라고 나와 있다.",
+      "contradiction": true
+    },
+    {
+      "id": "old_handover_day0",
+      "day": 0,
+      "author": "이전 근무자",
+      "text": "B-13 부근에서 바람 소리가 들렸다. 조사 필요.",
+      "note": "회사 기록에서는 삭제된 이전 일지"
+    },
+    {
+      "id": "manager_override_day3",
+      "day": 3,
+      "author": "관리자",
+      "text": "플레이어 기록 수정 완료. 이상 없음.",
+      "auto_edited_from": "플레이어의 원래 기록"
+    }
+  ]
+}

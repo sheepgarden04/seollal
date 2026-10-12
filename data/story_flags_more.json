@@ -1,0 +1,29 @@
+{
+  "flags": [
+    {
+      "id": "heard_paper_rustle",
+      "description": "사무실에서 종이 소리를 들었다",
+      "day": 2
+    },
+    {
+      "id": "saw_monitor_reflection",
+      "description": "모니터에 이상한 반사를 보았다",
+      "day": 3
+    },
+    {
+      "id": "questioned_rules",
+      "description": "규칙의 모순을 의심하기 시작함",
+      "day": 2
+    },
+    {
+      "id": "found_old_badge",
+      "description": "오래된 사원증을 발견함",
+      "day": 3
+    },
+    {
+      "id": "temperature_anomaly_noted",
+      "description": "온도 이상을 일지에 기록함",
+      "day": 1
+    }
+  ]
+}

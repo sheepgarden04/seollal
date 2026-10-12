@@ -1,0 +1,40 @@
+{
+  "anomalies": [
+    {
+      "id": "temperature_drop",
+      "type": "environmental",
+      "intensity": 0.4,
+      "day_min": 1,
+      "description": "서버 룸 온도가 갑자기 떨어짐. 일지에는 정상이라고 기록됨.",
+      "trigger": "enter_server_room",
+      "effect": "sanity_drain_slow"
+    },
+    {
+      "id": "badge_reader_beep",
+      "type": "audio",
+      "intensity": 0.55,
+      "day_min": 2,
+      "description": "사원증 리더가 없는 사람에게 비프음을 내.",
+      "trigger": "near_entrance",
+      "effect": "curiosity"
+    },
+    {
+      "id": "monitor_reflection",
+      "type": "visual",
+      "intensity": 0.65,
+      "day_min": 3,
+      "description": "모니터 반사에 나가 아닌 누군가의 얼굴이 잠깔 보임.",
+      "trigger": "look_at_monitor",
+      "effect": "sanity_drain_medium"
+    },
+    {
+      "id": "paper_rustle",
+      "type": "audio",
+      "intensity": 0.5,
+      "day_min": 2,
+      "description": "아무도 없는 사무실에서 종이 서륽이는 소리.",
+      "trigger": "alone_in_office",
+      "effect": "paranoia"
+    }
+  ]
+}
