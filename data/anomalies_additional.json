@@ -1,0 +1,49 @@
+{
+  "anomalies": [
+    {
+      "id": "clock_skip",
+      "type": "time",
+      "intensity": 0.55,
+      "day_min": 2,
+      "description": "벽 시계가 2분 위에서 5분이 되어 있음. 확인하면 원래대로.",
+      "trigger": "look_at_clock",
+      "effect": "time_disorientation"
+    },
+    {
+      "id": "door_open_close",
+      "type": "audio",
+      "intensity": 0.65,
+      "day_min": 3,
+      "description": "서버실 문이 열리고 닫히는 소리. 확인하면 같이 없음.",
+      "trigger": "alone_in_room",
+      "effect": "paranoia_increase"
+    },
+    {
+      "id": "badge_duplicate",
+      "type": "object",
+      "intensity": 0.7,
+      "day_min": 4,
+      "description": "책상에 사원증이 두 장. 하나는 선임 이름.",
+      "trigger": "check_desk",
+      "effect": "senior_never_existed_hint"
+    },
+    {
+      "id": "server_light_pattern",
+      "type": "visual",
+      "intensity": 0.6,
+      "day_min": 3,
+      "description": "라크 LED가 일정 패턴으로 깜빡임. 일지와 다름.",
+      "trigger": "near_rack",
+      "effect": "log_contradiction"
+    },
+    {
+      "id": "intercom_echo",
+      "type": "intercom",
+      "intensity": 0.8,
+      "day_min": 4,
+      "description": "인터폰 받으면 내 목소리가 들림. 약간 지연됨.",
+      "trigger": "answer_intercom_after_3",
+      "effect": "sanity_drain_high"
+    }
+  ]
+}

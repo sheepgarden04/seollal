@@ -1,0 +1,33 @@
+{
+  "log_entries": [
+    {
+      "id": "handover_day3_normal",
+      "day": 3,
+      "author": "전일 근무자",
+      "text": "조명 점검 완료. 인터폰 움리지 않음. 이상 없음.",
+      "contradiction": false
+    },
+    {
+      "id": "player_log_day4_edited",
+      "day": 4,
+      "author": "플레이어",
+      "text": "B-13 자리 확인. 빈 벽임. 서버 소리 들림.",
+      "auto_edited_to": "B-13 점검 완료. 이상 없음.",
+      "contradiction": true
+    },
+    {
+      "id": "manager_note_day4",
+      "day": 4,
+      "author": "관리자",
+      "text": "일지 수정 완료. 개인 기록 제거.",
+      "note": "실제로 플레이어가 쓴 내용이 바뀜"
+    },
+    {
+      "id": "final_log_day5",
+      "day": 5,
+      "author": "시스템",
+      "text": "인수인계 완료. 다음 근무자 정상 근무 가능.",
+      "note": "플레이어 이름이 없음"
+    }
+  ]
+}

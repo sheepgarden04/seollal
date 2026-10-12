@@ -1,0 +1,32 @@
+{
+  "discovered": [
+    {
+      "id": "wall_scratch_dont_look",
+      "text": "B-13 자리를 바라보지 마라. 그곳에는 아무것도 없다.",
+      "location": "복도 벽",
+      "day_found": 2,
+      "is_fake": false
+    },
+    {
+      "id": "log_backpage_note",
+      "text": "인터폰 받으면 내 목소리가 들린다. 다음엔 일지에서 지워진다.",
+      "location": "인수인계 일지 뒷장",
+      "day_found": 3,
+      "is_fake": false
+    },
+    {
+      "id": "fake_memo_check_b13",
+      "text": "B-13을 확인하면 모든 게 해결된다.",
+      "location": "서버실 라크 밑",
+      "day_found": 4,
+      "is_fake": true
+    },
+    {
+      "id": "senior_badge_back",
+      "text": "이 사원증은 사용되지 않는다. 그러나 누군가 가지고 있다.",
+      "location": "선임 사원증 뒷면",
+      "day_found": 4,
+      "is_fake": false
+    }
+  ]
+}

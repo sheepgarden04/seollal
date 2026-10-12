@@ -1,0 +1,49 @@
+{
+  "dialogues": [
+    {
+      "id": "senior_day4_vanish",
+      "speaker": "선임",
+      "day": 4,
+      "lines": [
+        "어제 알아바진 사람이 또 봐지?",
+        "아니, 그 사람은 내가 아니야. 너 눈이 잘못된 거야."
+      ]
+    },
+    {
+      "id": "manager_day4_coverup",
+      "speaker": "관리자",
+      "day": 4,
+      "lines": [
+        "일지에 뭔가 쓰고 있나? 그걸 지워.",
+        "회사 기록은 정확해. 너 개인 생각은 필요 없어."
+      ]
+    },
+    {
+      "id": "coworker_day5_final",
+      "speaker": "동료",
+      "day": 5,
+      "lines": [
+        "선임 이름을 기억해봐. 일지에 없지?",
+        "너도 언제가 일지에서 사라지게 될 거야."
+      ]
+    },
+    {
+      "id": "player_day5_realization",
+      "speaker": "플레이어",
+      "day": 5,
+      "lines": [
+        "그 사람은 없었어. 내가 만난 거야.",
+        "B-13도... 이거 모두 내 뒤에 남은 거라고?"
+      ]
+    },
+    {
+      "id": "unknown_day5_whisper",
+      "speaker": "불명",
+      "day": 5,
+      "lines": [
+        "받아... 지금...",
+        "너가 남은 기록만 남겠지."
+      ]
+    }
+  ]
+}

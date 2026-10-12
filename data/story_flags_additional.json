@@ -1,0 +1,34 @@
+{
+  "flags": [
+    {
+      "id": "clock_anomaly_noticed",
+      "description": "시계 이상을 발견했다",
+      "day": 2,
+      "unlocks": ["clock_skip"]
+    },
+    {
+      "id": "found_senior_badge",
+      "description": "선임 이름이 쓴 사원증을 발견했다",
+      "day": 4,
+      "requires": ["met_senior"],
+      "unlocks": ["senior_never_existed"]
+    },
+    {
+      "id": "answered_echo_intercom",
+      "description": "에코 인터폰을 받았다",
+      "day": 4,
+      "unlocks": ["intercom_echo"]
+    },
+    {
+      "id": "company_coverup_confirmed",
+      "description": "회사 은폐 흐적을 확인했다",
+      "day": 4,
+      "requires": ["company_coverup_hint"]
+    },
+    {
+      "id": "final_choice_made",
+      "description": "마지막 보고 선택을 했다",
+      "day": 5
+    }
+  ]
+}
