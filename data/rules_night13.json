@@ -1,0 +1,41 @@
+{
+  "official": [
+    {
+      "id": "no_edit_log",
+      "text": "인수인계 일지를 수정하지 말 것. 시스템이 관리한다."
+    },
+    {
+      "id": "ignore_name_prompts",
+      "text": "터미널의 이름 입력 요구를 무시할 것. 자동 처리된다."
+    }
+  ],
+  "person_examples": [
+    {
+      "id": "edit_if_wrong",
+      "speaker": "선임",
+      "text": "일지가 잘못되면 수정해. 그렇지 않으면 너가 책임진다."
+    },
+    {
+      "id": "answer_name",
+      "speaker": "동료",
+      "text": "이름을 물어보면 답해. 무시하면 시스템이 화낸다."
+    }
+  ],
+  "discovered_examples": [
+    {
+      "id": "you_are_the_log",
+      "text": "너는 이미 일지의 일부이다. 수정하면 너가 사라진다.",
+      "is_fake": false
+    },
+    {
+      "id": "b13_needs_you",
+      "text": "B-13은 너를 기다린다. 점검하라.",
+      "is_fake": true
+    },
+    {
+      "id": "loop_identity",
+      "text": "이 루프에서 너의 이름은 다음 사람이 된다.",
+      "is_fake": false
+    }
+  ]
+}

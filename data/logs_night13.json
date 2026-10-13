@@ -1,0 +1,34 @@
+{
+  "logs": [
+    {
+      "id": "log_day6_name",
+      "day": 6,
+      "text": "인수인계 대상자: 당신. 입력 완료.",
+      "contradicts": true
+    },
+    {
+      "id": "log_day7_overwrite",
+      "day": 7,
+      "text": "일지 수정됨. 담당자: 선임.",
+      "contradicts": true
+    },
+    {
+      "id": "log_day7_b13",
+      "day": 7,
+      "text": "B-13 랙 점검 요청. 담당자 확인 불가.",
+      "contradicts": true
+    },
+    {
+      "id": "log_day7_zero",
+      "day": 7,
+      "text": "근무자 확인: 0명. 인수인계 완료.",
+      "contradicts": true
+    },
+    {
+      "id": "log_day5_normal_edit",
+      "day": 5,
+      "text": "일지 정상. 수정 없음.",
+      "contradicts": false
+    }
+  ]
+}
