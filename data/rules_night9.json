@@ -1,0 +1,29 @@
+{
+  "hidden": [
+    {
+      "id": "dont_count_people",
+      "text": "근무 인원을 세지 말 것. 숫자가 맞지 않으면 무시하라.",
+      "is_fake": false
+    },
+    {
+      "id": "no_new_log_day5",
+      "text": "5일차에는 새로운 일지를 쓰지 말 것. 기존 기록만 유지하라.",
+      "is_fake": false
+    },
+    {
+      "id": "dont_turn_off_lights",
+      "text": "조명을 끄지 말 것. 어둠 속에서 무엇이 움직이는지 모른다.",
+      "is_fake": false
+    },
+    {
+      "id": "dont_answer_own_name",
+      "text": "자신의 이름을 부르는 소리에 답하지 말 것.",
+      "is_fake": false
+    },
+    {
+      "id": "b13_is_you",
+      "text": "B-13은 너다. 점검하지 마라.",
+      "is_fake": true
+    }
+  ]
+}

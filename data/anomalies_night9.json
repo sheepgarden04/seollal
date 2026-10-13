@@ -1,0 +1,46 @@
+{
+  "anomalies": [
+    {
+      "id": "mirror_wrong_face",
+      "type": "visual",
+      "intensity": 0.75,
+      "description": "화장실 거울에 다른 얼굴이 비침",
+      "day_min": 4
+    },
+    {
+      "id": "door_open_itself",
+      "type": "object",
+      "intensity": 0.7,
+      "description": "닫아둔 문이 혼자 열림",
+      "day_min": 3
+    },
+    {
+      "id": "clock_skip",
+      "type": "environment",
+      "intensity": 0.8,
+      "description": "시계가 한 시간씩 건너뜀",
+      "day_min": 4
+    },
+    {
+      "id": "blood_on_badge",
+      "type": "object",
+      "intensity": 0.85,
+      "description": "사원증에 피가 묻어 있음",
+      "day_min": 5
+    },
+    {
+      "id": "own_voice_intercom",
+      "type": "audio",
+      "intensity": 0.9,
+      "description": "인터폰에서 자신의 목소리가 들림",
+      "day_min": 5
+    },
+    {
+      "id": "empty_server_room",
+      "type": "visual",
+      "intensity": 0.65,
+      "description": "서버실이 갑자기 비어 보임",
+      "day_min": 4
+    }
+  ]
+}

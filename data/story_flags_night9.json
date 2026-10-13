@@ -1,0 +1,34 @@
+{
+  "flags": [
+    {
+      "id": "heard_own_name",
+      "description": "자신의 이름을 부르는 소리를 들었다",
+      "day": 3
+    },
+    {
+      "id": "badge_blood",
+      "description": "사원증에 피를 발견했다",
+      "day": 5
+    },
+    {
+      "id": "mirror_face",
+      "description": "거울에서 다른 얼굴을 봤다",
+      "day": 4
+    },
+    {
+      "id": "clock_skipped",
+      "description": "시간이 건너뛴 것을 알아챘다",
+      "day": 4
+    },
+    {
+      "id": "empty_room_seen",
+      "description": "빈 서버실을 목격했다",
+      "day": 4
+    },
+    {
+      "id": "intercom_own_voice",
+      "description": "인터폰에서 자신의 목소리를 들었다",
+      "day": 5
+    }
+  ]
+}

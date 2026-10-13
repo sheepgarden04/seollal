@@ -1,0 +1,29 @@
+{
+  "log_entries": [
+    {
+      "id": "log_self_next",
+      "day": 5,
+      "text": "다음 근무자: 본인. 인수인계 완료."
+    },
+    {
+      "id": "log_zero_staff",
+      "day": 4,
+      "text": "근무 인원: 0명. 정상."
+    },
+    {
+      "id": "log_future_overwrite",
+      "day": 4,
+      "text": "이 기록은 내일 작성될 예정이다."
+    },
+    {
+      "id": "log_b13_is_player",
+      "day": 5,
+      "text": "B-13 랙 점검 완료: 플레이어."
+    },
+    {
+      "id": "log_name_changed",
+      "day": 3,
+      "text": "사원증 이름: [덮어쓰기됨]"
+    }
+  ]
+}
