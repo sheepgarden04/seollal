@@ -1,0 +1,28 @@
+{
+  "hidden": [
+    {
+      "id": "never_rewrite_log",
+      "text": "일지를 고치거나 수정하지 마. 그렇게 하면 기록이 너를 지워본다.",
+      "source": "벽 메모",
+      "is_fake": false
+    },
+    {
+      "id": "close_eyes_at_3",
+      "text": "새벽 3시에는 눈을 감고 있어라. 보면 시간이 높아진다.",
+      "source": "이전 근무자 매모",
+      "is_fake": true
+    },
+    {
+      "id": "count_people_twice",
+      "text": "인원을 두 번 세어라. 두 번째 수가 다르면 넘지 마.",
+      "source": "발견된 규칙",
+      "is_fake": false
+    },
+    {
+      "id": "ignore_own_name",
+      "text": "누군가 네 이름을 부르면 답하지 마. 답하면 너는 없어진다.",
+      "source": "인터폰 속삭임",
+      "is_fake": false
+    }
+  ]
+}

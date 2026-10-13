@@ -1,0 +1,46 @@
+{
+  "anomalies": [
+    {
+      "id": "clock_skip",
+      "type": "temporal",
+      "intensity": 0.65,
+      "description": "시계가 자동으로 5분 앞으로 건너뛴",
+      "day_min": 2
+    },
+    {
+      "id": "name_missing_in_log",
+      "type": "log",
+      "intensity": 0.75,
+      "description": "일지에 플레이어 이름이 삭제됨",
+      "day_min": 3
+    },
+    {
+      "id": "door_b13_ajar",
+      "type": "object",
+      "intensity": 0.85,
+      "description": "B-13 문이 약간 열려 있음. 붙어도 안 닫힘",
+      "day_min": 4
+    },
+    {
+      "id": "reflection_wrong_uniform",
+      "type": "visual",
+      "intensity": 0.9,
+      "description": "거울에 반사된 모습이 다른 사람의 것",
+      "day_min": 4
+    },
+    {
+      "id": "intercom_own_voice",
+      "type": "intercom",
+      "intensity": 0.8,
+      "description": "인터폰에서 자신의 목소리가 들림",
+      "day_min": 5
+    },
+    {
+      "id": "server_hum_words",
+      "type": "audio",
+      "intensity": 0.7,
+      "description": "서버 소음이 단어를 만드는 것처럼 들림",
+      "day_min": 3
+    }
+  ]
+}
