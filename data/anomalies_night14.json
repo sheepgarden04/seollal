@@ -1,0 +1,46 @@
+{
+  "anomalies": [
+    {
+      "id": "self_reflection_loop",
+      "type": "visual",
+      "intensity": 0.9,
+      "description": "모든 화면에 자신의 과거 모습이 나타남",
+      "day_min": 8
+    },
+    {
+      "id": "name_erasure_progress",
+      "type": "system",
+      "intensity": 0.85,
+      "description": "터미널에서 자신 이름이 한 글자씩 지워짐",
+      "day_min": 8
+    },
+    {
+      "id": "b13_open_door",
+      "type": "object",
+      "intensity": 0.95,
+      "description": "B-13 위치에 실제 문이 열리고 내부에서 빛이 나옴",
+      "day_min": 8
+    },
+    {
+      "id": "handover_loop_audio",
+      "type": "audio",
+      "intensity": 0.8,
+      "description": "인수인계 안내 음성이 자신 목소리로 반복됨",
+      "day_min": 8
+    },
+    {
+      "id": "log_self_replace",
+      "type": "log",
+      "intensity": 0.9,
+      "description": "일지의 모든 이름이 자신 이름으로 바뀜",
+      "day_min": 8
+    },
+    {
+      "id": "cctv_past_self",
+      "type": "visual",
+      "intensity": 0.75,
+      "description": "CCTV에 과거의 자신이 현재 자신을 바라보고 있음",
+      "day_min": 8
+    }
+  ]
+}
