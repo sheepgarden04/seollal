@@ -1,0 +1,40 @@
+{
+  "anomalies": [
+    {
+      "id": "light_flicker",
+      "type": "visual",
+      "intensity": 0.3,
+      "description": "조명이 깜빡임"
+    },
+    {
+      "id": "distant_footstep",
+      "type": "audio",
+      "intensity": 0.4,
+      "description": "멀리서 발자국 소리"
+    },
+    {
+      "id": "log_contradiction",
+      "type": "log",
+      "intensity": 0.6,
+      "description": "일지와 실제가 다름"
+    },
+    {
+      "id": "intercom_static",
+      "type": "intercom",
+      "intensity": 0.5,
+      "description": "인터폰에서 잡음만 들림"
+    },
+    {
+      "id": "object_moved",
+      "type": "object",
+      "intensity": 0.7,
+      "description": "물건이 움직임"
+    },
+    {
+      "id": "shadow_end_of_hall",
+      "type": "visual",
+      "intensity": 0.8,
+      "description": "복도 끝에 실루엣"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "flags": [
+    {
+      "id": "met_senior",
+      "description": "선임을 만났다",
+      "day": 1
+    },
+    {
+      "id": "first_intercom",
+      "description": "첫 인터폰을 받았다",
+      "day": 1
+    },
+    {
+      "id": "found_wall_memo",
+      "description": "복도 벽 메모를 발견했다",
+      "day": 2
+    },
+    {
+      "id": "log_contradiction_found",
+      "description": "일지 모순을 발견했다",
+      "day": 3
+    },
+    {
+      "id": "senior_never_existed",
+      "description": "선임이 원래 없었다는 사실을 알았다",
+      "day": 5
+    },
+    {
+      "id": "b13_truth",
+      "description": "B-13의 진실을 알았다",
+      "day": 5
+    }
+  ]
+}

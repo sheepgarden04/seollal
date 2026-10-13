@@ -1,0 +1,33 @@
+{
+  "log_entries": [
+    {
+      "id": "handover_day1",
+      "day": 1,
+      "author": "전일 근무자",
+      "text": "B-12 랙 점검 완료. 이상 없음. 인터폰 움리지 않음.",
+      "contradiction": false
+    },
+    {
+      "id": "handover_day2_contradict",
+      "day": 2,
+      "author": "전일 근무자",
+      "text": "B-13 점검 요청 수신. 응대 안 함. 규칙대로.",
+      "contradiction": true,
+      "note": "실제로는 B-13 요청이 없었음"
+    },
+    {
+      "id": "player_log_day3",
+      "day": 3,
+      "author": "플레이어",
+      "text": "인터폰 움림. 받지 않음. 조명 깜빡임.",
+      "auto_edited_to": "인터폰 움림. 받음. 이상 없음."
+    },
+    {
+      "id": "senior_log_missing",
+      "day": 4,
+      "author": "선임",
+      "text": "(기록 없음)",
+      "note": "선임의 인수인계 기록이 전혀 없음"
+    }
+  ]
+}

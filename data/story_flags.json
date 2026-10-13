@@ -1,34 +1,350 @@
 {
-  "flags": [
-    {
-      "id": "met_senior",
-      "description": "선임을 만났다",
-      "day": 1
-    },
-    {
-      "id": "first_intercom",
-      "description": "첫 인터폰을 받았다",
-      "day": 1
-    },
-    {
-      "id": "found_wall_memo",
-      "description": "복도 벽 메모를 발견했다",
-      "day": 2
-    },
-    {
-      "id": "log_contradiction_found",
-      "description": "일지 모순을 발견했다",
-      "day": 3
-    },
-    {
-      "id": "senior_never_existed",
-      "description": "선임이 원래 없었다는 사실을 알았다",
-      "day": 5
-    },
-    {
-      "id": "b13_truth",
-      "description": "B-13의 진실을 알았다",
-      "day": 5
-    }
-  ]
+	"flags": [
+		{
+			"id": "met_senior",
+			"description": "선임을 만났다",
+			"day": 1,
+			"source": "story_flags"
+		},
+		{
+			"id": "first_intercom",
+			"description": "첫 인터폰을 받았다",
+			"day": 1,
+			"source": "story_flags"
+		},
+		{
+			"id": "found_wall_memo",
+			"description": "복도 벽 메모를 발견했다",
+			"day": 2,
+			"source": "story_flags"
+		},
+		{
+			"id": "log_contradiction_found",
+			"description": "일지 모순을 발견했다",
+			"day": 3,
+			"source": "story_flags"
+		},
+		{
+			"id": "senior_never_existed",
+			"description": "선임이 원래 없었다는 사실을 알았다",
+			"day": 5,
+			"source": "story_flags"
+		},
+		{
+			"id": "b13_truth",
+			"description": "B-13의 진실을 알았다",
+			"day": 5,
+			"source": "story_flags"
+		},
+		{
+			"id": "ignored_intercom_day3",
+			"description": "3시 이후 인터폰을 무시했다",
+			"day": 3,
+			"unlocks": [
+				"intercom_whisper"
+			],
+			"source": "story_flags_extended"
+		},
+		{
+			"id": "checked_b13_location",
+			"description": "B-13 위치를 직접 확인했다",
+			"day": 3,
+			"unlocks": [
+				"b13_empty_space_sound"
+			],
+			"source": "story_flags_extended"
+		},
+		{
+			"id": "wrote_contradictory_log",
+			"description": "일지에 모순되는 내용을 적었다",
+			"day": 3,
+			"unlocks": [
+				"log_auto_edit"
+			],
+			"source": "story_flags_extended"
+		},
+		{
+			"id": "realized_senior_absent",
+			"description": "선임의 기록이 없다는 것을 느꼈다",
+			"day": 4,
+			"requires": [
+				"met_senior",
+				"senior_log_missing"
+			],
+			"source": "story_flags_extended"
+		},
+		{
+			"id": "company_coverup_hint",
+			"description": "회사의 과거 사고 은폐 흔적을 발견했다",
+			"day": 4,
+			"source": "story_flags_extended"
+		},
+		{
+			"id": "clock_anomaly_noticed",
+			"description": "시계 이상을 발견했다",
+			"day": 2,
+			"unlocks": [
+				"clock_skip"
+			],
+			"source": "story_flags_additional"
+		},
+		{
+			"id": "found_senior_badge",
+			"description": "선임 이름이 쓴 사원증을 발견했다",
+			"day": 4,
+			"requires": [
+				"met_senior"
+			],
+			"unlocks": [
+				"senior_never_existed"
+			],
+			"source": "story_flags_additional"
+		},
+		{
+			"id": "answered_echo_intercom",
+			"description": "에코 인터폰을 받았다",
+			"day": 4,
+			"unlocks": [
+				"intercom_echo"
+			],
+			"source": "story_flags_additional"
+		},
+		{
+			"id": "company_coverup_confirmed",
+			"description": "회사 은폐 흐적을 확인했다",
+			"day": 4,
+			"requires": [
+				"company_coverup_hint"
+			],
+			"source": "story_flags_additional"
+		},
+		{
+			"id": "final_choice_made",
+			"description": "마지막 보고 선택을 했다",
+			"day": 5,
+			"source": "story_flags_additional"
+		},
+		{
+			"id": "heard_paper_rustle",
+			"description": "사무실에서 종이 소리를 들었다",
+			"day": 2,
+			"source": "story_flags_more"
+		},
+		{
+			"id": "saw_monitor_reflection",
+			"description": "모니터에 이상한 반사를 보았다",
+			"day": 3,
+			"source": "story_flags_more"
+		},
+		{
+			"id": "questioned_rules",
+			"description": "규칙의 모순을 의심하기 시작함",
+			"day": 2,
+			"source": "story_flags_more"
+		},
+		{
+			"id": "found_old_badge",
+			"description": "오래된 사원증을 발견함",
+			"day": 3,
+			"source": "story_flags_more"
+		},
+		{
+			"id": "temperature_anomaly_noted",
+			"description": "온도 이상을 일지에 기록함",
+			"day": 1,
+			"source": "story_flags_more"
+		},
+		{
+			"id": "hall_changed",
+			"description": "복도 길이가 변했다는 것을 인지함",
+			"day": 4,
+			"source": "story_flags_late"
+		},
+		{
+			"id": "heard_server_voice",
+			"description": "서버 흠에서 목소리를 들음",
+			"day": 4,
+			"source": "story_flags_late"
+		},
+		{
+			"id": "time_skipped",
+			"description": "시간이 건너뛴었다는 것을 알아차림",
+			"day": 5,
+			"source": "story_flags_late"
+		},
+		{
+			"id": "b13_presence_felt",
+			"description": "B-13 자리에서 존재감을 느낌",
+			"day": 5,
+			"source": "story_flags_late"
+		},
+		{
+			"id": "realized_alone",
+			"description": "실제로 혼자 있었다는 사실을 깨달음",
+			"day": 5,
+			"source": "story_flags_late"
+		},
+		{
+			"id": "saw_wrong_reflection",
+			"description": "거울에 잘못된 모습을 보았다",
+			"day": 4,
+			"source": "story_flags_final"
+		},
+		{
+			"id": "heard_typing",
+			"description": "빈 책상에서 타이핑 소리를 들었다",
+			"day": 3,
+			"source": "story_flags_final"
+		},
+		{
+			"id": "felt_cold_b13",
+			"description": "B-13 근처에서 차가운 냉기를 느낀다",
+			"day": 5,
+			"source": "story_flags_final"
+		},
+		{
+			"id": "log_deleted",
+			"description": "작성한 일지가 삭제되는 것을 목격했다",
+			"day": 5,
+			"source": "story_flags_final"
+		},
+		{
+			"id": "heard_unknown_voice",
+			"description": "불명의 목소리를 들었다",
+			"day": 4,
+			"source": "story_flags_final"
+		},
+		{
+			"id": "saw_wrong_reflection_2",
+			"description": "반사에 다른 사람을 봤다",
+			"day": 4,
+			"source": "story_flags_mid"
+		},
+		{
+			"id": "log_rewritten_noticed",
+			"description": "일지 자동 수정을 눈치챘다",
+			"day": 4,
+			"source": "story_flags_mid"
+		},
+		{
+			"id": "temp_anomaly_b13",
+			"description": "B-13 온도 이상을 확인했다",
+			"day": 5,
+			"source": "story_flags_mid"
+		},
+		{
+			"id": "system_count_mismatch",
+			"description": "근무자 수 불일치 경고를 받았다",
+			"day": 5,
+			"source": "story_flags_mid"
+		},
+		{
+			"id": "heard_own_name_on_intercom",
+			"description": "인터폰에서 자신의 이름이 불려졌다",
+			"day": 2,
+			"source": "story_flags_supplement"
+		},
+		{
+			"id": "clock_skipped_once",
+			"description": "시계가 한 번 건너뛴었다",
+			"day": 2,
+			"source": "story_flags_supplement"
+		},
+		{
+			"id": "log_name_erased",
+			"description": "일지에서 자신 이름이 지워졌다",
+			"day": 3,
+			"source": "story_flags_supplement"
+		},
+		{
+			"id": "b13_door_opened",
+			"description": "B-13 문이 열려 있는 것을 발견했다",
+			"day": 4,
+			"source": "story_flags_supplement"
+		},
+		{
+			"id": "wrong_reflection_seen",
+			"description": "잘못된 반사를 봤다",
+			"day": 4,
+			"source": "story_flags_supplement"
+		},
+		{
+			"id": "refused_to_rewrite_log",
+			"description": "일지 수정을 거부했다",
+			"day": 5,
+			"source": "story_flags_supplement"
+		},
+		{
+			"id": "heard_own_name_intercom",
+			"description": "인터폰에서 자신 이름을 들었다",
+			"day": 2,
+			"source": "story_flags_extra"
+		},
+		{
+			"id": "badge_name_changed",
+			"description": "사원증 이름이 바뀘다",
+			"day": 2,
+			"source": "story_flags_extra"
+		},
+		{
+			"id": "rack_became_b13",
+			"description": "래크 라벨이 B-13으로 바뀜다",
+			"day": 3,
+			"source": "story_flags_extra"
+		},
+		{
+			"id": "future_log_seen",
+			"description": "미래 기록이 적힌 일지를 보았다",
+			"day": 4,
+			"source": "story_flags_extra"
+		},
+		{
+			"id": "shadow_wrong",
+			"description": "그림자 방향이 이상하다",
+			"day": 5,
+			"source": "story_flags_extra"
+		},
+		{
+			"id": "refused_new_log",
+			"description": "5일차에 새 일지를 쓰지 않았다",
+			"day": 5,
+			"source": "story_flags_extra"
+		},
+		{
+			"id": "heard_own_name",
+			"description": "자신의 이름을 부르는 소리를 들었다",
+			"day": 3,
+			"source": "story_flags_night9"
+		},
+		{
+			"id": "badge_blood",
+			"description": "사원증에 피를 발견했다",
+			"day": 5,
+			"source": "story_flags_night9"
+		},
+		{
+			"id": "mirror_face",
+			"description": "거울에서 다른 얼굴을 봤다",
+			"day": 4,
+			"source": "story_flags_night9"
+		},
+		{
+			"id": "clock_skipped",
+			"description": "시간이 건너뛴 것을 알아챘다",
+			"day": 4,
+			"source": "story_flags_night9"
+		},
+		{
+			"id": "empty_room_seen",
+			"description": "빈 서버실을 목격했다",
+			"day": 4,
+			"source": "story_flags_night9"
+		},
+		{
+			"id": "intercom_own_voice",
+			"description": "인터폰에서 자신의 목소리를 들었다",
+			"day": 5,
+			"source": "story_flags_night9"
+		}
+	]
 }

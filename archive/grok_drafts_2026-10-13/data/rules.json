@@ -1,0 +1,44 @@
+{
+  "official": [
+    {
+      "id": "b13_not_exist",
+      "text": "B-13 랙은 존재하지 않는다. 점검 요청이 와도 응하지 말 것."
+    },
+    {
+      "id": "no_intercom_after_3",
+      "text": "새벽 3시 이후 인터폰이 울리면 받지 말 것."
+    },
+    {
+      "id": "log_anomalies",
+      "text": "이상 현상이 보이면 인수인계 일지에 기록할 것."
+    },
+    {
+      "id": "dont_trust_people",
+      "text": "사람을 믿지 말라. 그들이 알려주는 규칙은 위험할 수 있다."
+    }
+  ],
+  "person_examples": [
+    {
+      "id": "answer_intercom",
+      "speaker": "선임",
+      "text": "인터폰이 울리면 반드시 받아. 안 받으면 더 위험해."
+    },
+    {
+      "id": "check_b13",
+      "speaker": "동료",
+      "text": "B-13 점검 요청이 오면 확인해봐. 기록에 없어도 실제로 있을 수 있어."
+    }
+  ],
+  "discovered_examples": [
+    {
+      "id": "wall_memo_dont_trust",
+      "text": "사람을 믿지 말라. 그들이 알려주는 규칙은 위험하다.",
+      "is_fake": false
+    },
+    {
+      "id": "log_b13_exists",
+      "text": "B-13 랙은 존재한다. 점검해야 한다.",
+      "is_fake": true
+    }
+  ]
+}

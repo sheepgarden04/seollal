@@ -1,40 +1,455 @@
 {
-  "anomalies": [
-    {
-      "id": "light_flicker",
-      "type": "visual",
-      "intensity": 0.3,
-      "description": "조명이 깜빡임"
-    },
-    {
-      "id": "distant_footstep",
-      "type": "audio",
-      "intensity": 0.4,
-      "description": "멀리서 발자국 소리"
-    },
-    {
-      "id": "log_contradiction",
-      "type": "log",
-      "intensity": 0.6,
-      "description": "일지와 실제가 다름"
-    },
-    {
-      "id": "intercom_static",
-      "type": "intercom",
-      "intensity": 0.5,
-      "description": "인터폰에서 잡음만 들림"
-    },
-    {
-      "id": "object_moved",
-      "type": "object",
-      "intensity": 0.7,
-      "description": "물건이 움직임"
-    },
-    {
-      "id": "shadow_end_of_hall",
-      "type": "visual",
-      "intensity": 0.8,
-      "description": "복도 끝에 실루엣"
-    }
-  ]
+	"anomalies": [
+		{
+			"id": "light_flicker",
+			"type": "visual",
+			"intensity": 0.3,
+			"description": "조명이 깜빡임",
+			"source": "anomalies"
+		},
+		{
+			"id": "distant_footstep",
+			"type": "audio",
+			"intensity": 0.4,
+			"description": "멀리서 발자국 소리",
+			"source": "anomalies"
+		},
+		{
+			"id": "log_contradiction",
+			"type": "log",
+			"intensity": 0.6,
+			"description": "일지와 실제가 다름",
+			"source": "anomalies"
+		},
+		{
+			"id": "intercom_static",
+			"type": "intercom",
+			"intensity": 0.5,
+			"description": "인터폰에서 잡음만 들림",
+			"source": "anomalies"
+		},
+		{
+			"id": "object_moved",
+			"type": "object",
+			"intensity": 0.7,
+			"description": "물건이 움직임",
+			"source": "anomalies"
+		},
+		{
+			"id": "shadow_end_of_hall",
+			"type": "visual",
+			"intensity": 0.8,
+			"description": "복도 끝에 실루엣",
+			"source": "anomalies"
+		},
+		{
+			"id": "server_hum_shift",
+			"type": "audio",
+			"intensity": 0.5,
+			"day_min": 2,
+			"description": "서버 흔음의 음정이 약간 달라짐. 일지에는 정상이라고 기록됨.",
+			"trigger": "time_3am_or_later",
+			"effect": "sanity_drain_slow",
+			"source": "anomalies_extended"
+		},
+		{
+			"id": "rack_label_swap",
+			"type": "object",
+			"intensity": 0.6,
+			"day_min": 3,
+			"description": "B-12와 B-14 라벨이 잠시 바뀜. 확인하면 원래대로 돌아옴.",
+			"trigger": "player_looks_away",
+			"effect": "log_contradiction_hint",
+			"source": "anomalies_extended"
+		},
+		{
+			"id": "intercom_whisper",
+			"type": "intercom",
+			"intensity": 0.7,
+			"day_min": 3,
+			"description": "인터폰에서 손속임이 들림. '받아...' 하는 목소리.",
+			"trigger": "after_3am_ignore",
+			"effect": "sanity_drain_medium",
+			"source": "anomalies_extended"
+		},
+		{
+			"id": "senior_shadow",
+			"type": "visual",
+			"intensity": 0.8,
+			"day_min": 4,
+			"description": "복도 끝에 선임의 실루엣. 접근하면 사라짐.",
+			"trigger": "met_senior_flag",
+			"effect": "story_flag_senior_never_existed_hint",
+			"source": "anomalies_extended"
+		},
+		{
+			"id": "log_auto_edit",
+			"type": "log",
+			"intensity": 0.9,
+			"day_min": 4,
+			"description": "플레이어가 쓴 일지 내용이 자동으로 수정됨. 원본은 남아 있음.",
+			"trigger": "player_wrote_log",
+			"effect": "sanity_drain_high",
+			"source": "anomalies_extended"
+		},
+		{
+			"id": "b13_empty_space_sound",
+			"type": "audio",
+			"intensity": 0.75,
+			"day_min": 3,
+			"description": "B-13이 있어야 할 빈 벽에서 서버 팬 소리가 들림.",
+			"trigger": "near_b13_location",
+			"effect": "curiosity_vs_fear",
+			"source": "anomalies_extended"
+		},
+		{
+			"id": "clock_skip",
+			"type": "time",
+			"intensity": 0.55,
+			"day_min": 2,
+			"description": "벽 시계가 2분 위에서 5분이 되어 있음. 확인하면 원래대로.",
+			"trigger": "look_at_clock",
+			"effect": "time_disorientation",
+			"source": "anomalies_additional"
+		},
+		{
+			"id": "door_open_close",
+			"type": "audio",
+			"intensity": 0.65,
+			"day_min": 3,
+			"description": "서버실 문이 열리고 닫히는 소리. 확인하면 같이 없음.",
+			"trigger": "alone_in_room",
+			"effect": "paranoia_increase",
+			"source": "anomalies_additional"
+		},
+		{
+			"id": "badge_duplicate",
+			"type": "object",
+			"intensity": 0.7,
+			"day_min": 4,
+			"description": "책상에 사원증이 두 장. 하나는 선임 이름.",
+			"trigger": "check_desk",
+			"effect": "senior_never_existed_hint",
+			"source": "anomalies_additional"
+		},
+		{
+			"id": "server_light_pattern",
+			"type": "visual",
+			"intensity": 0.6,
+			"day_min": 3,
+			"description": "라크 LED가 일정 패턴으로 깜빡임. 일지와 다름.",
+			"trigger": "near_rack",
+			"effect": "log_contradiction",
+			"source": "anomalies_additional"
+		},
+		{
+			"id": "intercom_echo",
+			"type": "intercom",
+			"intensity": 0.8,
+			"day_min": 4,
+			"description": "인터폰 받으면 내 목소리가 들림. 약간 지연됨.",
+			"trigger": "answer_intercom_after_3",
+			"effect": "sanity_drain_high",
+			"source": "anomalies_additional"
+		},
+		{
+			"id": "temperature_drop",
+			"type": "environmental",
+			"intensity": 0.4,
+			"day_min": 1,
+			"description": "서버 룸 온도가 갑자기 떨어짐. 일지에는 정상이라고 기록됨.",
+			"trigger": "enter_server_room",
+			"effect": "sanity_drain_slow",
+			"source": "anomalies_more"
+		},
+		{
+			"id": "badge_reader_beep",
+			"type": "audio",
+			"intensity": 0.55,
+			"day_min": 2,
+			"description": "사원증 리더가 없는 사람에게 비프음을 내.",
+			"trigger": "near_entrance",
+			"effect": "curiosity",
+			"source": "anomalies_more"
+		},
+		{
+			"id": "monitor_reflection",
+			"type": "visual",
+			"intensity": 0.65,
+			"day_min": 3,
+			"description": "모니터 반사에 나가 아닌 누군가의 얼굴이 잠깔 보임.",
+			"trigger": "look_at_monitor",
+			"effect": "sanity_drain_medium",
+			"source": "anomalies_more"
+		},
+		{
+			"id": "paper_rustle",
+			"type": "audio",
+			"intensity": 0.5,
+			"day_min": 2,
+			"description": "아무도 없는 사무실에서 종이 서륽이는 소리.",
+			"trigger": "alone_in_office",
+			"effect": "paranoia",
+			"source": "anomalies_more"
+		},
+		{
+			"id": "hall_length_change",
+			"type": "spatial",
+			"intensity": 0.75,
+			"day_min": 4,
+			"description": "복도가 길어지거나 짧아짐. 발자국 소리가 자기 앞에서 들림.",
+			"trigger": "walk_corridor",
+			"effect": "sanity_drain_high",
+			"source": "anomalies_late"
+		},
+		{
+			"id": "server_hum_voice",
+			"type": "audio",
+			"intensity": 0.8,
+			"day_min": 4,
+			"description": "서버 흠 소리에 사람 목소리가 섞힌.",
+			"trigger": "near_servers",
+			"effect": "paranoia_high",
+			"source": "anomalies_late"
+		},
+		{
+			"id": "clock_skip_2",
+			"type": "temporal",
+			"intensity": 0.7,
+			"day_min": 5,
+			"description": "벽 시계가 서늘 3시를 건너뛴. 일지에는 정상 기록.",
+			"trigger": "check_time",
+			"effect": "confusion",
+			"source": "anomalies_late"
+		},
+		{
+			"id": "empty_rack_presence",
+			"type": "presence",
+			"intensity": 0.85,
+			"day_min": 5,
+			"description": "B-13 자리에 아무도 없는데 온도가 높고 음직임이 느껴짐.",
+			"trigger": "near_b13_wall",
+			"effect": "sanity_drain_critical",
+			"source": "anomalies_late"
+		},
+		{
+			"id": "mirror_reflection_wrong",
+			"type": "visual",
+			"intensity": 0.72,
+			"day_min": 4,
+			"description": "화장실 거울에 보이는 내 양이 약간 다름. 시선을 돌리면 정상.",
+			"trigger": "look_in_mirror",
+			"effect": "sanity_drain_medium",
+			"source": "anomalies_final"
+		},
+		{
+			"id": "keyboard_typing_alone",
+			"type": "audio",
+			"intensity": 0.68,
+			"day_min": 3,
+			"description": "빈 책상에서 키보드 타이핑 소리. 가서 보면 없음.",
+			"trigger": "near_desk",
+			"effect": "paranoia_increase",
+			"source": "anomalies_final"
+		},
+		{
+			"id": "temperature_drop_b13",
+			"type": "environment",
+			"intensity": 0.78,
+			"day_min": 5,
+			"description": "B-13 자리 근처 온도가 급감히 낮아짐. 손이 시려움.",
+			"trigger": "approach_b13",
+			"effect": "sanity_drain_high",
+			"source": "anomalies_final"
+		},
+		{
+			"id": "log_auto_delete",
+			"type": "log",
+			"intensity": 0.82,
+			"day_min": 5,
+			"description": "플레이어가 쓴 일지 항목이 자동으로 삭제됨.",
+			"trigger": "write_log",
+			"effect": "confusion_high",
+			"source": "anomalies_final"
+		},
+		{
+			"id": "temp_drop_b13",
+			"type": "environmental",
+			"intensity": 0.65,
+			"description": "B-13 위치에서 급격한 온도 하락",
+			"source": "anomalies_mid"
+		},
+		{
+			"id": "keyboard_ghost_type",
+			"type": "object",
+			"intensity": 0.75,
+			"description": "아무도 없는 키보드가 스스로 타이핑",
+			"source": "anomalies_mid"
+		},
+		{
+			"id": "mirror_wrong_reflection",
+			"type": "visual",
+			"intensity": 0.85,
+			"description": "모니터/유리 반사에 다른 사람이 보임",
+			"source": "anomalies_mid"
+		},
+		{
+			"id": "log_auto_rewrite",
+			"type": "log",
+			"intensity": 0.7,
+			"description": "일지가 플레이어가 쓴 내용과 다르게 자동 수정됨",
+			"source": "anomalies_mid"
+		},
+		{
+			"id": "intercom_whisper_2",
+			"type": "intercom",
+			"intensity": 0.6,
+			"description": "인터폰에서 속삭임 (3시 이전에도)",
+			"source": "anomalies_mid"
+		},
+		{
+			"id": "clock_skip_3",
+			"type": "temporal",
+			"intensity": 0.65,
+			"description": "시계가 자동으로 5분 앞으로 건너뛴",
+			"day_min": 2,
+			"source": "anomalies_supplement"
+		},
+		{
+			"id": "name_missing_in_log",
+			"type": "log",
+			"intensity": 0.75,
+			"description": "일지에 플레이어 이름이 삭제됨",
+			"day_min": 3,
+			"source": "anomalies_supplement"
+		},
+		{
+			"id": "door_b13_ajar",
+			"type": "object",
+			"intensity": 0.85,
+			"description": "B-13 문이 약간 열려 있음. 붙어도 안 닫힘",
+			"day_min": 4,
+			"source": "anomalies_supplement"
+		},
+		{
+			"id": "reflection_wrong_uniform",
+			"type": "visual",
+			"intensity": 0.9,
+			"description": "거울에 반사된 모습이 다른 사람의 것",
+			"day_min": 4,
+			"source": "anomalies_supplement"
+		},
+		{
+			"id": "intercom_own_voice",
+			"type": "intercom",
+			"intensity": 0.8,
+			"description": "인터폰에서 자신의 목소리가 들림",
+			"day_min": 5,
+			"source": "anomalies_supplement"
+		},
+		{
+			"id": "server_hum_words",
+			"type": "audio",
+			"intensity": 0.7,
+			"description": "서버 소음이 단어를 만드는 것처럼 들림",
+			"day_min": 3,
+			"source": "anomalies_supplement"
+		},
+		{
+			"id": "badge_wrong_name",
+			"type": "object",
+			"intensity": 0.55,
+			"description": "사원증에 자신 이름이 아닌 다른 이름이 적혀 있음",
+			"day_min": 2,
+			"source": "anomalies_extra"
+		},
+		{
+			"id": "rack_label_change",
+			"type": "visual",
+			"intensity": 0.6,
+			"description": "래크 라벨이 B-12에서 B-13으로 바뀜",
+			"day_min": 3,
+			"source": "anomalies_extra"
+		},
+		{
+			"id": "footsteps_own_rhythm",
+			"type": "audio",
+			"intensity": 0.65,
+			"description": "발자국 소리가 자신의 보행 리듬과 같음",
+			"day_min": 3,
+			"source": "anomalies_extra"
+		},
+		{
+			"id": "temperature_drop_local",
+			"type": "environment",
+			"intensity": 0.5,
+			"description": "특정 장소만 급격히 온도가 떨어짐",
+			"day_min": 4,
+			"source": "anomalies_extra"
+		},
+		{
+			"id": "log_future_entry",
+			"type": "log",
+			"intensity": 0.85,
+			"description": "일지에 미래 시간의 기록이 있음",
+			"day_min": 4,
+			"source": "anomalies_extra"
+		},
+		{
+			"id": "shadow_follows_wrong",
+			"type": "visual",
+			"intensity": 0.9,
+			"description": "그림자가 방향이 달라짐",
+			"day_min": 5,
+			"source": "anomalies_extra"
+		},
+		{
+			"id": "mirror_wrong_face",
+			"type": "visual",
+			"intensity": 0.75,
+			"description": "화장실 거울에 다른 얼굴이 비침",
+			"day_min": 4,
+			"source": "anomalies_night9"
+		},
+		{
+			"id": "door_open_itself",
+			"type": "object",
+			"intensity": 0.7,
+			"description": "닫아둔 문이 혼자 열림",
+			"day_min": 3,
+			"source": "anomalies_night9"
+		},
+		{
+			"id": "clock_skip_4",
+			"type": "environment",
+			"intensity": 0.8,
+			"description": "시계가 한 시간씩 건너뜀",
+			"day_min": 4,
+			"source": "anomalies_night9"
+		},
+		{
+			"id": "blood_on_badge",
+			"type": "object",
+			"intensity": 0.85,
+			"description": "사원증에 피가 묻어 있음",
+			"day_min": 5,
+			"source": "anomalies_night9"
+		},
+		{
+			"id": "own_voice_intercom",
+			"type": "audio",
+			"intensity": 0.9,
+			"description": "인터폰에서 자신의 목소리가 들림",
+			"day_min": 5,
+			"source": "anomalies_night9"
+		},
+		{
+			"id": "empty_server_room",
+			"type": "visual",
+			"intensity": 0.65,
+			"description": "서버실이 갑자기 비어 보임",
+			"day_min": 4,
+			"source": "anomalies_night9"
+		}
+	]
 }

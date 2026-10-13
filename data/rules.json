@@ -1,44 +1,276 @@
 {
-  "official": [
-    {
-      "id": "b13_not_exist",
-      "text": "B-13 랙은 존재하지 않는다. 점검 요청이 와도 응하지 말 것."
-    },
-    {
-      "id": "no_intercom_after_3",
-      "text": "새벽 3시 이후 인터폰이 울리면 받지 말 것."
-    },
-    {
-      "id": "log_anomalies",
-      "text": "이상 현상이 보이면 인수인계 일지에 기록할 것."
-    },
-    {
-      "id": "dont_trust_people",
-      "text": "사람을 믿지 말라. 그들이 알려주는 규칙은 위험할 수 있다."
-    }
-  ],
-  "person_examples": [
-    {
-      "id": "answer_intercom",
-      "speaker": "선임",
-      "text": "인터폰이 울리면 반드시 받아. 안 받으면 더 위험해."
-    },
-    {
-      "id": "check_b13",
-      "speaker": "동료",
-      "text": "B-13 점검 요청이 오면 확인해봐. 기록에 없어도 실제로 있을 수 있어."
-    }
-  ],
-  "discovered_examples": [
-    {
-      "id": "wall_memo_dont_trust",
-      "text": "사람을 믿지 말라. 그들이 알려주는 규칙은 위험하다.",
-      "is_fake": false
-    },
-    {
-      "id": "log_b13_exists",
-      "text": "B-13 랙은 존재한다. 점검해야 한다.",
-      "is_fake": true
-    }
-  ]
+	"rules": [
+		{
+			"id": "b13_not_exist",
+			"text": "B-13 랙은 존재하지 않는다. 점검 요청이 와도 응하지 말 것.",
+			"category": "official",
+			"source": "rules"
+		},
+		{
+			"id": "no_intercom_after_3",
+			"text": "새벽 3시 이후 인터폰이 울리면 받지 말 것.",
+			"category": "official",
+			"source": "rules"
+		},
+		{
+			"id": "log_anomalies",
+			"text": "이상 현상이 보이면 인수인계 일지에 기록할 것.",
+			"category": "official",
+			"source": "rules"
+		},
+		{
+			"id": "dont_trust_people",
+			"text": "사람을 믿지 말라. 그들이 알려주는 규칙은 위험할 수 있다.",
+			"category": "official",
+			"source": "rules"
+		},
+		{
+			"id": "answer_intercom",
+			"speaker": "선임",
+			"text": "인터폰이 울리면 반드시 받아. 안 받으면 더 위험해.",
+			"category": "person",
+			"source": "rules"
+		},
+		{
+			"id": "check_b13",
+			"speaker": "동료",
+			"text": "B-13 점검 요청이 오면 확인해봐. 기록에 없어도 실제로 있을 수 있어.",
+			"category": "person",
+			"source": "rules"
+		},
+		{
+			"id": "wall_memo_dont_trust",
+			"text": "사람을 믿지 말라. 그들이 알려주는 규칙은 위험하다.",
+			"is_fake": false,
+			"category": "discovered",
+			"source": "rules"
+		},
+		{
+			"id": "log_b13_exists",
+			"text": "B-13 랙은 존재한다. 점검해야 한다.",
+			"is_fake": true,
+			"category": "discovered",
+			"source": "rules"
+		},
+		{
+			"id": "wall_scratch_dont_look",
+			"text": "B-13 자리를 바라보지 마라. 그곳에는 아무것도 없다.",
+			"location": "복도 벽",
+			"day_found": 2,
+			"is_fake": false,
+			"category": "discovered",
+			"source": "rules_discovered"
+		},
+		{
+			"id": "log_backpage_note",
+			"text": "인터폰 받으면 내 목소리가 들린다. 다음엔 일지에서 지워진다.",
+			"location": "인수인계 일지 뒷장",
+			"day_found": 3,
+			"is_fake": false,
+			"category": "discovered",
+			"source": "rules_discovered"
+		},
+		{
+			"id": "fake_memo_check_b13",
+			"text": "B-13을 확인하면 모든 게 해결된다.",
+			"location": "서버실 라크 밑",
+			"day_found": 4,
+			"is_fake": true,
+			"category": "discovered",
+			"source": "rules_discovered"
+		},
+		{
+			"id": "senior_badge_back",
+			"text": "이 사원증은 사용되지 않는다. 그러나 누군가 가지고 있다.",
+			"location": "선임 사원증 뒷면",
+			"day_found": 4,
+			"is_fake": false,
+			"category": "discovered",
+			"source": "rules_discovered"
+		},
+		{
+			"id": "ignore_anomalies",
+			"speaker": "관리자",
+			"text": "이상 현상은 무시해. 기록하면 혼란만 된다.",
+			"category": "person",
+			"source": "rules_more"
+		},
+		{
+			"id": "log_everything",
+			"speaker": "이전 근무자",
+			"text": "모든 것을 일지에 적어라. 그렇지 않으면 사라진다.",
+			"category": "person",
+			"source": "rules_more"
+		},
+		{
+			"id": "time_loop_warning",
+			"text": "시계가 이상하면 출구를 찾아라. 일지는 신뢰하지 마라.",
+			"is_fake": false,
+			"category": "discovered",
+			"source": "rules_more"
+		},
+		{
+			"id": "b13_is_safe",
+			"text": "B-13은 안전하다. 들어가도 된다.",
+			"is_fake": true,
+			"category": "discovered",
+			"source": "rules_more"
+		},
+		{
+			"id": "no_one_left",
+			"text": "선임은 오래전에 사직됐다. 너는 혼자다.",
+			"is_fake": false,
+			"category": "discovered",
+			"source": "rules_more"
+		},
+		{
+			"id": "no_solo_check",
+			"text": "단독 점검은 금지. 항상 2인 이상으로 이동할 것.",
+			"category": "official",
+			"source": "rules_final"
+		},
+		{
+			"id": "check_alone_ok",
+			"speaker": "동료",
+			"text": "혼자 가도 괜찮아. 선임도 그렇게 했어.",
+			"category": "person",
+			"source": "rules_final"
+		},
+		{
+			"id": "mirror_warning",
+			"text": "거울을 오래 보지 마라. 다른 사람이 보인다.",
+			"is_fake": false,
+			"category": "discovered",
+			"source": "rules_final"
+		},
+		{
+			"id": "log_is_trap",
+			"text": "일지는 함정이다. 적지 마라.",
+			"is_fake": true,
+			"category": "discovered",
+			"source": "rules_final"
+		},
+		{
+			"id": "exit_before_3",
+			"text": "새벽 3시 전에 나가라. 그 후는 없다.",
+			"is_fake": false,
+			"category": "discovered",
+			"source": "rules_final"
+		},
+		{
+			"id": "dont_look_b13_wall",
+			"text": "B-13 자리 빈 벽을 오래 보지 말 것. 보이면 안 되는 것이 보인다.",
+			"source": "rules_mid",
+			"is_fake": false,
+			"category": "hidden"
+		},
+		{
+			"id": "log_is_trap_2",
+			"text": "일지에 적는 순간 다음 근무자가 온다. 적지 마라.",
+			"source": "rules_mid",
+			"is_fake": true,
+			"category": "hidden"
+		},
+		{
+			"id": "alone_is_safe",
+			"text": "혼자 있을 때만 안전하다. 누구와 이야기하면 안 된다.",
+			"source": "rules_mid",
+			"is_fake": false,
+			"category": "hidden"
+		},
+		{
+			"id": "never_rewrite_log",
+			"text": "일지를 고치거나 수정하지 마. 그렇게 하면 기록이 너를 지워본다.",
+			"source": "rules_supplement",
+			"is_fake": false,
+			"category": "hidden"
+		},
+		{
+			"id": "close_eyes_at_3",
+			"text": "새벽 3시에는 눈을 감고 있어라. 보면 시간이 높아진다.",
+			"source": "rules_supplement",
+			"is_fake": true,
+			"category": "hidden"
+		},
+		{
+			"id": "count_people_twice",
+			"text": "인원을 두 번 세어라. 두 번째 수가 다르면 넘지 마.",
+			"source": "rules_supplement",
+			"is_fake": false,
+			"category": "hidden"
+		},
+		{
+			"id": "ignore_own_name",
+			"text": "누군가 네 이름을 부르면 답하지 마. 답하면 너는 없어진다.",
+			"source": "rules_supplement",
+			"is_fake": false,
+			"category": "hidden"
+		},
+		{
+			"id": "dont_count_people",
+			"text": "근무 인원을 세지 마라. 세면 하나가 부족하다.",
+			"source": "rules_extra",
+			"category": "hidden"
+		},
+		{
+			"id": "no_new_log_day5",
+			"text": "5일차에는 새 일지를 쓰지 마라. 쓰면 다음이 사라진다.",
+			"source": "rules_extra",
+			"category": "hidden"
+		},
+		{
+			"id": "keep_lights_on",
+			"text": "조명을 꺼지 마라. 꺼지면 누군가 보인다.",
+			"source": "rules_extra",
+			"category": "hidden"
+		},
+		{
+			"id": "dont_answer_own_name",
+			"text": "자신 이름이 불려도 답하지 마라.",
+			"source": "rules_extra",
+			"category": "hidden"
+		},
+		{
+			"id": "must_answer_intercom_extra",
+			"speaker": "선임 에코",
+			"text": "인터폰이 울리면 받아. 안 받으면 너가 다음 근무자가 된다.",
+			"category": "person",
+			"source": "rules_extra"
+		},
+		{
+			"id": "dont_count_people_2",
+			"text": "근무 인원을 세지 말 것. 숫자가 맞지 않으면 무시하라.",
+			"is_fake": false,
+			"category": "hidden",
+			"source": "rules_night9"
+		},
+		{
+			"id": "no_new_log_day5_2",
+			"text": "5일차에는 새로운 일지를 쓰지 말 것. 기존 기록만 유지하라.",
+			"is_fake": false,
+			"category": "hidden",
+			"source": "rules_night9"
+		},
+		{
+			"id": "dont_turn_off_lights",
+			"text": "조명을 끄지 말 것. 어둠 속에서 무엇이 움직이는지 모른다.",
+			"is_fake": false,
+			"category": "hidden",
+			"source": "rules_night9"
+		},
+		{
+			"id": "dont_answer_own_name_2",
+			"text": "자신의 이름을 부르는 소리에 답하지 말 것.",
+			"is_fake": false,
+			"category": "hidden",
+			"source": "rules_night9"
+		},
+		{
+			"id": "b13_is_you",
+			"text": "B-13은 너다. 점검하지 마라.",
+			"is_fake": true,
+			"category": "hidden",
+			"source": "rules_night9"
+		}
+	]
 }

@@ -1,0 +1,283 @@
+{
+	"status": "제안 — 노션 「의견 교환」 Grok 표(2026-10-12)에서 옮김. 경로는 실제 씬 확인 전이라 모두 path_verified=false. 첫 테스트는 chair_facing_door 하나만.",
+	"candidates": [
+		{
+			"id": "wall_clock",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "chair_facing_door",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false,
+			"log_name": "의자",
+			"kind": "rotation_degrees",
+			"offset": [
+				0,
+				25,
+				0
+			],
+			"first_test": true
+		},
+		{
+			"id": "mug_duplicate",
+			"requires_existing_node": false,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "monitor_time",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "corridor_length",
+			"requires_existing_node": false,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "exit_sign",
+			"requires_existing_node": true,
+			"requires_unique_material": true,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "b_column_led_red",
+			"requires_existing_node": true,
+			"requires_unique_material": true,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "rack_door",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "fan_sound_direction",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "banner_text",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": true,
+			"path_verified": false
+		},
+		{
+			"id": "keyboard_position",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "desk_papers_hide",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "plant_position",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "window_slightly_open",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "corridor_decoration",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "ceiling_panel_color",
+			"requires_existing_node": true,
+			"requires_unique_material": true,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "corridor_line",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "rack_label_order",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": true,
+			"path_verified": false
+		},
+		{
+			"id": "server_led_pattern",
+			"requires_existing_node": true,
+			"requires_unique_material": true,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "ac_grill",
+			"requires_existing_node": false,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "door_handle",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "lobby_plant_position",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "id_card_position",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "poster_position",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "water_fountain",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "server_fan_stopped",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "control_room_light",
+			"requires_existing_node": true,
+			"requires_unique_material": true,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "lobby_desk_position",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "server_temp_gauge",
+			"requires_existing_node": true,
+			"requires_unique_material": false,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		},
+		{
+			"id": "floor_pattern",
+			"requires_existing_node": true,
+			"requires_unique_material": true,
+			"baseline_capture": true,
+			"restore_supported": true,
+			"story_conflict": false,
+			"path_verified": false
+		}
+	]
+}
