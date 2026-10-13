@@ -1,0 +1,34 @@
+{
+  "logs": [
+    {
+      "id": "log_day3_cctv",
+      "day": 3,
+      "text": "CCTV 확인: 복도 끊에 사람 모습 확인. 인수인계 필요.",
+      "contradicts": true
+    },
+    {
+      "id": "log_day4_self",
+      "day": 4,
+      "text": "인터폰 응답 완료. 발신자: 당신.",
+      "contradicts": true
+    },
+    {
+      "id": "log_day5_time",
+      "day": 5,
+      "text": "근무 시간 조정됨. 다음 순번 이미 시작.",
+      "contradicts": true
+    },
+    {
+      "id": "log_day6_zero",
+      "day": 6,
+      "text": "인원 확인: 0명. B-13 담당자 없음.",
+      "contradicts": true
+    },
+    {
+      "id": "log_day2_normal",
+      "day": 2,
+      "text": "이상 현상 없음. 규칙 준수.",
+      "contradicts": false
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "official": [
+    {
+      "id": "no_look_cctv_self",
+      "text": "CCTV에서 자신을 직접 확인하지 말 것. 시스템이 감시한다."
+    },
+    {
+      "id": "ignore_self_calls",
+      "text": "인터폰에서 자신 목소리가 들리면 받지 말 것."
+    }
+  ],
+  "person_examples": [
+    {
+      "id": "check_cameras_always",
+      "speaker": "선임",
+      "text": "카메라는 매번 봐. 사람이 보이면 바로 일지에 적어."
+    },
+    {
+      "id": "answer_unknown",
+      "speaker": "동료",
+      "text": "목소리가 익숙해도 받아봐. 오류일 수 있어."
+    }
+  ],
+  "discovered_examples": [
+    {
+      "id": "memo_self_in_log",
+      "text": "너는 이미 인수인계 일지에 적혀 있다. 자신을 확인하지 마.",
+      "is_fake": false
+    },
+    {
+      "id": "log_b13_active",
+      "text": "B-13 락이 활성화되었다. 점검하라.",
+      "is_fake": true
+    },
+    {
+      "id": "wall_loop_continues",
+      "text": "이 야간 근무는 루프다. 너는 이미 다음 순서에 있다.",
+      "is_fake": false
+    }
+  ]
+}
