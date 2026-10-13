@@ -1,0 +1,31 @@
+{
+  "hidden": [
+    {
+      "id": "dont_count_people",
+      "text": "근무 인원을 세지 마라. 세면 하나가 부족하다.",
+      "source": "복도 메모"
+    },
+    {
+      "id": "no_new_log_day5",
+      "text": "5일차에는 새 일지를 쓰지 마라. 쓰면 다음이 사라진다.",
+      "source": "이전 근무자 메모"
+    },
+    {
+      "id": "keep_lights_on",
+      "text": "조명을 꺼지 마라. 꺼지면 누군가 보인다.",
+      "source": "벽 메모"
+    },
+    {
+      "id": "dont_answer_own_name",
+      "text": "자신 이름이 불려도 답하지 마라.",
+      "source": "인터폰 속삭임"
+    }
+  ],
+  "contradicting": [
+    {
+      "id": "must_answer_intercom_extra",
+      "speaker": "선임 에코",
+      "text": "인터폰이 울리면 받아. 안 받으면 너가 다음 근무자가 된다."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "log_entries": [
+    {
+      "id": "log_self_as_next",
+      "day": 3,
+      "text": "다음 근무자: 플레이어. 이미 인수인계 완료."
+    },
+    {
+      "id": "log_future_shift",
+      "day": 4,
+      "text": "[05:12] 플레이어가 퇴근했다. 이상 현상 없음. (아직 일어나지 않음)"
+    },
+    {
+      "id": "log_zero_personnel",
+      "day": 5,
+      "text": "근무 인원 확인: 0명. 기록 일치: 0명. 다음 근무자 존재하지 않음."
+    },
+    {
+      "id": "log_name_overwrite",
+      "day": 4,
+      "text": "이전 기록의 작성자 이름이 '플레이어'로 바뀜었다."
+    }
+  ]
+}

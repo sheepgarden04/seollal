@@ -1,0 +1,34 @@
+{
+  "flags": [
+    {
+      "id": "heard_own_name_intercom",
+      "description": "인터폰에서 자신 이름을 들었다",
+      "day": 2
+    },
+    {
+      "id": "badge_name_changed",
+      "description": "사원증 이름이 바뀘다",
+      "day": 2
+    },
+    {
+      "id": "rack_became_b13",
+      "description": "래크 라벨이 B-13으로 바뀜다",
+      "day": 3
+    },
+    {
+      "id": "future_log_seen",
+      "description": "미래 기록이 적힌 일지를 보았다",
+      "day": 4
+    },
+    {
+      "id": "shadow_wrong",
+      "description": "그림자 방향이 이상하다",
+      "day": 5
+    },
+    {
+      "id": "refused_new_log",
+      "description": "5일차에 새 일지를 쓰지 않았다",
+      "day": 5
+    }
+  ]
+}

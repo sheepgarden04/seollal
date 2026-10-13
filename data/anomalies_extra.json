@@ -1,0 +1,46 @@
+{
+  "anomalies": [
+    {
+      "id": "badge_wrong_name",
+      "type": "object",
+      "intensity": 0.55,
+      "description": "사원증에 자신 이름이 아닌 다른 이름이 적혀 있음",
+      "day_min": 2
+    },
+    {
+      "id": "rack_label_change",
+      "type": "visual",
+      "intensity": 0.6,
+      "description": "래크 라벨이 B-12에서 B-13으로 바뀜",
+      "day_min": 3
+    },
+    {
+      "id": "footsteps_own_rhythm",
+      "type": "audio",
+      "intensity": 0.65,
+      "description": "발자국 소리가 자신의 보행 리듬과 같음",
+      "day_min": 3
+    },
+    {
+      "id": "temperature_drop_local",
+      "type": "environment",
+      "intensity": 0.5,
+      "description": "특정 장소만 급격히 온도가 떨어짐",
+      "day_min": 4
+    },
+    {
+      "id": "log_future_entry",
+      "type": "log",
+      "intensity": 0.85,
+      "description": "일지에 미래 시간의 기록이 있음",
+      "day_min": 4
+    },
+    {
+      "id": "shadow_follows_wrong",
+      "type": "visual",
+      "intensity": 0.9,
+      "description": "그림자가 방향이 달라짐",
+      "day_min": 5
+    }
+  ]
+}
