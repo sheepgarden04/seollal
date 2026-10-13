@@ -1,0 +1,41 @@
+{
+  "official": [
+    {
+      "id": "complete_or_restart",
+      "text": "인수인계를 완료하거나 시스템이 재시작한다."
+    },
+    {
+      "id": "no_new_name",
+      "text": "새 이름을 남기지 말 것. 기존 기록만 사용한다."
+    }
+  ],
+  "person_examples": [
+    {
+      "id": "overwrite_to_escape",
+      "speaker": "다음 자신",
+      "text": "내 이름을 덮어쓰면 너가 나가될 수 있어. 그래도 루프야."
+    },
+    {
+      "id": "refuse_name",
+      "speaker": "선임",
+      "text": "이름을 적지 마. 적으면 너는 완전히 사라져."
+    }
+  ],
+  "discovered_examples": [
+    {
+      "id": "you_are_record",
+      "text": "너는 이미 기록이다. 새 이름은 다른 사람의 시작이다.",
+      "is_fake": false
+    },
+    {
+      "id": "loop_ends_with_name",
+      "text": "이름을 남으면 루프가 끝난다. 그래도 너는 남지 않는다.",
+      "is_fake": true
+    },
+    {
+      "id": "next_is_you",
+      "text": "다음 근무자는 너의 다른 버전이다.",
+      "is_fake": false
+    }
+  ]
+}
