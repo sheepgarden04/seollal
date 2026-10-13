@@ -1,0 +1,34 @@
+{
+  "flags": [
+    {
+      "id": "heard_own_name_from_wall",
+      "description": "벽에서 자기 이름을 들음",
+      "default": false
+    },
+    {
+      "id": "saw_future_log",
+      "description": "미래 날짜 일지를 발견함",
+      "default": false
+    },
+    {
+      "id": "name_changed_on_terminal",
+      "description": "단말기 이름이 바뀜 것을 발견",
+      "default": false
+    },
+    {
+      "id": "counted_people",
+      "description": "인원 수를 확인하려고 했음",
+      "default": false
+    },
+    {
+      "id": "answered_name_twice",
+      "description": "이름 물음에 두 번 답함",
+      "default": false
+    },
+    {
+      "id": "looked_at_ceiling_cam_after_2",
+      "description": "2시 이후 천장 카메라를 발아보음",
+      "default": false
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "hidden": [
+    {
+      "id": "no_ceiling_cameras_after_2",
+      "text": "새벽 2시 이후 천장 카메라를 올려다보지 말 것. 보면 보이는 것이 아니다.",
+      "is_fake": false
+    },
+    {
+      "id": "dont_answer_name_twice",
+      "text": "일지가 이름을 두 번 물으면 두 번째에는 답하지 말 것.",
+      "is_fake": false
+    },
+    {
+      "id": "rule_giver_not_always_human",
+      "text": "규칙을 알려주는 사람이 항상 사람인 것은 아니다.",
+      "is_fake": false
+    },
+    {
+      "id": "never_confirm_headcount",
+      "text": "현재 인원 수를 확인하는 행동은 금지된다. 확인하면 수가 달라진다.",
+      "is_fake": false
+    },
+    {
+      "id": "b13_is_you",
+      "text": "B-13은 랭이 아니라 당신이다. 점검 요청은 당신에 대한 것이다.",
+      "is_fake": true
+    }
+  ]
+}
