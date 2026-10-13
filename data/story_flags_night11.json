@@ -1,0 +1,34 @@
+{
+  "flags": [
+    {
+      "id": "heard_name_overwrite",
+      "description": "터미널에서 이름이 바뀌는 것을 들었다",
+      "day": 3
+    },
+    {
+      "id": "counted_people_once",
+      "description": "인원을 한 번이라도 세어보았다",
+      "day": 2
+    },
+    {
+      "id": "saw_future_log",
+      "description": "오늘 날짜의 일지가 이미 있는 것을 보았다",
+      "day": 4
+    },
+    {
+      "id": "system_claimed_one_person",
+      "description": "시스템이 근무자 1명이라고 했다",
+      "day": 5
+    },
+    {
+      "id": "ignored_name_change",
+      "description": "이름 변경을 무시하고 지나갔다",
+      "day": 4
+    },
+    {
+      "id": "found_b13_is_you",
+      "description": "B-13이 자신이라는 힌적을 발견했다",
+      "day": 5
+    }
+  ]
+}
