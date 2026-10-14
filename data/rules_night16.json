@@ -1,0 +1,41 @@
+{
+  "official": [
+    {
+      "id": "finalize_or_delete",
+      "text": "인수인계를 완료하거나 기록을 삭제하라."
+    },
+    {
+      "id": "no_further_loop",
+      "text": "더 이상의 루프를 허용하지 말 것. 선택을 남길 것."
+    }
+  ],
+  "person_examples": [
+    {
+      "id": "delete_to_start",
+      "speaker": "기록 자신",
+      "text": "나를 삭제하면 너가 다음이 된다. 그래도 여기에 남아."
+    },
+    {
+      "id": "keep_the_record",
+      "speaker": "선임",
+      "text": "기록을 지워. 지우면 다른 사고가 시작된다."
+    }
+  ],
+  "discovered_examples": [
+    {
+      "id": "you_are_the_log",
+      "text": "너는 이미 일지다. 삭제는 다른 사람의 시작이다.",
+      "is_fake": false
+    },
+    {
+      "id": "choice_ends_all",
+      "text": "이번 선택으로 루프가 끝난다. 너는 사라진다.",
+      "is_fake": true
+    },
+    {
+      "id": "next_begins_now",
+      "text": "다음 고용자는 이미 너의 기록으로 시작한다.",
+      "is_fake": false
+    }
+  ]
+}
