@@ -1,0 +1,38 @@
+[
+  {
+    "id": "empty_room_echo",
+    "type": "audio",
+    "intensity": 0.5,
+    "day": 1,
+    "description": "할아버지 방이 빈 방인데 발걸음이 들림. 가족은 무응답.",
+    "trigger": "enter_room",
+    "notes": "할아버지는 주인공에게만 보이는 설정과 연결. 음원 1개로 추분."
+  },
+  {
+    "id": "bell_sound_wrong_direction",
+    "type": "audio",
+    "intensity": 0.65,
+    "day": 1,
+    "description": "방울 소리가 금지된 집 방향에서 들림.",
+    "trigger": "outdoor_area",
+    "notes": "규칙(방울 소리 따라가지 말 것)과 직접 연결. 일회성."
+  },
+  {
+    "id": "photo_missing_person",
+    "type": "visual",
+    "intensity": 0.7,
+    "day": 1,
+    "description": "가족사진에서 할아버지 얼굴이 사라짐. 다시 보면 도들아옴.",
+    "trigger": "examine_photo",
+    "notes": "기록 모순 핵심. 사진 재조사 시 변화."
+  },
+  {
+    "id": "note_rewrite",
+    "type": "log",
+    "intensity": 0.75,
+    "day": 1,
+    "description": "할머니가 준 메모를 다시 읽으면 문구가 다르게 적혀 있음.",
+    "trigger": "reread_note",
+    "notes": "가족 진술 vs 증거 모순. 일지 핵심 루프."
+  }
+]

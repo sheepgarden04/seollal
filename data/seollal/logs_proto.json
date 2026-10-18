@@ -1,0 +1,21 @@
+[
+  {
+    "id": "log_arrival",
+    "day": 1,
+    "text": "이장님이 마을 규칙을 알려주셨다. 특정 집은 가지 말라고 하신다. 이유는 말씀 하지 않으셨다.",
+    "author": "player"
+  },
+  {
+    "id": "log_grandmother",
+    "day": 1,
+    "text": "할머니가 밤에 나가지 말라고 하셨다. 방울 소리도 주의하라고.",
+    "author": "player"
+  },
+  {
+    "id": "log_note_rewrite_example",
+    "day": 1,
+    "text": "(초기) 할머니 메모: 밤에 나가지 말 것.\n(재열람) 할머니 메모: 밤에 나가지 말 것. 할아버지도 그렇게 말씀하셨다.",
+    "author": "system",
+    "notes": "기록 변경 예시"
+  }
+]

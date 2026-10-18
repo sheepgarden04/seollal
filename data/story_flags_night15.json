@@ -1,0 +1,34 @@
+{
+  "flags": [
+    {
+      "id": "saw_name_overwrite",
+      "description": "터미널에서 이름이 덮어쓰이는 것을 목격했다",
+      "day": 9
+    },
+    {
+      "id": "mirror_face_changed",
+      "description": "거울의 얼굴이 다른 사람으로 바뀌는 것을 보았다",
+      "day": 9
+    },
+    {
+      "id": "heard_b13_voices",
+      "description": "B-13에서 여러 인수인계 음성이 동시에 들리는 것을 확인했다",
+      "day": 9
+    },
+    {
+      "id": "log_rewrote_itself",
+      "description": "일지를 쓰는 중 기록이 자동 수정되는 것을 보았다",
+      "day": 9
+    },
+    {
+      "id": "cctv_next_sitting",
+      "description": "CCTV에서 다음 근무자가 자기 자리에 잉는 것을 확인했다",
+      "day": 9
+    },
+    {
+      "id": "name_fully_replaced",
+      "description": "자신 이름이 완전히 다른 이름으로 바뀐 것을 목격했다",
+      "day": 9
+    }
+  ]
+}

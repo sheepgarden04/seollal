@@ -1,0 +1,38 @@
+[
+  {
+    "id": "shadow_wrong_count",
+    "type": "visual",
+    "intensity": 0.55,
+    "day": 1,
+    "description": "방 문틀에 비친 그림자 수가 사람 수와 안 맞음. 다시 보면 수가 맞음.",
+    "trigger": "examine_doorway",
+    "notes": "기록 모순 보조. 저비용 재조사."
+  },
+  {
+    "id": "door_slightly_open",
+    "type": "object",
+    "intensity": 0.6,
+    "day": 1,
+    "description": "금지된 집 문이 조금 열려 있음. 다시 가면 닫혀 있음.",
+    "trigger": "near_forbidden_house",
+    "notes": "일회성. 아무도 안 열음."
+  },
+  {
+    "id": "distant_knock",
+    "type": "audio",
+    "intensity": 0.5,
+    "day": 1,
+    "description": "밤에 멀리서 문 두드리는 소리. 가족은 무응답.",
+    "trigger": "night_indoor",
+    "notes": "밤 규칙과 연결. 소리만."
+  },
+  {
+    "id": "calendar_date_jump",
+    "type": "log",
+    "intensity": 0.65,
+    "day": 1,
+    "description": "벽 달력이 하루 넘어가 있음. 다시 보면 원래대로.",
+    "trigger": "examine_calendar",
+    "notes": "시간 모순. 후순 테스트 권장."
+  }
+]

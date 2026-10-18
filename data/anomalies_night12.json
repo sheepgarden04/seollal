@@ -1,0 +1,46 @@
+{
+  "anomalies": [
+    {
+      "id": "cctv_loop_self",
+      "type": "visual",
+      "intensity": 0.75,
+      "description": "CCTV 화면에서 자신의 뒤통수가 반복 재생됨",
+      "day_min": 3
+    },
+    {
+      "id": "phone_self_call",
+      "type": "audio",
+      "intensity": 0.7,
+      "description": "인터폰에서 자신의 목소리가 들림",
+      "day_min": 4
+    },
+    {
+      "id": "server_room_empty_steps",
+      "type": "audio",
+      "intensity": 0.65,
+      "description": "서버 룸 안에서 발자국 소리가 들리지만 아무도 없음",
+      "day_min": 2
+    },
+    {
+      "id": "terminal_time_jump",
+      "type": "visual",
+      "intensity": 0.8,
+      "description": "터미널 시간이 순간적으로 몤친 시간으로 바뀜",
+      "day_min": 5
+    },
+    {
+      "id": "rack_b13_glow",
+      "type": "object",
+      "intensity": 0.85,
+      "description": "없어야 할 B-13 락 위치에서 빛이 반짝임",
+      "day_min": 5
+    },
+    {
+      "id": "log_auto_rewrite",
+      "type": "log",
+      "intensity": 0.9,
+      "description": "일지 내용이 자동으로 다른 문장으로 바뀌며 저장됨",
+      "day_min": 6
+    }
+  ]
+}

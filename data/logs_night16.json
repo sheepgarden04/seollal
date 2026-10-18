@@ -1,0 +1,34 @@
+{
+  "logs": [
+    {
+      "id": "log_day10_deletion",
+      "day": 10,
+      "text": "기록 삭제 시도. 담당자: 없음.",
+      "contradicts": true
+    },
+    {
+      "id": "log_day10_choice_pending",
+      "day": 10,
+      "text": "마지막 선택 대기. 삭제 / 유지.",
+      "contradicts": true
+    },
+    {
+      "id": "log_day10_b13_merged",
+      "day": 10,
+      "text": "B-13 음성 통합 기록. 출처: 모든 이전 고용자.",
+      "contradicts": true
+    },
+    {
+      "id": "log_day10_next_init",
+      "day": 10,
+      "text": "다음 고용자 초기화 완료. 이름 입력 대기.",
+      "contradicts": true
+    },
+    {
+      "id": "log_day9_handover_final",
+      "day": 9,
+      "text": "인수인계 종료 시도. 다음 기록 생성 중.",
+      "contradicts": false
+    }
+  ]
+}

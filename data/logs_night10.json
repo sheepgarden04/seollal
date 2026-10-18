@@ -1,0 +1,24 @@
+{
+  "log_entries": [
+    {
+      "id": "log_you_are_next",
+      "day": 4,
+      "text": "다음 근무자 이름: [플레이어 이름]. 이전 근무자는 이미 존재하지 않음."
+    },
+    {
+      "id": "log_headcount_zero",
+      "day": 5,
+      "text": "인원 수: 0. 확인자: 없음. 이 기록은 자동 생성되었음."
+    },
+    {
+      "id": "log_b13_player",
+      "day": 5,
+      "text": "B-13 점검 완료. 담당자: 현재 로그인 사용자. 상태: 정상."
+    },
+    {
+      "id": "log_name_overwrite",
+      "day": 5,
+      "text": "사원명 변경 요청이 승인됨. 이전 이름 기록 삭제."
+    }
+  ]
+}

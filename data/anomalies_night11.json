@@ -1,0 +1,46 @@
+{
+  "anomalies": [
+    {
+      "id": "server_beep_pattern",
+      "type": "audio",
+      "intensity": 0.55,
+      "description": "서버 비프가 일정한 패턴으로 반복됨",
+      "day_min": 2
+    },
+    {
+      "id": "screen_text_rewrite",
+      "type": "visual",
+      "intensity": 0.7,
+      "description": "터미널 화면의 텍스트가 스스로 다른 문장으로 바뀜",
+      "day_min": 3
+    },
+    {
+      "id": "door_cycle_empty",
+      "type": "audio",
+      "intensity": 0.65,
+      "description": "무인 상태의 문이 자동으로 열리고 닫힘",
+      "day_min": 3
+    },
+    {
+      "id": "cold_draft_no_vent",
+      "type": "environment",
+      "intensity": 0.6,
+      "description": "통풍구가 없는 곳에서 차가운 바람이 불어옴",
+      "day_min": 4
+    },
+    {
+      "id": "rack_label_shift",
+      "type": "object",
+      "intensity": 0.75,
+      "description": "랙 라벨 번호가 잠시 다른 번호로 보임",
+      "day_min": 4
+    },
+    {
+      "id": "log_cursor_move_alone",
+      "type": "log",
+      "intensity": 0.8,
+      "description": "일지 화면에서 커서가 혼자 움직임",
+      "day_min": 5
+    }
+  ]
+}

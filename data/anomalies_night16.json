@@ -1,0 +1,46 @@
+{
+  "anomalies": [
+    {
+      "id": "record_deletion_start",
+      "type": "system",
+      "intensity": 0.98,
+      "description": "터미널에서 자신 기록이 삭제되기 시작함",
+      "day_min": 10
+    },
+    {
+      "id": "self_as_log_only",
+      "type": "visual",
+      "intensity": 0.95,
+      "description": "거울에 자신이 기록 형태로만 보임",
+      "day_min": 10
+    },
+    {
+      "id": "b13_final_echo",
+      "type": "audio",
+      "intensity": 0.9,
+      "description": "B-13에서 모든 이전 인수인계 음성이 하나로 합쳐짐",
+      "day_min": 10
+    },
+    {
+      "id": "log_auto_erase",
+      "type": "log",
+      "intensity": 0.97,
+      "description": "일지에 적는 순간 기록이 자동으로 지워짐",
+      "day_min": 10
+    },
+    {
+      "id": "cctv_empty_chair",
+      "type": "visual",
+      "intensity": 0.85,
+      "description": "CCTV에 자리가 비어 있고 다음 사람이 접근 중",
+      "day_min": 10
+    },
+    {
+      "id": "name_final_void",
+      "type": "system",
+      "intensity": 0.99,
+      "description": "이름 필드가 완전히 빈 공백으로 남음",
+      "day_min": 10
+    }
+  ]
+}

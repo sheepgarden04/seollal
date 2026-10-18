@@ -1,0 +1,41 @@
+{
+  "official": [
+    {
+      "id": "no_count_people",
+      "text": "근무 인원을 직접 세지 말 것. 시스템이 확인한다."
+    },
+    {
+      "id": "ignore_name_change",
+      "text": "터미널에 표시된 이름이 다르더라도 재로그인하지 말 것."
+    }
+  ],
+  "person_examples": [
+    {
+      "id": "count_everyone",
+      "speaker": "선임",
+      "text": "아침에 인원 한번 세보고 일지에 적어. 안전을 위해서."
+    },
+    {
+      "id": "fix_name",
+      "speaker": "동료",
+      "text": "이름 잘못 나오면 바로 수정해. 시스템 오류야."
+    }
+  ],
+  "discovered_examples": [
+    {
+      "id": "memo_no_trust_system",
+      "text": "시스템도 사람처럼 일지의 일부다. 믿지 마.",
+      "is_fake": false
+    },
+    {
+      "id": "log_you_are_next",
+      "text": "다음 근무자는 이미 결정되었다. 당신이다.",
+      "is_fake": true
+    },
+    {
+      "id": "wall_b13_is_you",
+      "text": "B-13은 존재한다. 그리고 당신이다.",
+      "is_fake": false
+    }
+  ]
+}

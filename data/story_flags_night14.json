@@ -1,0 +1,34 @@
+{
+  "flags": [
+    {
+      "id": "saw_self_loop",
+      "description": "자신의 과거 모습이 화면에 나타나는 것을 보았다",
+      "day": 8
+    },
+    {
+      "id": "name_partially_erased",
+      "description": "자신 이름이 부분적으로 지워지는 것을 목격했다",
+      "day": 8
+    },
+    {
+      "id": "approached_b13_door",
+      "description": "B-13 문이 열리는 것을 보고 접근했다",
+      "day": 8
+    },
+    {
+      "id": "heard_own_handover",
+      "description": "인수인계 안내가 자신 목소리로 들리는 것을 확인했다",
+      "day": 8
+    },
+    {
+      "id": "log_all_names_self",
+      "description": "일지의 모든 이름이 자신으로 바뀐 것을 보았다",
+      "day": 8
+    },
+    {
+      "id": "past_self_watching",
+      "description": "CCTV에서 과거 자신이 현재를 바라보는 것을 확인했다",
+      "day": 8
+    }
+  ]
+}

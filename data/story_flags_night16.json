@@ -1,0 +1,34 @@
+{
+  "flags": [
+    {
+      "id": "saw_deletion_start",
+      "description": "기록 삭제가 시작되는 것을 목격했다",
+      "day": 10
+    },
+    {
+      "id": "became_log_visual",
+      "description": "거울에서 자신이 기록으로 보이는 것을 보았다",
+      "day": 10
+    },
+    {
+      "id": "heard_final_echo",
+      "description": "B-13에서 모든 음성이 합쳐지는 것을 들었다",
+      "day": 10
+    },
+    {
+      "id": "log_erased_live",
+      "description": "일지를 쓰는 중 기록이 자동 삭제되는 것을 보았다",
+      "day": 10
+    },
+    {
+      "id": "cctv_next_approaching",
+      "description": "CCTV에서 다음 사람이 빈 자리로 접근하는 것을 확인했다",
+      "day": 10
+    },
+    {
+      "id": "name_voided",
+      "description": "이름이 완전히 사라진 것을 목격했다",
+      "day": 10
+    }
+  ]
+}

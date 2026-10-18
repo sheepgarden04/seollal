@@ -1,0 +1,46 @@
+{
+  "anomalies": [
+    {
+      "id": "terminal_name_prompt",
+      "type": "visual",
+      "intensity": 0.8,
+      "description": "터미널이 네 이름을 물어보며 입력을 요구함",
+      "day_min": 6
+    },
+    {
+      "id": "phantom_footsteps_repeat",
+      "type": "audio",
+      "intensity": 0.7,
+      "description": "동료의 발자국이 반복되지만 CCTV에는 아무도 없음",
+      "day_min": 6
+    },
+    {
+      "id": "log_name_overwrite",
+      "type": "log",
+      "intensity": 0.9,
+      "description": "일지에 네 이름이 자동으로 선임이나 동료 이름으로 바뀜",
+      "day_min": 7
+    },
+    {
+      "id": "b13_rack_materialize",
+      "type": "object",
+      "intensity": 0.85,
+      "description": "B-13 랙 위치에 실제 랙이 잠시 나타났다 사라짐",
+      "day_min": 7
+    },
+    {
+      "id": "cctv_no_self",
+      "type": "visual",
+      "intensity": 0.75,
+      "description": "CCTV에서 자신의 모습이 전혀 보이지 않음",
+      "day_min": 7
+    },
+    {
+      "id": "system_zero_confirm",
+      "type": "system",
+      "intensity": 0.95,
+      "description": "시스템이 근무자 0명을 반복 확인하며 인수인계를 강제함",
+      "day_min": 7
+    }
+  ]
+}

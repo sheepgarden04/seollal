@@ -1,0 +1,46 @@
+{
+  "anomalies": [
+    {
+      "id": "camera_empty_but_steps",
+      "type": "visual",
+      "intensity": 0.7,
+      "description": "CCTV에는 빈 복도인데 발자국 소리가 들림",
+      "day_min": 3
+    },
+    {
+      "id": "sudden_cold_aisle",
+      "type": "environment",
+      "intensity": 0.6,
+      "description": "특정 동로만 급격히 온도가 떨어짐",
+      "day_min": 2
+    },
+    {
+      "id": "future_log_already_written",
+      "type": "log",
+      "intensity": 0.85,
+      "description": "오늘 날짜의 인수인계 일지가 이미 쓰여 있음",
+      "day_min": 4
+    },
+    {
+      "id": "shadow_against_light",
+      "type": "visual",
+      "intensity": 0.75,
+      "description": "조명 방향과 반대로 움직이는 그림자",
+      "day_min": 4
+    },
+    {
+      "id": "fans_stop_one_by_one",
+      "type": "audio",
+      "intensity": 0.65,
+      "description": "서버 팬이 하나씩 멈춤",
+      "day_min": 5
+    },
+    {
+      "id": "name_overwrite_terminal",
+      "type": "object",
+      "intensity": 0.8,
+      "description": "단말기 로그인 이름이 스스로 다른 이름으로 바뀜",
+      "day_min": 5
+    }
+  ]
+}

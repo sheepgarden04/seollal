@@ -1,0 +1,46 @@
+{
+  "anomalies": [
+    {
+      "id": "identity_overwrite",
+      "type": "system",
+      "intensity": 0.95,
+      "description": "터미널에 다른 이름이 너의 이름으로 덮어쓰임",
+      "day_min": 9
+    },
+    {
+      "id": "mirror_self_replace",
+      "type": "visual",
+      "intensity": 0.9,
+      "description": "거울에 다른 사람의 얼굴이 너의 얼굴로 바뀜",
+      "day_min": 9
+    },
+    {
+      "id": "b13_echo_chamber",
+      "type": "audio",
+      "intensity": 0.85,
+      "description": "B-13 문 안에서 여러 명의 인수인계 음성이 동시에 들림",
+      "day_min": 9
+    },
+    {
+      "id": "log_rewrite_live",
+      "type": "log",
+      "intensity": 0.92,
+      "description": "일지를 쓰는 순간 기록이 자동으로 수정됨",
+      "day_min": 9
+    },
+    {
+      "id": "cctv_next_worker",
+      "type": "visual",
+      "intensity": 0.8,
+      "description": "CCTV에 다음 근무자가 이미 너의 자리에 앉아 있음",
+      "day_min": 9
+    },
+    {
+      "id": "name_completion",
+      "type": "system",
+      "intensity": 0.88,
+      "description": "지워진 이름이 완전히 다른 이름으로 채워짐",
+      "day_min": 9
+    }
+  ]
+}

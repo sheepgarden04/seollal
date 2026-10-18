@@ -1,0 +1,34 @@
+{
+  "flags": [
+    {
+      "id": "saw_name_prompt",
+      "description": "터미널이 이름을 물어보는 것을 보았다",
+      "day": 6
+    },
+    {
+      "id": "met_phantom_coworker",
+      "description": "팔톰 동료와 대화했다",
+      "day": 6
+    },
+    {
+      "id": "log_name_changed",
+      "description": "일지에서 자신 이름이 바뀌는 것을 목격했다",
+      "day": 7
+    },
+    {
+      "id": "ignored_b13_materialize",
+      "description": "B-13 랙이 나타나는 것을 무시했다",
+      "day": 7
+    },
+    {
+      "id": "no_self_on_cctv",
+      "description": "CCTV에서 자신이 보이지 않는 것을 확인했다",
+      "day": 7
+    },
+    {
+      "id": "forced_handover",
+      "description": "시스템이 강제 인수인계를 시작했다",
+      "day": 7
+    }
+  ]
+}

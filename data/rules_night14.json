@@ -1,0 +1,41 @@
+{
+  "official": [
+    {
+      "id": "complete_handover",
+      "text": "인수인계를 완료할 것. 실패 시 자동 재시작됨."
+    },
+    {
+      "id": "do_not_enter_b13",
+      "text": "B-13 구역 접근 금지. 존재하지 않는 구역."
+    }
+  ],
+  "person_examples": [
+    {
+      "id": "enter_to_end",
+      "speaker": "자신",
+      "text": "들어가면 끝날 수 있어. 그러면 누군가 다시 시작하겠지만."
+    },
+    {
+      "id": "refuse_handover",
+      "speaker": "선임",
+      "text": "인수인계를 거부해. 그러면 너가 남아. 그래도 짧붙이지만."
+    }
+  ],
+  "discovered_examples": [
+    {
+      "id": "you_are_next",
+      "text": "너는 다음 인수인계 대상자이다. 이미 들어와 있다.",
+      "is_fake": false
+    },
+    {
+      "id": "loop_is_accident",
+      "text": "이 루프는 과거 사고의 연장이다. 끝을 내면 다른 사고가 시작된다.",
+      "is_fake": true
+    },
+    {
+      "id": "records_survive",
+      "text": "사람은 사라지지만 기록은 남는다. 너는 기록이다.",
+      "is_fake": false
+    }
+  ]
+}
