@@ -7,6 +7,7 @@ extends Node3D
 @export var speaker_id := ""
 @export var outfit_color := Color(0.45, 0.45, 0.5)
 @export var seated := false: set = set_seated
+@export var lying := false: set = set_lying
 
 const STANDING_BODY_Y := 0.75
 const SEATED_BODY_Y := 0.45
@@ -33,11 +34,24 @@ func set_seated(value: bool) -> void:
 		_apply_pose()
 
 
+func set_lying(value: bool) -> void:
+	lying = value
+	if is_inside_tree():
+		_apply_pose()
+
+
 func _apply_pose() -> void:
-	var body_y := SEATED_BODY_Y if seated else STANDING_BODY_Y
-	body.position.y = body_y
+	if lying:
+		# 이불 속에 누워 있다: 몸을 눕히고 머리는 -Z 쪽 바닥에
+		body.position = Vector3(0, 0.22, 0.1)
+		body.rotation_degrees = Vector3(90, 0, 0)
+		body.scale.y = 1.0
+		head.position = Vector3(0, 0.2, -0.75)
+		return
+	body.rotation_degrees = Vector3.ZERO
+	body.position = Vector3(0, SEATED_BODY_Y if seated else STANDING_BODY_Y, 0)
 	body.scale.y = 0.6 if seated else 1.0
-	head.position.y = SEATED_HEAD_Y if seated else STANDING_HEAD_Y
+	head.position = Vector3(0, SEATED_HEAD_Y if seated else STANDING_HEAD_Y, 0)
 	hitbox.position.y = 0.0
 
 

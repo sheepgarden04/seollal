@@ -49,6 +49,8 @@ const LOOK_LINES := {
 @export var store_owner: Person    # 구멍가게 주인
 @export var figure: Person         # 산 아래 어둠 속의 사람
 @export var debug_enabled := OS.is_debug_build()
+# 비워 두면 이 장면만으로 끝난다(하루 끝 저장 + 끝 화면). 데모에서는 1일차 밤으로 이어진다.
+@export_file("*.tscn") var next_scene := "res://scenes/day1_night.tscn"
 
 var step: Step = Step.DINNER
 
@@ -380,12 +382,16 @@ func _end_sequence() -> void:
 	if not is_inside_tree():
 		return
 	hud.show_title(Lines.text("title_day1_night"))
-	GameProgress.end_day(DAY)   # 하루가 끝날 때만 저장
 	await get_tree().create_timer(3.0).timeout
 	if not is_inside_tree():
 		return
-	hud.show_end_panel(Lines.ui("end_prototype"), Lines.ui("button_restart"))
 	finished.emit()
+	if next_scene != "":
+		# 1일차는 밤까지 이어진다. 저장은 1일차 밤이 끝날 때 한다.
+		get_tree().change_scene_to_file(next_scene)
+		return
+	GameProgress.end_day(DAY)   # 하루가 끝날 때만 저장
+	hud.show_end_panel(Lines.ui("end_prototype"), Lines.ui("button_restart"))
 
 
 func _on_restart() -> void:

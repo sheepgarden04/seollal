@@ -73,6 +73,14 @@ func open_gate() -> void:
 			child.set_deferred("disabled", true)
 
 
+func close_gate() -> void:
+	var gate := prop("Gate")
+	gate.visible = true
+	for child in gate.get_children():
+		if child is CollisionShape3D:
+			child.set_deferred("disabled", false)
+
+
 func gate_is_open() -> bool:
 	return not prop("Gate").visible
 
@@ -93,6 +101,25 @@ func set_ambience_muted(muted: bool) -> void:
 func ambience_muted() -> bool:
 	var index := AudioServer.get_bus_index(AMBIENCE_BUS)
 	return index != -1 and AudioServer.is_bus_mute(index)
+
+
+# 문풍지 너머로 손전등 빛이 지나간다 (1일차 밤, 친구가 두 번째로 나갈 때)
+func sweep_flashlight(seconds: float = 2.5) -> void:
+	var light: SpotLight3D = $Lights/Flashlight
+	var from := marker("Flashlight_From").global_position
+	var to := marker("Flashlight_To").global_position
+	light.global_position = from
+	light.visible = true
+	var t := create_tween()
+	t.tween_property(light, "global_position", to, seconds)
+	await t.finished
+	light.visible = false
+
+
+func set_light(light_name: String, on: bool) -> void:
+	var light := get_node_or_null("Lights/" + light_name) as Light3D
+	if light:
+		light.visible = on
 
 
 # 구멍가게 주인이 커튼을 내린다

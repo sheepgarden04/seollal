@@ -12,6 +12,7 @@ extends CharacterBody3D
 @export var touch_move_radius := 80.0    # 이 거리만큼 끌면 최고 속도
 @export var seated_eye_height := 0.9
 @export var standing_eye_height := 1.55
+@export var lying_eye_height := 0.35
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -37,6 +38,12 @@ func _ready() -> void:
 func sit(seated: bool) -> void:
 	move_locked = seated
 	camera.position.y = seated_eye_height if seated else standing_eye_height
+
+
+# 이불 속에 누워 있다 (1일차 밤). 이동은 막고 시점만 조금 돌릴 수 있다.
+func lie(lying: bool) -> void:
+	move_locked = lying
+	camera.position.y = lying_eye_height if lying else standing_eye_height
 
 
 func set_input_locked(value: bool) -> void:

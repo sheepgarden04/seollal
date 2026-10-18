@@ -24,6 +24,8 @@ func _initialize() -> void:
 		"test_grandpa",
 		"test_day1_flow_follow_bell",
 		"test_day1_flow_ignore_bell",
+		"test_photo_degrade",
+		"test_day1_night_flow",
 	]
 	for t in tests:
 		_current = t
@@ -248,7 +250,7 @@ func _entry(id: String, conflicts: Array = [], doubted: Variant = false) -> Dict
 # ---------- 씬 ----------
 
 func test_scenes_load() -> void:
-	for path in ["res://characters/person.tscn", "res://characters/grandpa.tscn", "res://systems/player.tscn", "res://spaces/house.tscn", "res://ui/title_menu.tscn", "res://scenes/day1_evening.tscn"]:
+	for path in ["res://characters/person.tscn", "res://characters/grandpa.tscn", "res://systems/player.tscn", "res://spaces/house.tscn", "res://ui/title_menu.tscn", "res://scenes/day1_evening.tscn", "res://scenes/day1_night.tscn"]:
 		var packed: PackedScene = load(path)
 		check(packed != null, "%s 를 읽을 수 있다" % path)
 		if packed:
@@ -257,12 +259,12 @@ func test_scenes_load() -> void:
 			if inst:
 				inst.free()
 	var house: Node3D = load("res://spaces/house.tscn").instantiate()
-	for m in ["Seat_Player", "Seat_Grandpa", "Kitchen_Grandpa", "Kitchen_BackDoor_Out", "Porch_Grandma", "Gate_Friend", "Yard_Chief", "Yard_Shaman", "Store_Owner", "Mountain_Figure"]:
+	for m in ["Seat_Player", "Seat_Grandpa", "Kitchen_Grandpa", "Kitchen_BackDoor_Out", "Porch_Grandma", "Gate_Friend", "Yard_Chief", "Yard_Shaman", "Store_Owner", "Mountain_Figure", "Sarang_PlayerBed", "Sarang_FriendBed", "Sarang_Door_Out", "Bathroom_Front", "Flashlight_From", "Flashlight_To", "Photo_Camera", "Photo_Man"]:
 		check(house.get_node_or_null("Markers/" + m) != null, "표식 %s 가 있다" % m)
 	var zone_ids: Array = []
 	for z in house.get_node("Zones").get_children():
 		zone_ids.append(z.zone_id)
-	for z in ["daecheong", "gate", "alley_enter", "alley_mid", "store", "return"]:
+	for z in ["daecheong", "gate", "alley_enter", "alley_mid", "store", "return", "yard"]:
 		check(z in zone_ids, "구역 %s 가 있다" % z)
 	for p in ["WaterJar", "WallGap", "Gate", "StoreCurtain", "GrandpaEmptyCup"]:
 		check(house.get_node_or_null("Props/" + p) != null, "소품 %s 가 있다" % p)
@@ -336,6 +338,7 @@ func test_day1_flow_follow_bell() -> void:
 	var hud: Node = scene.get_node("HUD")
 	var player: Node3D = scene.get_node("Player")
 	var grandpa: Node3D = scene.get_node("Characters/Grandpa")
+	d.next_scene = ""   # 이 테스트는 저녁 장면만 본다 (밤으로 넘어가지 않음)
 	Engine.time_scale = 12.0
 
 	# 장면 1: 저녁 식사
@@ -421,6 +424,7 @@ func test_day1_flow_ignore_bell() -> void:
 	var d: Node = scene.get_node("Director")
 	var hud: Node = scene.get_node("HUD")
 	var player: Node3D = scene.get_node("Player")
+	d.next_scene = ""
 	Engine.time_scale = 12.0
 	# 할아버지를 바라보지 않고, 디버그로 식사·부엌을 넘긴다
 	d.debug_skip()
@@ -444,4 +448,66 @@ func test_day1_flow_ignore_bell() -> void:
 	d.on_zone_entered("return")
 	check(await _wait_until(func() -> bool: return d.step == d.Step.END, 40.0), "보지 않아도 끝으로")
 	check(not nb.has_entry("heard_grandpa_alone"), "할아버지를 바라보지 않았으면 혼잣말은 적히지 않는다")
+	await _finish_scene(scene)
+
+
+# ---------- 1일차 밤 ~ 2일차 아침 (데모 엔딩) ----------
+
+func test_photo_degrade() -> void:
+	var src := Image.create(176, 144, false, Image.FORMAT_RGB8)
+	src.fill(Color(0.05, 0.05, 0.05))
+	var before := src.get_pixel(10, 10)
+	var out: Image = load("res://scenes/day1_night.gd").degrade_photo(src)
+	check(out.get_width() == 176 and out.get_height() == 144, "사진 크기는 그대로")
+	check(out.get_pixel(10, 10).get_luminance() > 0.05, "어두운 부분을 끌어올린다")
+	var differs := false
+	for x in 20:
+		if not out.get_pixel(x, 5).is_equal_approx(out.get_pixel(x + 1, 5)):
+			differs = true
+	check(differs, "잡티가 뿌려진다")
+	check(src.get_pixel(10, 10) == before, "원본은 바꾸지 않는다")
+
+
+func test_day1_night_flow() -> void:
+	var gp := root.get_node("GameProgress")
+	var scene: Node = load("res://scenes/day1_night.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	var d: Node = scene.get_node("Director")
+	var hud: Node = scene.get_node("HUD")
+	var player: Node3D = scene.get_node("Player")
+	var friend: Node3D = scene.get_node("Characters/Friend")
+	Engine.time_scale = 12.0
+
+	check(d.step == d.Step.SLEEP, "밤으로 시작")
+	check(player.move_locked and player.camera.position.y < 0.5, "누워 있다")
+	check(friend.lying, "친구도 누워 있다")
+	d.on_zone_entered("yard")
+	check(d.step == d.Step.SLEEP, "밤에는 마당 구역이 아무 일도 하지 않는다")
+	check(await _wait_until(func() -> bool: return d.friend_trips >= 1, 60.0), "친구가 한 번 나간다")
+	check(not friend.visible, "나간 동안 친구는 보이지 않는다")
+	check(await _wait_until(func() -> bool: return friend.visible and friend.lying, 60.0), "돌아와서 다시 눕는다")
+	check(await _wait_until(func() -> bool: return d.friend_trips >= 2, 60.0), "두 번째로 나간다")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.MORNING, 90.0), "2일차 아침")
+	check(not friend.visible, "아침에 친구가 없다")
+	check(d.photo != null and d.photo.get_width() == 176 and d.photo.get_height() == 144, "대문 앞 사진이 만들어졌다 (176x144)")
+	check(not scene.get_node("Characters/Man").visible, "사진을 찍은 뒤 남자는 보이지 않는다")
+	check(not scene.get_node("House").gate_is_open(), "아침에는 대문이 닫혀 있다")
+	check(await _wait_until(func() -> bool: return hud.eyelid_openness() > 0.95 and not player.move_locked, 30.0), "눈을 뜨고 일어난다")
+
+	# 마당에 나오면 문자가 한꺼번에 도착한다
+	d.on_zone_entered("yard")
+	check(d.step == d.Step.TEXTS, "문자 단계")
+	check(hud.phone.visible and player.input_locked, "폰 화면이 열리고 조작을 막는다")
+	var messages: Array = root.get_node("Lines").phone_messages()
+	check(messages.size() == 6, "원안의 문자 6통 (사진 포함)")
+	check(messages[0]["text"] == "화장실 앞에 누가 있어" and messages[1]["text"] == "아 할머니셨어", "첫 번째 화장실 시간대 문자")
+	check(messages[4].get("photo", false) and messages[5]["text"] == "저게 뭐지?", "사진 다음 \"저게 뭐지?\"")
+	var done := [false]
+	d.finished.connect(func() -> void: done[0] = true)
+	check(await _wait_until(func() -> bool: return hud.phone.shown_count() == 6, 60.0), "문자 6통이 모두 보인다")
+	check(d.step == d.Step.TEXTS, "마지막 문자 뒤 잠시 아무것도 오지 않는다")
+	check(await _wait_until(func() -> bool: return done[0], 60.0), "암전 뒤 데모 끝")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	check(int(saved["day"]) == 2 and saved["flags"].get("saw_demo_ending") == true, "1일차 밤이 끝날 때 저장 (day 2, saw_demo_ending)")
 	await _finish_scene(scene)

@@ -21,6 +21,9 @@ var _title: Label
 var _end_panel: VBoxContainer
 var _end_label: Label
 var _end_button: Button
+var _lid_top: ColorRect
+var _lid_bottom: ColorRect
+var phone: PhoneUI
 
 
 func _ready() -> void:
@@ -86,6 +89,16 @@ func _ready() -> void:
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_title.visible = false
 
+	# 눈꺼풀: 반쯤 잠든 시점 (위아래 검은 막)
+	_lid_top = _make_lid(root, true)
+	_lid_bottom = _make_lid(root, false)
+	set_eyelids(1.0, 0.0)
+
+	phone = PhoneUI.new()
+	root.add_child(phone)
+	phone.opened.connect(_update_lock)
+	phone.closed.connect(_update_lock)
+
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 0)
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -110,7 +123,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("notebook") and not _choices.visible and not _end_panel.visible:
+	if event.is_action_pressed("notebook") and not _choices.visible and not _end_panel.visible and not phone.visible:
 		notebook_ui.toggle()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel") and notebook_ui.visible:
@@ -185,6 +198,35 @@ func fade_from_black(seconds: float) -> Tween:
 	return t
 
 
+# openness: 1 = 눈을 다 뜸, 0 = 감음
+func set_eyelids(openness: float, seconds: float) -> Tween:
+	var half := clampf(1.0 - openness, 0.0, 1.0) * 0.5
+	var t := create_tween().set_parallel(true)
+	t.tween_property(_lid_top, "anchor_bottom", half, maxf(seconds, 0.001))
+	t.tween_property(_lid_bottom, "anchor_top", 1.0 - half, maxf(seconds, 0.001))
+	return t
+
+
+func eyelid_openness() -> float:
+	return 1.0 - _lid_top.anchor_bottom * 2.0
+
+
+func _make_lid(parent: Control, top: bool) -> ColorRect:
+	var lid := ColorRect.new()
+	lid.color = Color.BLACK
+	lid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lid.anchor_left = 0.0
+	lid.anchor_right = 1.0
+	lid.anchor_top = 0.0 if top else 1.0
+	lid.anchor_bottom = 0.0 if top else 1.0
+	parent.add_child(lid)
+	return lid
+
+
+func hide_title() -> void:
+	_title.visible = false
+
+
 func show_title(text: String) -> void:
 	_title.text = text
 	_title.visible = true
@@ -203,7 +245,7 @@ func root_move_to_top(node: Control) -> void:
 
 
 func is_ui_locked() -> bool:
-	return notebook_ui.visible or _choices.visible or _end_panel.visible
+	return notebook_ui.visible or _choices.visible or _end_panel.visible or phone.visible
 
 
 func _update_lock() -> void:

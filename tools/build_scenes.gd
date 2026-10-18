@@ -3,7 +3,7 @@
 #   godot --headless -s tools/build_scenes.gd
 # 만드는 것: project.godot 설정(자동 로드·입력·메인 씬), default_bus_layout.tres,
 #   characters/person.tscn, characters/grandpa.tscn, systems/player.tscn,
-#   spaces/house.tscn, scenes/day1_evening.tscn, ui/title_menu.tscn
+#   spaces/house.tscn, scenes/day1_evening.tscn, scenes/day1_night.tscn, ui/title_menu.tscn
 # 배치 기준: 노션 「공간 설계 — 할머니 댁과 마을 (제안)」, 「프로토타입 대본 — 1일차 저녁 (제안)」
 # 좌표: 1 = 1m, -Z = 북쪽(뒷산), +Z = 남쪽(대문·골목), 바닥 y = 0
 extends SceneTree
@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_save(_build_house(), "res://spaces/house.tscn")
 	_save(_build_title(), "res://ui/title_menu.tscn")
 	_save(_build_day1_evening(), "res://scenes/day1_evening.tscn")
+	_save(_build_day1_night(), "res://scenes/day1_night.tscn")
 	print("build_scenes: 완료")
 	quit()
 
@@ -206,6 +207,19 @@ func _build_house() -> Node3D:
 	_omni(lights, root, "AlleyLamp", Vector3(9.0, 2.6, 21.0), Color(1.0, 0.85, 0.6), 0.7, 7.0, false)
 	_omni(lights, root, "ShamanYardLamp", Vector3(3.8, 2.2, 24.0), Color(1.0, 0.7, 0.45), 0.9, 5.0, false)
 	_omni(lights, root, "StoreLight", Vector3(12.8, 2.2, 33.5), Color(0.9, 0.95, 1.0), 0.8, 4.0, false)
+	_omni(lights, root, "SarangLamp", Vector3(16.0, 2.2, 8.0), Color(1.0, 0.78, 0.5), 0.7, 5.0, true)
+	# 1일차 밤: 문풍지 너머로 지나가는 손전등 (평소에는 꺼져 있다)
+	var flashlight := SpotLight3D.new()
+	flashlight.name = "Flashlight"
+	flashlight.position = Vector3(12.6, 1.2, 6.2)
+	flashlight.rotation_degrees.y = -90.0   # 방 안(+X)을 비춘다
+	flashlight.light_color = Color(1.0, 0.95, 0.8)
+	flashlight.light_energy = 2.2
+	flashlight.spot_range = 9.0
+	flashlight.spot_angle = 22.0
+	flashlight.shadow_enabled = true   # 벽은 막고 문풍지로만 빛이 든다
+	flashlight.visible = false
+	_add(lights, flashlight, root)
 
 	var props := Node3D.new()
 	props.name = "Props"
@@ -231,6 +245,16 @@ func _build_house() -> Node3D:
 		["Yard_Shaman", Vector3(3.0, 0, 24.5), Vector3(4.4, 0, 23.4)],
 		["Store_Owner", Vector3(12.4, 0, 33.5), Vector3(10.0, 0, 33.5)],
 		["Mountain_Figure", Vector3(26.0, 0, 15.0), Vector3(9.0, 0, 15.0)],
+		# 1일차 밤 (🟡 나와 친구가 같은 방 = 사랑채, 바깥 화장실)
+		["Sarang_PlayerBed", Vector3(16.9, 0, 7.2), Vector3(14.0, 0, 7.6)],   # 누워서 문 쪽을 본다
+		["Sarang_FriendBed", Vector3(16.6, 0, 8.7), Vector3(18.0, 0, 8.7)],   # 머리는 동쪽 벽
+		["Sarang_Door_Out", Vector3(13.3, 0, 8.0), Vector3(13.0, 0, 3.0)],
+		["Bathroom_Front", Vector3(16.5, 0, 3.6), Vector3(16.5, 0, 2.0)],
+		["Flashlight_From", Vector3(12.6, 1.2, 6.2), Vector3(12.6, 1.2, 10.0)],
+		["Flashlight_To", Vector3(12.6, 1.2, 9.8), Vector3(12.6, 1.2, 12.0)],
+		# 친구가 대문 앞에서 대문 너머를 찍은 자리, 그리고 남자가 선 자리
+		["Photo_Camera", Vector3(9.0, 1.45, 10.4), Vector3(9.0, 1.45, 13.0)],
+		["Photo_Man", Vector3(9.0, 0, 14.6), Vector3(9.0, 0, 10.4)],
 	]:
 		var marker := Marker3D.new()
 		marker.name = m[0]
@@ -247,6 +271,7 @@ func _build_house() -> Node3D:
 	_zone(zones, root, "alley_mid", Vector3(7.6, 0, 20.0), Vector3(10.4, 2, 22.5))
 	_zone(zones, root, "store", Vector3(7.6, 0, 31.8), Vector3(10.4, 2, 35.2))
 	_zone(zones, root, "return", Vector3(7.6, 0, 12.4), Vector3(10.4, 2, 17.5))
+	_zone(zones, root, "yard", Vector3(5.0, 0, 2.0), Vector3(13.4, 2, 11.0))
 
 	var audio := Node3D.new()
 	audio.name = "Audio"
@@ -324,6 +349,23 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 	_wall_z(geo, owner_node, "SarangWestA", 14, 6, 7.5, wall_color)
 	_wall_z(geo, owner_node, "SarangWestB", 14, 8.5, 10, wall_color)
 	_box(geo, owner_node, "SarangRoof", Vector3(13.8, WALL_H, 5.8), Vector3(17.8, WALL_H + 0.2, 10.2), dark, false)
+	_box(geo, owner_node, "SarangLintel", Vector3(13.93, 2.0, 7.5), Vector3(14.07, WALL_H, 8.5), wall_color)
+	# 문풍지 바른 방문: 지나갈 수 있고, 빛이 비친다
+	var paper := _box(geo, owner_node, "SarangPaperDoor", Vector3(13.97, 0, 7.5), Vector3(14.03, 2.0, 8.5), Color(0.92, 0.88, 0.78), false)
+	paper.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var paper_mat := StandardMaterial3D.new()
+	paper_mat.albedo_color = Color(0.85, 0.82, 0.72)
+	paper_mat.backlight_enabled = true   # 바깥 빛이 종이에 비친다
+	paper_mat.backlight = Color(0.95, 0.88, 0.7)
+	paper.material = paper_mat
+
+	# 🟡 바깥 화장실 (x 15.2~17.8, z 0.4~3), 마당 쪽 문
+	_wall_x(geo, owner_node, "BathroomNorth", 0.4, 15.2, 17.8, wall_color)
+	_wall_z(geo, owner_node, "BathroomWest", 15.2, 0.4, 3.0, wall_color)
+	_wall_z(geo, owner_node, "BathroomEast", 17.8, 0.4, 3.0, wall_color)
+	_wall_x(geo, owner_node, "BathroomSouthA", 3.0, 15.2, 16.1, wall_color)
+	_wall_x(geo, owner_node, "BathroomSouthB", 3.0, 16.9, 17.8, wall_color)
+	_box(geo, owner_node, "BathroomRoof", Vector3(15.0, 2.3, 0.2), Vector3(18.0, 2.45, 3.2), dark, false)
 
 	# 담장: 집 둘레 (대문 x 8~10)
 	_wall_x(geo, owner_node, "FenceNorth", -6, -3, 18, fence, FENCE_H)
@@ -388,6 +430,10 @@ func _build_props(props: Node3D, owner_node: Node) -> void:
 	cup.position = center.lerp(Vector3(7.0, 0.35, -3.2), 0.6)
 	cup.material = _mat(Color(0.85, 0.85, 0.8))
 	_add(props, cup, owner_node)
+
+	# 사랑채 이불 두 채
+	_box(props, owner_node, "BeddingPlayer", Vector3(15.9, 0, 6.75), Vector3(17.8, 0.08, 7.65), Color(0.55, 0.2, 0.22), false)
+	_box(props, owner_node, "BeddingFriend", Vector3(15.6, 0, 8.25), Vector3(17.8, 0.08, 9.15), Color(0.25, 0.3, 0.5), false)
 
 	# 부엌: 아궁이, 물동이
 	_box(props, owner_node, "Agungi", Vector3(0.1, 0, 2.4), Vector3(1.0, 0.85, 3.6), Color(0.18, 0.14, 0.12))
@@ -512,6 +558,44 @@ func _build_day1_evening() -> Node3D:
 	director.set("shaman", people["Shaman"])
 	director.set("store_owner", people["StoreOwner"])
 	director.set("figure", people["Figure"])
+	return root
+
+
+func _build_day1_night() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Day1Night"
+	var house: Node3D = load("res://spaces/house.tscn").instantiate()
+	house.name = "House"
+	_add(root, house, root)
+	var chars := Node3D.new()
+	chars.name = "Characters"
+	_add(root, chars, root)
+	var person_scene: PackedScene = load("res://characters/person.tscn")
+	var friend: Node3D = person_scene.instantiate()
+	friend.name = "Friend"
+	friend.set("speaker_id", "friend")
+	friend.set("outfit_color", Color(0.3, 0.45, 0.32))
+	_add(chars, friend, root)
+	var man: Node3D = person_scene.instantiate()
+	man.name = "Man"
+	man.set("outfit_color", Color(0.03, 0.03, 0.03))
+	_add(chars, man, root)
+	var player: Node3D = load("res://systems/player.tscn").instantiate()
+	player.name = "Player"
+	_add(root, player, root)
+	var hud := CanvasLayer.new()
+	hud.name = "HUD"
+	hud.set_script(load("res://ui/hud.gd"))
+	_add(root, hud, root)
+	var director := Node.new()
+	director.name = "Director"
+	director.set_script(load("res://scenes/day1_night.gd"))
+	_add(root, director, root)
+	director.set("house", house)
+	director.set("player", player)
+	director.set("hud", hud)
+	director.set("friend", friend)
+	director.set("man", man)
 	return root
 
 

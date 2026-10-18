@@ -1,123 +1,139 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=40 format=3]
 
-[ext_resource type="Script" path="res://spaces/house.gd" id="1_gv6xm"]
-[ext_resource type="Script" path="res://spaces/fire_light.gd" id="2_bfuxc"]
-[ext_resource type="Script" path="res://systems/trigger_zone.gd" id="3_f8o0n"]
-[ext_resource type="AudioStream" path="res://audio/placeholder/room_tone_loop.wav" id="4_n1xai"]
-[ext_resource type="AudioStream" path="res://audio/placeholder/fire_crackle_loop.wav" id="5_o28lt"]
-[ext_resource type="AudioStream" path="res://audio/placeholder/bell.wav" id="6_247ir"]
+[ext_resource type="Script" path="res://spaces/house.gd" id="1_jpmmq"]
+[ext_resource type="Script" path="res://spaces/fire_light.gd" id="2_4dvj7"]
+[ext_resource type="Script" path="res://systems/trigger_zone.gd" id="3_wbpg4"]
+[ext_resource type="AudioStream" path="res://audio/placeholder/room_tone_loop.wav" id="4_v57jr"]
+[ext_resource type="AudioStream" path="res://audio/placeholder/fire_crackle_loop.wav" id="5_h2ud1"]
+[ext_resource type="AudioStream" path="res://audio/placeholder/bell.wav" id="6_qmsba"]
 
-[sub_resource type="Environment" id="Environment_jxx7b"]
+[sub_resource type="Environment" id="Environment_37yvc"]
 background_mode = 1
 ambient_light_source = 2
 tonemap_mode = 2
 fog_enabled = true
 fog_light_color = Color(0.1, 0.12, 0.2, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hvawn"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ih03w"]
 albedo_color = Color(0.55, 0.56, 0.58, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fa13k"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xsplf"]
 albedo_color = Color(0.42, 0.3, 0.2, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4o144"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dvbmd"]
 albedo_color = Color(0.72, 0.68, 0.6, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y38w0"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5uxm6"]
 albedo_color = Color(0.08, 0.08, 0.09, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yf3hh"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k7xfp"]
+albedo_color = Color(0.85, 0.82, 0.72, 1)
+backlight_enabled = true
+backlight = Color(0.95, 0.88, 0.7, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hwb6i"]
 albedo_color = Color(0.5, 0.47, 0.42, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gkjv4"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2pm1a"]
 albedo_color = Color(0.06, 0.07, 0.08, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_due1p"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fmk2t"]
 albedo_color = Color(0.35, 0.22, 0.12, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rpon5"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_by5kx"]
 albedo_color = Color(0.9, 0.9, 0.86, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qlhb1"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5i6do"]
 albedo_color = Color(0.85, 0.85, 0.8, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_66f0s"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j8s63"]
+albedo_color = Color(0.55, 0.2, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k2owk"]
+albedo_color = Color(0.25, 0.3, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qhc5d"]
 albedo_color = Color(0.18, 0.14, 0.12, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gv2b7"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dp2n6"]
 albedo_color = Color(0.3, 0.22, 0.16, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_psdbw"]
+[sub_resource type="BoxMesh" id="BoxMesh_q8vqy"]
 size = Vector3(0.5, 0.7, 0.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_rodi2"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_vfgna"]
 size = Vector3(0.5, 0.7, 0.5)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1f5ft"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h13l8"]
 albedo_color = Color(0.3, 0.2, 0.12, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_b31h7"]
+[sub_resource type="BoxMesh" id="BoxMesh_d1k27"]
 size = Vector3(2, 2.2, 0.12)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_7dfkn"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_32rvy"]
 size = Vector3(2, 2.2, 0.12)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_i5u5m"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_ankva"]
 size = Vector3(0.2, 2.4, 0.25)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_63drw"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1f5rw"]
 transparency = 1
 albedo_color = Color(0.6, 0.75, 0.8, 0.25)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_tux2k"]
+[sub_resource type="BoxMesh" id="BoxMesh_orycw"]
 size = Vector3(0.05, 2.2, 1.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_k2ksd"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_nbqfd"]
 size = Vector3(0.05, 2.2, 1.4)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_emhu8"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5mo0d"]
 albedo_color = Color(0.45, 0.2, 0.18, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_i17ef"]
+[sub_resource type="BoxMesh" id="BoxMesh_4o1bs"]
 size = Vector3(0.04, 2, 1.35)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_e6vlq"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_tg854"]
 size = Vector3(5.6, 2, 4.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_bbqi3"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_xw2cd"]
 size = Vector3(4, 2, 2.8)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_1kuty"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_a3doe"]
 size = Vector3(2.8, 2, 1.6)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_xab6y"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_x06x0"]
 size = Vector3(2.8, 2, 2.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_nuavg"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_vrj7x"]
 size = Vector3(2.8, 2, 3.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_3ipqh"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_0yh0c"]
 size = Vector3(2.8, 2, 5.1)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_n6i3u"]
+size = Vector3(8.4, 2, 9)
+
 [node name="House" type="Node3D"]
-script = ExtResource("1_gv6xm")
+script = ExtResource("1_jpmmq")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_jxx7b")
+environment = SubResource("Environment_37yvc")
 
 [node name="Moon" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.55667, 0, 0, 0)
@@ -129,300 +145,347 @@ shadow_enabled = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -0.05, 18.5)
 use_collision = true
 size = Vector3(38, 0.1, 55)
-material = SubResource("StandardMaterial3D_hvawn")
+material = SubResource("StandardMaterial3D_ih03w")
 
 [node name="MaruFloor" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.01, -2)
 size = Vector3(6, 0.02, 4)
-material = SubResource("StandardMaterial3D_fa13k")
+material = SubResource("StandardMaterial3D_xsplf")
 
 [node name="Toenmaru" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.015, 0.5)
 size = Vector3(14, 0.03, 1)
-material = SubResource("StandardMaterial3D_fa13k")
+material = SubResource("StandardMaterial3D_xsplf")
 
 [node name="AnchaeBack" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.3, -4)
 use_collision = true
 size = Vector3(14, 2.6, 0.15)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="AnchaeWest" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -2)
 use_collision = true
 size = Vector3(0.15, 2.6, 4)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="AnchaeEast" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.3, -2)
 use_collision = true
 size = Vector3(0.15, 2.6, 4)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="AnbangFrontA" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.3, 0)
 use_collision = true
 size = Vector3(1.4, 2.6, 0.15)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="AnbangFrontB" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.3, 0)
 use_collision = true
 size = Vector3(1.6, 2.6, 0.15)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="GeonneonFrontA" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 1.3, 0)
 use_collision = true
 size = Vector3(1.4, 2.6, 0.15)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="GeonneonFrontB" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 1.3, 0)
 use_collision = true
 size = Vector3(1.6, 2.6, 0.15)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="AnbangDaecheongA" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.3, -3.3)
 use_collision = true
 size = Vector3(0.15, 2.6, 1.4)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="AnbangDaecheongB" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.3, -0.8)
 use_collision = true
 size = Vector3(0.15, 2.6, 1.6)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="DaecheongGeonneonA" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.3, -3.3)
 use_collision = true
 size = Vector3(0.15, 2.6, 1.4)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="DaecheongGeonneonB" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.3, -0.8)
 use_collision = true
 size = Vector3(0.15, 2.6, 1.6)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="AnchaeRoof" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.7, -1.5)
 size = Vector3(14.6, 0.2, 5.6)
-material = SubResource("StandardMaterial3D_y38w0")
+material = SubResource("StandardMaterial3D_5uxm6")
 
 [node name="KitchenNorth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.3, 1)
 use_collision = true
 size = Vector3(4, 2.6, 0.15)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="KitchenSouth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.3, 5)
 use_collision = true
 size = Vector3(4, 2.6, 0.15)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="KitchenWestA" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 2.2)
 use_collision = true
 size = Vector3(0.15, 2.6, 2.4)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="KitchenWestB" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 4.8)
 use_collision = true
 size = Vector3(0.15, 2.6, 0.4)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="KitchenEastA" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.3, 1.4)
 use_collision = true
 size = Vector3(0.15, 2.6, 0.8)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="KitchenEastB" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.3, 3.95)
 use_collision = true
 size = Vector3(0.15, 2.6, 2.1)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="KitchenRoof" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.7, 3.05)
 size = Vector3(4.4, 0.2, 4.3)
-material = SubResource("StandardMaterial3D_y38w0")
+material = SubResource("StandardMaterial3D_5uxm6")
 
 [node name="SarangNorth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.9, 1.3, 6)
 use_collision = true
 size = Vector3(3.8, 2.6, 0.15)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="SarangSouth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.9, 1.3, 10)
 use_collision = true
 size = Vector3(3.8, 2.6, 0.15)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="SarangWestA" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.3, 6.75)
 use_collision = true
 size = Vector3(0.15, 2.6, 1.5)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="SarangWestB" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.3, 9.25)
 use_collision = true
 size = Vector3(0.15, 2.6, 1.5)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="SarangRoof" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 2.7, 8)
 size = Vector3(4, 0.2, 4.4)
-material = SubResource("StandardMaterial3D_y38w0")
+material = SubResource("StandardMaterial3D_5uxm6")
+
+[node name="SarangLintel" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.3, 8)
+use_collision = true
+size = Vector3(0.139999, 0.6, 1)
+material = SubResource("StandardMaterial3D_dvbmd")
+
+[node name="SarangPaperDoor" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1, 8)
+cast_shadow = 0
+size = Vector3(0.0599995, 2, 1)
+material = SubResource("StandardMaterial3D_k7xfp")
+
+[node name="BathroomNorth" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 1.3, 0.4)
+use_collision = true
+size = Vector3(2.6, 2.6, 0.15)
+material = SubResource("StandardMaterial3D_dvbmd")
+
+[node name="BathroomWest" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 1.3, 1.7)
+use_collision = true
+size = Vector3(0.15, 2.6, 2.6)
+material = SubResource("StandardMaterial3D_dvbmd")
+
+[node name="BathroomEast" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 1.3, 1.7)
+use_collision = true
+size = Vector3(0.15, 2.6, 2.6)
+material = SubResource("StandardMaterial3D_dvbmd")
+
+[node name="BathroomSouthA" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.65, 1.3, 3)
+use_collision = true
+size = Vector3(0.900001, 2.6, 0.15)
+material = SubResource("StandardMaterial3D_dvbmd")
+
+[node name="BathroomSouthB" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.35, 1.3, 3)
+use_collision = true
+size = Vector3(0.9, 2.6, 0.15)
+material = SubResource("StandardMaterial3D_dvbmd")
+
+[node name="BathroomRoof" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 2.375, 1.7)
+size = Vector3(3, 0.15, 3)
+material = SubResource("StandardMaterial3D_5uxm6")
 
 [node name="FenceNorth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.2, -6)
 use_collision = true
 size = Vector3(21, 2.4, 0.15)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="FenceWest" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.2, 3)
 use_collision = true
 size = Vector3(0.15, 2.4, 18)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="FenceEast" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 1.2, 3)
 use_collision = true
 size = Vector3(0.150002, 2.4, 18)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="FenceSouthA" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.2, 12)
 use_collision = true
 size = Vector3(11, 2.4, 0.15)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="FenceSouthB" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.2, 12)
 use_collision = true
 size = Vector3(8, 2.4, 0.15)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="AlleyWestA" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.2, 17.85)
 use_collision = true
 size = Vector3(0.15, 2.4, 11.7)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="AlleyWestB" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.2, 31.975)
 use_collision = true
 size = Vector3(0.15, 2.4, 16.05)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="AlleyEastA" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.2, 13)
 use_collision = true
 size = Vector3(0.15, 2.4, 2)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="AlleyEastB" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.2, 23.75)
 use_collision = true
 size = Vector3(0.15, 2.4, 14.5)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="AlleyEastC" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.2, 38)
 use_collision = true
 size = Vector3(0.15, 2.4, 4)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="AlleyEnd" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.2, 40)
 use_collision = true
 size = Vector3(3, 2.4, 0.150002)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="FieldNorth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.25, 0.3, 14)
 use_collision = true
 size = Vector3(19.5, 0.6, 0.15)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="FieldSouth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.25, 0.3, 16.5)
 use_collision = true
 size = Vector3(19.5, 0.6, 0.150002)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="FieldEnd" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0.3, 15.25)
 use_collision = true
 size = Vector3(0.150002, 0.6, 2.5)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="MountainFoot" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 4.5, 16)
 size = Vector3(12, 9, 16)
-material = SubResource("StandardMaterial3D_gkjv4")
+material = SubResource("StandardMaterial3D_2pm1a")
 
 [node name="ShamanNorth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 1.2, 20)
 use_collision = true
 size = Vector3(6.5, 2.4, 0.150002)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="ShamanSouth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 1.2, 28)
 use_collision = true
 size = Vector3(6.5, 2.4, 0.150002)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="ShamanWest" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.2, 24)
 use_collision = true
 size = Vector3(0.15, 2.4, 8)
-material = SubResource("StandardMaterial3D_yf3hh")
+material = SubResource("StandardMaterial3D_hwb6i")
 
 [node name="StoreNorth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 1.3, 31)
 use_collision = true
 size = Vector3(4.5, 2.6, 0.150002)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="StoreSouth" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 1.3, 36)
 use_collision = true
 size = Vector3(4.5, 2.6, 0.150002)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="StoreEast" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 1.3, 33.5)
 use_collision = true
 size = Vector3(0.15, 2.6, 5)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="StoreFrontA" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.3, 31.9)
 use_collision = true
 size = Vector3(0.15, 2.6, 1.8)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="StoreFrontB" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.3, 35.1)
 use_collision = true
 size = Vector3(0.15, 2.6, 1.8)
-material = SubResource("StandardMaterial3D_4o144")
+material = SubResource("StandardMaterial3D_dvbmd")
 
 [node name="StoreRoof" type="CSGBox3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 2.7, 33.5)
 size = Vector3(4.7, 0.2, 5.2)
-material = SubResource("StandardMaterial3D_y38w0")
+material = SubResource("StandardMaterial3D_5uxm6")
 
 [node name="Lights" type="Node3D" parent="."]
 
@@ -458,7 +521,7 @@ light_color = Color(1, 0.5, 0.2, 1)
 light_energy = 1.6
 shadow_enabled = true
 omni_range = 4.0
-script = ExtResource("2_bfuxc")
+script = ExtResource("2_4dvj7")
 base_energy = 1.6
 wobble = 0.35
 speed = 9.0
@@ -483,6 +546,21 @@ light_energy = 0.8
 shadow_enabled = true
 omni_range = 4.0
 
+[node name="SarangLamp" type="OmniLight3D" parent="Lights" groups=["interior_lights"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.2, 8)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 0.7
+shadow_enabled = true
+
+[node name="Flashlight" type="SpotLight3D" parent="Lights"]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 12.6, 1.2, 6.2)
+visible = false
+light_color = Color(1, 0.95, 0.8, 1)
+light_energy = 2.2
+shadow_enabled = true
+spot_range = 9.0
+spot_angle = 22.0
+
 [node name="Props" type="Node3D" parent="."]
 
 [node name="DinnerTable" type="CSGCylinder3D" parent="Props"]
@@ -491,49 +569,59 @@ use_collision = true
 radius = 0.85
 height = 0.32
 sides = 24
-material = SubResource("StandardMaterial3D_due1p")
+material = SubResource("StandardMaterial3D_fmk2t")
 
 [node name="@CSGCylinder3D@2" type="CSGCylinder3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.36, -1.35)
 radius = 0.07
 height = 0.07
-material = SubResource("StandardMaterial3D_rpon5")
+material = SubResource("StandardMaterial3D_by5kx")
 
 [node name="@CSGCylinder3D@3" type="CSGCylinder3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.43, 0.36, -1.68)
 radius = 0.07
 height = 0.07
-material = SubResource("StandardMaterial3D_rpon5")
+material = SubResource("StandardMaterial3D_by5kx")
 
 [node name="@CSGCylinder3D@4" type="CSGCylinder3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.34, 0.36, -2.34)
 radius = 0.07
 height = 0.07
-material = SubResource("StandardMaterial3D_rpon5")
+material = SubResource("StandardMaterial3D_by5kx")
 
 [node name="@CSGCylinder3D@5" type="CSGCylinder3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.66, 0.36, -2.4)
 radius = 0.07
 height = 0.07
-material = SubResource("StandardMaterial3D_rpon5")
+material = SubResource("StandardMaterial3D_by5kx")
 
 [node name="@CSGCylinder3D@6" type="CSGCylinder3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0.36, -1.65)
 radius = 0.07
 height = 0.07
-material = SubResource("StandardMaterial3D_rpon5")
+material = SubResource("StandardMaterial3D_by5kx")
 
 [node name="GrandpaEmptyCup" type="CSGCylinder3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.354, -2.76)
 radius = 0.035
 height = 0.05
-material = SubResource("StandardMaterial3D_qlhb1")
+material = SubResource("StandardMaterial3D_5i6do")
+
+[node name="BeddingPlayer" type="CSGBox3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.85, 0.04, 7.2)
+size = Vector3(1.9, 0.08, 0.9)
+material = SubResource("StandardMaterial3D_j8s63")
+
+[node name="BeddingFriend" type="CSGBox3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.7, 0.04, 8.7)
+size = Vector3(2.2, 0.08, 0.9)
+material = SubResource("StandardMaterial3D_k2owk")
 
 [node name="Agungi" type="CSGBox3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.425, 3)
 use_collision = true
 size = Vector3(0.9, 0.85, 1.2)
-material = SubResource("StandardMaterial3D_66f0s")
+material = SubResource("StandardMaterial3D_qhc5d")
 
 [node name="WaterJar" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 0.35, 4.4)
@@ -541,21 +629,21 @@ metadata/interact_id = "water_jar"
 metadata/interact_label_id = "prompt_water"
 
 [node name="@MeshInstance3D@7" type="MeshInstance3D" parent="Props/WaterJar"]
-material_override = SubResource("StandardMaterial3D_gv2b7")
-mesh = SubResource("BoxMesh_psdbw")
+material_override = SubResource("StandardMaterial3D_dp2n6")
+mesh = SubResource("BoxMesh_q8vqy")
 
 [node name="@CollisionShape3D@8" type="CollisionShape3D" parent="Props/WaterJar"]
-shape = SubResource("BoxShape3D_rodi2")
+shape = SubResource("BoxShape3D_vfgna")
 
 [node name="Gate" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.1, 12)
 
 [node name="@MeshInstance3D@9" type="MeshInstance3D" parent="Props/Gate"]
-material_override = SubResource("StandardMaterial3D_1f5ft")
-mesh = SubResource("BoxMesh_b31h7")
+material_override = SubResource("StandardMaterial3D_h13l8")
+mesh = SubResource("BoxMesh_d1k27")
 
 [node name="@CollisionShape3D@10" type="CollisionShape3D" parent="Props/Gate"]
-shape = SubResource("BoxShape3D_7dfkn")
+shape = SubResource("BoxShape3D_32rvy")
 
 [node name="WallGap" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.2, 23.82)
@@ -563,17 +651,17 @@ metadata/interact_id = "wall_gap"
 metadata/interact_label_id = "prompt_wall_gap"
 
 [node name="@CollisionShape3D@11" type="CollisionShape3D" parent="Props/WallGap"]
-shape = SubResource("BoxShape3D_i5u5m")
+shape = SubResource("BoxShape3D_ankva")
 
 [node name="StoreGlass" type="StaticBody3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 1.1, 33.5)
 
 [node name="@MeshInstance3D@12" type="MeshInstance3D" parent="Props/StoreGlass"]
-material_override = SubResource("StandardMaterial3D_63drw")
-mesh = SubResource("BoxMesh_tux2k")
+material_override = SubResource("StandardMaterial3D_1f5rw")
+mesh = SubResource("BoxMesh_orycw")
 
 [node name="@CollisionShape3D@13" type="CollisionShape3D" parent="Props/StoreGlass"]
-shape = SubResource("BoxShape3D_k2ksd")
+shape = SubResource("BoxShape3D_nbqfd")
 
 [node name="StoreCurtain" type="Node3D" parent="Props"]
 transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, 10.65, 2.2, 33.5)
@@ -581,8 +669,8 @@ visible = false
 
 [node name="@MeshInstance3D@14" type="MeshInstance3D" parent="Props/StoreCurtain"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
-material_override = SubResource("StandardMaterial3D_emhu8")
-mesh = SubResource("BoxMesh_i17ef")
+material_override = SubResource("StandardMaterial3D_5mo0d")
+mesh = SubResource("BoxMesh_4o1bs")
 
 [node name="Markers" type="Node3D" parent="."]
 
@@ -628,67 +716,99 @@ transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 12.4, 
 [node name="Mountain_Figure" type="Marker3D" parent="Markers"]
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 26, 0, 15)
 
+[node name="Sarang_PlayerBed" type="Marker3D" parent="Markers"]
+transform = Transform3D(-0.136638, 0, 0.990621, 0, 1, 0, -0.990621, 0, -0.136638, 16.9, 0, 7.2)
+
+[node name="Sarang_FriendBed" type="Marker3D" parent="Markers"]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 16.6, 0, 8.7)
+
+[node name="Sarang_Door_Out" type="Marker3D" parent="Markers"]
+transform = Transform3D(0.998205, 0, 0.0598923, 0, 1, 0, -0.0598923, 0, 0.998205, 13.3, 0, 8)
+
+[node name="Bathroom_Front" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, 3.6)
+
+[node name="Flashlight_From" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 12.6, 1.2, 6.2)
+
+[node name="Flashlight_To" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 12.6, 1.2, 9.8)
+
+[node name="Photo_Camera" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 9, 1.45, 10.4)
+
+[node name="Photo_Man" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 14.6)
+
 [node name="Zones" type="Node3D" parent="."]
 
 [node name="Zone_daecheong" type="Area3D" parent="Zones"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1, -1.6)
-script = ExtResource("3_f8o0n")
+script = ExtResource("3_wbpg4")
 zone_id = "daecheong"
 
 [node name="@CollisionShape3D@15" type="CollisionShape3D" parent="Zones/Zone_daecheong"]
-shape = SubResource("BoxShape3D_e6vlq")
+shape = SubResource("BoxShape3D_tg854")
 
 [node name="Zone_gate" type="Area3D" parent="Zones"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1, 10.4)
-script = ExtResource("3_f8o0n")
+script = ExtResource("3_wbpg4")
 zone_id = "gate"
 
 [node name="@CollisionShape3D@16" type="CollisionShape3D" parent="Zones/Zone_gate"]
-shape = SubResource("BoxShape3D_bbqi3")
+shape = SubResource("BoxShape3D_xw2cd")
 
 [node name="Zone_alley_enter" type="Area3D" parent="Zones"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1, 13.2)
-script = ExtResource("3_f8o0n")
+script = ExtResource("3_wbpg4")
 zone_id = "alley_enter"
 
 [node name="@CollisionShape3D@17" type="CollisionShape3D" parent="Zones/Zone_alley_enter"]
-shape = SubResource("BoxShape3D_1kuty")
+shape = SubResource("BoxShape3D_a3doe")
 
 [node name="Zone_alley_mid" type="Area3D" parent="Zones"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1, 21.25)
-script = ExtResource("3_f8o0n")
+script = ExtResource("3_wbpg4")
 zone_id = "alley_mid"
 
 [node name="@CollisionShape3D@18" type="CollisionShape3D" parent="Zones/Zone_alley_mid"]
-shape = SubResource("BoxShape3D_xab6y")
+shape = SubResource("BoxShape3D_x06x0")
 
 [node name="Zone_store" type="Area3D" parent="Zones"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1, 33.5)
-script = ExtResource("3_f8o0n")
+script = ExtResource("3_wbpg4")
 zone_id = "store"
 
 [node name="@CollisionShape3D@19" type="CollisionShape3D" parent="Zones/Zone_store"]
-shape = SubResource("BoxShape3D_nuavg")
+shape = SubResource("BoxShape3D_vrj7x")
 
 [node name="Zone_return" type="Area3D" parent="Zones"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1, 14.95)
-script = ExtResource("3_f8o0n")
+script = ExtResource("3_wbpg4")
 zone_id = "return"
 
 [node name="@CollisionShape3D@20" type="CollisionShape3D" parent="Zones/Zone_return"]
-shape = SubResource("BoxShape3D_3ipqh")
+shape = SubResource("BoxShape3D_0yh0c")
+
+[node name="Zone_yard" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1, 6.5)
+script = ExtResource("3_wbpg4")
+zone_id = "yard"
+
+[node name="@CollisionShape3D@21" type="CollisionShape3D" parent="Zones/Zone_yard"]
+shape = SubResource("BoxShape3D_n6i3u")
 
 [node name="Audio" type="Node3D" parent="."]
 
 [node name="RoomTone" type="AudioStreamPlayer" parent="Audio"]
-stream = ExtResource("4_n1xai")
+stream = ExtResource("4_v57jr")
 volume_db = -14.0
 autoplay = true
 bus = &"Ambience"
 
 [node name="Fire" type="AudioStreamPlayer3D" parent="Audio"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.5, 3)
-stream = ExtResource("5_o28lt")
+stream = ExtResource("5_h2ud1")
 volume_db = -6.0
 unit_size = 2.0
 autoplay = true
@@ -696,7 +816,7 @@ bus = &"Fire"
 
 [node name="Bell" type="AudioStreamPlayer3D" parent="Audio"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.5, 24)
-stream = ExtResource("6_247ir")
+stream = ExtResource("6_qmsba")
 unit_size = 6.0
 bus = &"SFX"
 

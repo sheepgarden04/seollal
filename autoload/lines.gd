@@ -7,6 +7,7 @@ const PATH := "res://data/lines_ko.json"
 
 var _lines: Dictionary = {}
 var _ui: Dictionary = {}
+var _phone: Array = []
 
 
 func _ready() -> void:
@@ -24,6 +25,10 @@ func reload() -> bool:
 		return false
 	_lines = parsed.get("lines", {})
 	_ui = parsed.get("ui", {})
+	_phone = []
+	for m in parsed.get("phone_messages", []):
+		if not m.has("_comment"):
+			_phone.append(m)
 	return true
 
 
@@ -47,6 +52,11 @@ func ui(id: String) -> String:
 		push_warning("Lines: 없는 화면 문구 id '%s'" % id)
 		return "[%s]" % id
 	return str(_ui[id])
+
+
+# 2일차 아침에 한꺼번에 도착하는 친구의 문자 ({from, time, text 또는 photo, delay})
+func phone_messages() -> Array:
+	return _phone.duplicate(true)
 
 
 func line_ids() -> Array:

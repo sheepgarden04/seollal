@@ -7,14 +7,15 @@
 
 ## 지금 상태
 
-- **만들어진 것**: 첫 프로토타입 「1일차 저녁」(노션 「프로토타입 대본 — 1일차 저녁」 장면 1~4)
-  - 저녁 식사(앉아서 1.5초 바라보면 그 사람 대사) → 부엌에서 할아버지와 둘만(고개 훽) → 할머니의 규칙 → 골목의 방울 소리 선택 → 「1일차 밤」
-  - 수첩(자동 기록, 출처·시점, 부딪힘 표시, 의심 표시), 자막, 하루 끝 저장
+- **만들어진 것**: 1일차 전체 데모 흐름
+  - 「1일차 저녁」(노션 「프로토타입 대본 — 1일차 저녁」 장면 1~4): 저녁 식사(앉아서 1.5초 바라보면 그 사람 대사) → 부엌에서 할아버지와 둘만(고개 훽) → 할머니의 규칙 → 골목의 방울 소리 선택 → 「1일차 밤」
+  - 「1일차 밤 ~ 2일차 아침」 데모 엔딩(사용자 원안, 확정): 친구가 새벽에 화장실을 두 번 → 아침에 친구가 없다 → 그 시간대의 문자와 대문 너머 남자 사진 → "저게 뭐지?" → 암전
+  - 수첩(자동 기록, 출처·시점, 부딪힘 표시, 의심 표시), 자막, 폴더폰 문자 화면, 하루 끝 저장
 - **그래픽**: 회색 상자 단계. 인물은 기본 도형에 옷 색만 다르다.
 - **소리**: 코드로 합성한 임시 소리 3개(방 배경음, 아궁이 불, 방울). 실제 에셋은 아직 없다.
-- **검증**: 헤드리스 자동 테스트 261개 통과(진행 흐름 두 갈래, 저장 안전, 데이터 무결성). 실제 플레이 감각·무서움은 사람이 직접 해 봐야 한다. iPad(Xogot)에서는 아직 열어 보지 않았다.
+- **검증**: 헤드리스 자동 테스트 310개 통과(저녁 두 갈래와 밤 전체 흐름, 저장 안전, 데이터 무결성). 실제 플레이 감각·무서움은 사람이 직접 해 봐야 한다. iPad(Xogot)에서는 아직 열어 보지 않았다.
 
-자세한 내용: [docs/PROTOTYPE_DAY1_EVENING.md](docs/PROTOTYPE_DAY1_EVENING.md) · 저장소 정리 내역: [docs/REPO_AUDIT.md](docs/REPO_AUDIT.md)
+자세한 내용: [docs/PROTOTYPE_DAY1_EVENING.md](docs/PROTOTYPE_DAY1_EVENING.md) · [docs/DEMO_ENDING.md](docs/DEMO_ENDING.md) · 저장소 정리 내역: [docs/REPO_AUDIT.md](docs/REPO_AUDIT.md) · 스크린샷: [docs/screenshots/](docs/screenshots/)
 
 ## 실행
 
@@ -34,6 +35,7 @@
 
 - 모든 대사와 화면 문구: [`data/lines_ko.json`](data/lines_ko.json) — 코드를 몰라도 이 파일만 고치면 된다. `speaker`가 빈 문자열이면 이름 없이 나온다.
 - 수첩 항목: [`data/notebook_entries.json`](data/notebook_entries.json) — `conflicts_with`에 적은 항목이 둘 다 수첩에 있으면 부딪힘 표시가 뜬다.
+- 데모 엔딩 문자는 같은 파일의 `phone_messages`에 있다(시각은 원안에 없어 임시로 넣었다).
 - 지금 들어 있는 문구는 전부 **임시 대사**다(노션 대본 그대로). `○○하는 사람`처럼 원안의 빈칸도 그대로 두었다.
 
 ## 폴더 (노션 「프로젝트 구조 v2」 기준)
@@ -42,11 +44,12 @@
 autoload/     GameProgress(플래그·저장), Notebook(수첩), Lines(대사)
 spaces/       house.tscn — 할머니 댁 + 대문 앞 골목 (모든 날 재사용, 조명 프리셋 day_snow/dusk/night/ritual)
 characters/   person.tscn(공통 인물), grandpa.tscn(할아버지: 발소리 없음, 다시보기용 숨김)
-scenes/       day1_evening.tscn/.gd — 장면 진행
+scenes/       day1_evening, day1_night(데모 엔딩) — 장면 진행
 systems/      player, 조사 레이캐스트, 바라보기 대사, 트리거 구역, 따라오기 (데이터센터 때 패턴 재사용)
-ui/           title_menu, hud, subtitles, notebook_ui
+ui/           title_menu, hud, subtitles, notebook_ui, phone_ui
 data/         lines_ko.json, notebook_entries.json
 audio/        placeholder/ — 임시 합성 소리
+docs/         문서와 리뷰용 스크린샷
 tools/        build_scenes.gd(씬 생성), gen_placeholder_audio.py(임시 소리 생성)
 tests/        run_tests.gd
 archive/      데이터센터 콘셉트 자료, Grok의 설날 초안 데이터 (Godot이 읽지 않는다)

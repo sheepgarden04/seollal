@@ -1,33 +1,110 @@
 {
-	"_note": "모든 대사는 임시 대사다. 출처: 노션 「프로토타입 대본 — 1일차 저녁 (제안)」, 「구현 초안 — 1일차 저녁 프로토타입 코드 (제안)」. 사용자가 이 파일만 고치면 게임 속 대사가 바뀐다. speaker가 빈 문자열이면 이름 없이 표시된다.",
+	"_note": "모든 대사는 임시 대사다. 출처: 노션 「프로토타입 대본 — 1일차 저녁 (제안)」, 「구현 초안 — 1일차 저녁 프로토타입 코드 (제안)」. 사용자가 이 파일만 고치면 게임 속 대사가 바뀐다. speaker가 빈 문자열이면 이름 없이 표시된다. 1일차 밤·2일차 아침(데모 엔딩)은 노션 「스토리 원안」 맨 아래 「원안 추가 — 데모 엔딩 (사용자, 2026-10-17)」과 「데모 긴장 설계」를 따른다. 문자 시각은 원안에 없어서 임시로 넣었다.",
 	"lines": {
-		"dinner_auto_1": { "speaker": "할머니", "text": "많이 먹어라. 손님도 많이 들고." },
-		"dinner_auto_2": { "speaker": "엄마", "text": "어머니, 반찬을 너무 많이 하셨어요." },
-		"dinner_auto_3": { "speaker": "친구", "text": "너희 할머니 진짜 정정하시다." },
-		"look_mom": { "speaker": "엄마", "text": "더 먹어. 멀리까지 와줘서 고마워." },
-		"look_dad": { "speaker": "아빠", "text": "…내일 일찍 일어나야 된다." },
-		"look_grandma": { "speaker": "할머니", "text": "오늘 하루 종일 전을 부쳤다." },
-		"look_friend": { "speaker": "친구", "text": "반찬 다 맛있다. 이런 설 처음이야." },
-		"look_grandpa": { "speaker": "", "text": "…그 애를 혼자 재우면 안 되는데." },
-		"dinner_end": { "speaker": "엄마", "text": "여기 물 좀 떠올래? 부엌에 있어." },
-
-		"kitchen_call": { "speaker": "나", "text": "할아버지." },
-		"kitchen_ask": { "speaker": "나", "text": "왜 그러세요, 할아버지?" },
-
-		"grandma_call": { "speaker": "할머니", "text": "얘야, 이리 좀 와 봐라." },
-		"grandma_rule_1": { "speaker": "할머니", "text": "마을 끝 빈집에는 가지 마라. 이장도 그랬지?" },
-		"grandma_rule_2": { "speaker": "할머니", "text": "여긴 무당집이 많아서 방울 소리가 들릴 거다. 굳이 찾아가서 보지 마라. 남의 일이다." },
-		"grandma_rule_3": { "speaker": "할머니", "text": "○○하는 사람은 우리 마을에 없다. 그런데 자꾸 외지인들이 그런 사람이 있다고 하더니 사라지더라. 보면 조심해라. 여긴 귀신 섬기는 자들이 많다." },
-		"ask_tell_friend": { "speaker": "나", "text": "친구한테도 말해줄까요?" },
-		"grandma_answer_friend": { "speaker": "할머니", "text": "…그 애는 안 들어도 된다. 손님이잖니." },
-
-		"alley_friend_store": { "speaker": "친구", "text": "가게에서 뭐 좀 사 먹자." },
-		"alley_grandpa_bell": { "speaker": "", "text": "…방울 소리 나면, 따라가 봐야지." },
-		"alley_friend_what": { "speaker": "친구", "text": "무슨 소리야?" },
-		"alley_store_closed": { "speaker": "친구", "text": "가게 문 닫았네." },
-		"alley_chief": { "speaker": "이장", "text": "어서 들어가라. 해 진다." },
-
-		"title_day1_night": { "speaker": "", "text": "1일차 밤" }
+		"dinner_auto_1": {
+			"speaker": "할머니",
+			"text": "많이 먹어라. 손님도 많이 들고."
+		},
+		"dinner_auto_2": {
+			"speaker": "엄마",
+			"text": "어머니, 반찬을 너무 많이 하셨어요."
+		},
+		"dinner_auto_3": {
+			"speaker": "친구",
+			"text": "너희 할머니 진짜 정정하시다."
+		},
+		"look_mom": {
+			"speaker": "엄마",
+			"text": "더 먹어. 멀리까지 와줘서 고마워."
+		},
+		"look_dad": {
+			"speaker": "아빠",
+			"text": "…내일 일찍 일어나야 된다."
+		},
+		"look_grandma": {
+			"speaker": "할머니",
+			"text": "오늘 하루 종일 전을 부쳤다."
+		},
+		"look_friend": {
+			"speaker": "친구",
+			"text": "반찬 다 맛있다. 이런 설 처음이야."
+		},
+		"look_grandpa": {
+			"speaker": "",
+			"text": "…그 애를 혼자 재우면 안 되는데."
+		},
+		"dinner_end": {
+			"speaker": "엄마",
+			"text": "여기 물 좀 떠올래? 부엌에 있어."
+		},
+		"kitchen_call": {
+			"speaker": "나",
+			"text": "할아버지."
+		},
+		"kitchen_ask": {
+			"speaker": "나",
+			"text": "왜 그러세요, 할아버지?"
+		},
+		"grandma_call": {
+			"speaker": "할머니",
+			"text": "얘야, 이리 좀 와 봐라."
+		},
+		"grandma_rule_1": {
+			"speaker": "할머니",
+			"text": "마을 끝 빈집에는 가지 마라. 이장도 그랬지?"
+		},
+		"grandma_rule_2": {
+			"speaker": "할머니",
+			"text": "여긴 무당집이 많아서 방울 소리가 들릴 거다. 굳이 찾아가서 보지 마라. 남의 일이다."
+		},
+		"grandma_rule_3": {
+			"speaker": "할머니",
+			"text": "○○하는 사람은 우리 마을에 없다. 그런데 자꾸 외지인들이 그런 사람이 있다고 하더니 사라지더라. 보면 조심해라. 여긴 귀신 섬기는 자들이 많다."
+		},
+		"ask_tell_friend": {
+			"speaker": "나",
+			"text": "친구한테도 말해줄까요?"
+		},
+		"grandma_answer_friend": {
+			"speaker": "할머니",
+			"text": "…그 애는 안 들어도 된다. 손님이잖니."
+		},
+		"alley_friend_store": {
+			"speaker": "친구",
+			"text": "가게에서 뭐 좀 사 먹자."
+		},
+		"alley_grandpa_bell": {
+			"speaker": "",
+			"text": "…방울 소리 나면, 따라가 봐야지."
+		},
+		"alley_friend_what": {
+			"speaker": "친구",
+			"text": "무슨 소리야?"
+		},
+		"alley_store_closed": {
+			"speaker": "친구",
+			"text": "가게 문 닫았네."
+		},
+		"alley_chief": {
+			"speaker": "이장",
+			"text": "어서 들어가라. 해 진다."
+		},
+		"title_day1_night": {
+			"speaker": "",
+			"text": "1일차 밤"
+		},
+		"night_friend_stomach": {
+			"speaker": "친구",
+			"text": "…아, 배 아파. 화장실 좀 갔다 올게."
+		},
+		"title_day2_morning": {
+			"speaker": "",
+			"text": "2일차 아침"
+		},
+		"morning_where": {
+			"speaker": "나",
+			"text": "…어디 갔지?"
+		}
 	},
 	"ui": {
 		"prompt_water": "물 뜨기",
@@ -46,6 +123,54 @@
 		"button_restart": "처음으로",
 		"title_start": "시작하기",
 		"title_quit": "끝내기",
-		"title_save_blocked": "저장 파일을 읽지 못했습니다. 기존 파일은 그대로 두었습니다. 시작하기를 누르면 기존 파일을 .bak으로 옮기고 새로 시작합니다."
-	}
+		"title_save_blocked": "저장 파일을 읽지 못했습니다. 기존 파일은 그대로 두었습니다. 시작하기를 누르면 기존 파일을 .bak으로 옮기고 새로 시작합니다.",
+		"end_demo": "데모는 여기까지입니다.",
+		"phone_title": "문자 메시지",
+		"phone_photo": "(사진)",
+		"toast_signal": "신호가 잡혔다."
+	},
+	"phone_messages": [
+		{
+			"_comment": "첫 번째 화장실 시간대"
+		},
+		{
+			"from": "친구",
+			"time": "02:41",
+			"text": "화장실 앞에 누가 있어",
+			"delay": 1.2
+		},
+		{
+			"from": "친구",
+			"time": "02:42",
+			"text": "아 할머니셨어",
+			"delay": 1.6
+		},
+		{
+			"_comment": "두 번째 화장실 시간대"
+		},
+		{
+			"from": "친구",
+			"time": "04:07",
+			"text": "아니 또 누가 문 앞에 있어",
+			"delay": 2.0
+		},
+		{
+			"from": "친구",
+			"time": "04:09",
+			"text": "아니 대문 앞에 누가 있어",
+			"delay": 2.6
+		},
+		{
+			"from": "친구",
+			"time": "04:09",
+			"photo": true,
+			"delay": 2.0
+		},
+		{
+			"from": "친구",
+			"time": "04:10",
+			"text": "저게 뭐지?",
+			"delay": 1.8
+		}
+	]
 }
