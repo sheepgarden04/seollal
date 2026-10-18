@@ -1,0 +1,447 @@
+# 헤드리스 자동 테스트. 실행: godot --headless -s tests/run_tests.gd
+# 실패가 하나라도 있으면 종료 코드 1. (GitHub Actions에서 같은 명령을 쓴다)
+# 화면·소리·분위기는 사람이 직접 확인해야 한다 — 여기서는 진행 흐름과 데이터, 저장 안전만 본다.
+extends SceneTree
+
+const TEST_SAVE := "user://test_save.json"
+
+var _failures: Array[String] = []
+var _checks := 0
+var _current := ""
+
+
+func _initialize() -> void:
+	await process_frame
+	var tests := [
+		"test_lines_and_catalog",
+		"test_ids_used_in_code_exist",
+		"test_notebook",
+		"test_game_progress_roundtrip",
+		"test_game_progress_rejects_bad_saves",
+		"test_game_progress_blocked_and_new_run",
+		"test_scenes_load",
+		"test_house_presets",
+		"test_grandpa",
+		"test_day1_flow_follow_bell",
+		"test_day1_flow_ignore_bell",
+	]
+	for t in tests:
+		_current = t
+		_reset_state()
+		await call(t)
+	Engine.time_scale = 1.0
+	_cleanup_files()
+	print("\n%d checks, %d failures" % [_checks, _failures.size()])
+	for f in _failures:
+		print("  FAIL ", f)
+	quit(1 if not _failures.is_empty() else 0)
+
+
+func check(cond: bool, message: String) -> void:
+	_checks += 1
+	if not cond:
+		_failures.append("%s: %s" % [_current, message])
+
+
+func _reset_state() -> void:
+	Engine.time_scale = 1.0
+	_cleanup_files()
+	var gp := root.get_node("GameProgress")
+	gp.save_path = TEST_SAVE
+	gp.reload()
+	root.get_node("Notebook").clear()
+
+
+func _cleanup_files() -> void:
+	for suffix in ["", ".tmp", ".bak"]:
+		var p := ProjectSettings.globalize_path(TEST_SAVE + suffix)
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+
+
+func _write(path: String, text: String) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
+# 조건이 참이 될 때까지 기다린다 (게임 시간 기준 timeout초)
+func _wait_until(cond: Callable, timeout: float) -> bool:
+	var waited := 0.0
+	while not cond.call():
+		await process_frame
+		waited += root.get_process_delta_time()
+		if waited > timeout:
+			return false
+	return true
+
+
+# ---------- 데이터 ----------
+
+func test_lines_and_catalog() -> void:
+	var lines: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/lines_ko.json"))
+	check(typeof(lines) == TYPE_DICTIONARY, "lines_ko.json은 JSON 객체여야 한다")
+	for id in lines["lines"]:
+		var line: Dictionary = lines["lines"][id]
+		check(typeof(line.get("speaker")) == TYPE_STRING and typeof(line.get("text")) == TYPE_STRING and line["text"] != "", "대사 '%s'에 speaker/text가 있어야 한다" % id)
+	var catalog: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/notebook_entries.json"))
+	check(typeof(catalog) == TYPE_DICTIONARY, "notebook_entries.json은 JSON 객체여야 한다")
+	var ids := {}
+	for e in catalog["entries"]:
+		check(not ids.has(e["id"]), "수첩 항목 id 중복: %s" % e["id"])
+		ids[e["id"]] = e
+		check(e["kind"] in ["규칙", "들은 말"], "%s의 kind가 규칙/들은 말이 아니다" % e["id"])
+		for key in ["text", "source", "when"]:
+			check(typeof(e.get(key)) == TYPE_STRING and e[key] != "", "%s에 %s가 없다" % [e["id"], key])
+	for id in ids:
+		for other in ids[id]["conflicts_with"]:
+			check(ids.has(other), "%s가 없는 항목 %s와 부딪힌다고 적혀 있다" % [id, other])
+			if ids.has(other):
+				check(id in ids[other]["conflicts_with"], "%s ↔ %s 부딪힘이 한쪽에만 적혀 있다" % [id, other])
+
+
+# 코드와 씬에서 쓰는 대사·문구·수첩 id가 데이터 파일에 모두 있어야 한다
+func test_ids_used_in_code_exist() -> void:
+	var lines := root.get_node("Lines")
+	var notebook := root.get_node("Notebook")
+	var sources := _read_all(["res://scenes", "res://ui", "res://systems", "res://characters", "res://spaces"])
+	var patterns := {
+		"line": [RegEx.create_from_string("hud\\.say\\(\"([a-z0-9_]+)\""), RegEx.create_from_string("Lines\\.(?:text|speaker)\\(\"([a-z0-9_]+)\""), RegEx.create_from_string("\"(look_[a-z]+)\"")],
+		"ui": [RegEx.create_from_string("Lines\\.ui\\(\"([a-z0-9_]+)\""), RegEx.create_from_string("interact_label_id\"?\\s*[,=]\\s*\"([a-z0-9_]+)\"")],
+		"notebook": [RegEx.create_from_string("Notebook\\.add\\(\"([a-z0-9_]+)\""), RegEx.create_from_string("\"(rule_[a-z0-9_]+|heard_[a-z0-9_]+)\"")],
+	}
+	var found := 0
+	for kind in patterns:
+		for re in patterns[kind]:
+			for m in re.search_all(sources):
+				var id: String = m.get_string(1)
+				found += 1
+				match kind:
+					"line":
+						check(lines.has_line(id), "대사 id '%s'가 lines_ko.json에 없다" % id)
+					"ui":
+						check(id in lines.ui_ids(), "화면 문구 id '%s'가 lines_ko.json에 없다" % id)
+					"notebook":
+						check(id in notebook.catalog_ids(), "수첩 항목 id '%s'가 notebook_entries.json에 없다" % id)
+	check(found > 20, "id 검사가 너무 적게 잡혔다 (%d) — 정규식 확인 필요" % found)
+
+
+func _read_all(dirs: Array) -> String:
+	var text := ""
+	for dir_path in dirs:
+		var dir := DirAccess.open(dir_path)
+		if dir == null:
+			continue
+		for f in dir.get_files():
+			if f.ends_with(".gd") or f.ends_with(".tscn"):
+				text += FileAccess.get_file_as_string(dir_path + "/" + f) + "\n"
+	return text
+
+
+# ---------- 수첩 ----------
+
+func test_notebook() -> void:
+	var nb := root.get_node("Notebook")
+	var conflicts: Array = []
+	var on_conflict := func(a: String, b: String) -> void: conflicts.append([a, b])
+	nb.conflict_found.connect(on_conflict)
+	check(nb.add("rule_bell_dont_look"), "카탈로그 항목을 적을 수 있다")
+	check(not nb.add("rule_bell_dont_look"), "같은 항목은 두 번 적히지 않는다")
+	check(not nb.add("no_such_entry"), "없는 항목은 적히지 않는다")
+	check(conflicts.is_empty(), "한쪽만 적혔을 때는 부딪힘이 없다")
+	nb.add("heard_grandpa_follow_bell")
+	check(conflicts.size() == 1, "두 번째 항목이 적히는 순간 부딪힘이 한 번 알려진다")
+	check(nb.conflicts_of("rule_bell_dont_look") == ["heard_grandpa_follow_bell"], "conflicts_of가 상대 항목을 돌려준다")
+	nb.set_doubted("rule_bell_dont_look", true)
+	check(nb.get_entry("rule_bell_dont_look")["doubted"] == true, "의심 표시를 붙일 수 있다")
+	nb.reveal_grandpa()
+	check(nb.get_entry("heard_grandpa_follow_bell")["source"] == "(아무도 없음)", "에필로그 반전: 할아버지 출처가 바뀐다")
+	check(nb.get_entry("rule_bell_dont_look")["source"] == "할머니", "할머니 출처는 그대로다")
+	nb.conflict_found.disconnect(on_conflict)
+
+
+# ---------- 저장 ----------
+
+func test_game_progress_roundtrip() -> void:
+	var gp := root.get_node("GameProgress")
+	var nb := root.get_node("Notebook")
+	check(gp.last_load_result == gp.LoadResult.NO_FILE, "파일이 없으면 NO_FILE")
+	check(not FileAccess.file_exists(TEST_SAVE), "파일이 없을 때 자동으로 만들지 않는다")
+	gp.set_flag("followed_bell", true)
+	gp.set_flag("asked_tell_friend", false)
+	gp.add_count("bell_heard_count")
+	nb.add("rule_empty_house")
+	nb.set_doubted("rule_empty_house", true)
+	check(gp.end_day(1), "하루 끝 저장 성공")
+	check(not FileAccess.file_exists(TEST_SAVE + ".tmp"), "임시 파일이 남지 않는다")
+	gp.flags = {}
+	nb.clear()
+	check(gp.reload() == gp.LoadResult.LOADED, "다시 읽기 성공")
+	check(gp.day == 2, "1일차가 끝나면 2일차")
+	check(gp.get_flag("followed_bell") == true and gp.get_flag("asked_tell_friend") == false, "플래그 보존")
+	check(typeof(gp.get_flag("bell_heard_count")) == TYPE_INT and gp.get_flag("bell_heard_count") == 1, "숫자 플래그는 정수로 돌아온다")
+	check(nb.has_entry("rule_empty_house") and nb.get_entry("rule_empty_house")["doubted"] == true, "수첩과 의심 표시 보존")
+	# 두 번째 저장은 기존 파일을 교체한다
+	gp.set_flag("followed_bell", false)
+	check(gp.save_game(), "기존 파일이 있어도 저장된다")
+	gp.reload()
+	check(gp.get_flag("followed_bell") == false, "교체된 값이 읽힌다")
+
+
+func test_game_progress_rejects_bad_saves() -> void:
+	var gp := root.get_node("GameProgress")
+	var good: Dictionary = gp.to_dict()
+	check(gp.normalize_save(good) != null, "정상 데이터는 통과")
+	var cases := {
+		"최상위가 배열": [],
+		"버전 다름": _with(good, "version", 99),
+		"일차 소수": _with(good, "day", 1.5),
+		"일차 범위 밖": _with(good, "day", 9),
+		"flags 없음": _without(good, "flags"),
+		"flags 값이 객체": _with(good, "flags", {"a": {"b": 1}}),
+		"notebook 없음": _without(good, "notebook"),
+		"notebook 종류 잘못": _with(good, "notebook", [{"id": "x", "kind": "메모", "text": "", "source": "", "when": ""}]),
+		"notebook id 중복": _with(good, "notebook", [_entry("x"), _entry("x")]),
+		"conflicts_with 숫자": _with(good, "notebook", [_entry("x", [1])]),
+		"doubted 문자열": _with(good, "notebook", [_entry("x", [], "yes")]),
+	}
+	for name in cases:
+		check(gp.normalize_save(cases[name]) == null, "거부해야 한다: " + name)
+	check(gp.normalize_save(_with(good, "day", 2.0)) != null, "2.0은 정수 2로 받아들인다")
+
+
+func test_game_progress_blocked_and_new_run() -> void:
+	var gp := root.get_node("GameProgress")
+	for broken in ["{ 깨진 json", JSON.stringify({"version": 99, "day": 1, "flags": {}, "notebook": []})]:
+		_reset_state()
+		_write(TEST_SAVE, broken)
+		check(gp.reload() == gp.LoadResult.BLOCKED, "손상/버전 불일치는 BLOCKED")
+		gp.set_flag("x", true)
+		check(not gp.end_day(1), "BLOCKED 상태에서는 저장하지 않는다")
+		check(FileAccess.get_file_as_string(TEST_SAVE) == broken, "원본 파일이 그대로다")
+		check(gp.start_new_run(), "새로 시작을 고르면 진행된다")
+		check(not FileAccess.file_exists(TEST_SAVE), "손상 파일은 옮겨졌다")
+		check(FileAccess.get_file_as_string(TEST_SAVE + ".bak") == broken, "손상 파일은 .bak으로 보존된다")
+		check(gp.end_day(1), "새로 시작한 뒤에는 저장된다")
+
+
+func _with(d: Dictionary, key: String, value: Variant) -> Dictionary:
+	var c := d.duplicate(true)
+	c[key] = value
+	return c
+
+
+func _without(d: Dictionary, key: String) -> Dictionary:
+	var c := d.duplicate(true)
+	c.erase(key)
+	return c
+
+
+func _entry(id: String, conflicts: Array = [], doubted: Variant = false) -> Dictionary:
+	return {"id": id, "kind": "규칙", "text": "t", "source": "s", "when": "w", "conflicts_with": conflicts, "doubted": doubted}
+
+
+# ---------- 씬 ----------
+
+func test_scenes_load() -> void:
+	for path in ["res://characters/person.tscn", "res://characters/grandpa.tscn", "res://systems/player.tscn", "res://spaces/house.tscn", "res://ui/title_menu.tscn", "res://scenes/day1_evening.tscn"]:
+		var packed: PackedScene = load(path)
+		check(packed != null, "%s 를 읽을 수 있다" % path)
+		if packed:
+			var inst := packed.instantiate()
+			check(inst != null, "%s 를 만들 수 있다" % path)
+			if inst:
+				inst.free()
+	var house: Node3D = load("res://spaces/house.tscn").instantiate()
+	for m in ["Seat_Player", "Seat_Grandpa", "Kitchen_Grandpa", "Kitchen_BackDoor_Out", "Porch_Grandma", "Gate_Friend", "Yard_Chief", "Yard_Shaman", "Store_Owner", "Mountain_Figure"]:
+		check(house.get_node_or_null("Markers/" + m) != null, "표식 %s 가 있다" % m)
+	var zone_ids: Array = []
+	for z in house.get_node("Zones").get_children():
+		zone_ids.append(z.zone_id)
+	for z in ["daecheong", "gate", "alley_enter", "alley_mid", "store", "return"]:
+		check(z in zone_ids, "구역 %s 가 있다" % z)
+	for p in ["WaterJar", "WallGap", "Gate", "StoreCurtain", "GrandpaEmptyCup"]:
+		check(house.get_node_or_null("Props/" + p) != null, "소품 %s 가 있다" % p)
+	check(house.get_node("Props/WaterJar").get_meta("interact_id") == "water_jar", "물동이 상호작용 id")
+	house.free()
+
+
+func test_house_presets() -> void:
+	var house: Node3D = load("res://spaces/house.tscn").instantiate()
+	root.add_child(house)
+	for p in ["day_snow", "dusk", "night", "ritual"]:
+		check(house.apply_preset(p), "조명 프리셋 %s" % p)
+	check(not house.apply_preset("없는 프리셋"), "없는 프리셋은 거부")
+	house.apply_preset("day_snow")
+	check(not house.get_node("Lights/DaecheongLamp").visible, "낮에는 집 안 불을 끈다")
+	house.apply_preset("dusk")
+	check(house.get_node("Lights/DaecheongLamp").visible, "저녁에는 집 안 불을 켠다")
+	house.set_ambience_muted(true)
+	check(house.ambience_muted(), "배경음 끊기")
+	house.set_ambience_muted(false)
+	house.open_gate()
+	check(house.gate_is_open(), "대문 열기")
+	house.queue_free()
+	await process_frame
+
+
+func test_grandpa() -> void:
+	var g: Node3D = load("res://characters/grandpa.tscn").instantiate()
+	root.add_child(g)
+	g.set("speaker_id", "grandpa")
+	g.place(Vector3.ZERO, 0.0)
+	Engine.time_scale = 4.0
+	await g.snap_look_at(Vector3(5, 1.6, 0)).finished
+	check(absf(g.head.rotation_degrees.y + 90.0) < 1.0, "고개만 오른쪽(+X)을 본다 (%.1f°)" % g.head.rotation_degrees.y)
+	check(absf(g.rotation_degrees.y) < 0.01, "몸은 그대로다")
+	check(g.get_node_or_null("Footsteps") == null, "할아버지에게는 발소리 플레이어가 없다")
+	g.set_hidden_for_replay(true)
+	check(not g.visible and g.get_node("Hitbox/Shape").disabled, "다시보기용으로 숨기면 충돌도 꺼진다")
+	g.set_hidden_for_replay(false)
+	check(g.visible and not g.get_node("Hitbox/Shape").disabled, "다시 보이게 할 수 있다")
+	g.queue_free()
+	await process_frame
+
+
+# ---------- 1일차 저녁 전체 흐름 ----------
+
+func _start_day1() -> Node:
+	var scene: Node = load("res://scenes/day1_evening.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	return scene
+
+
+func _finish_scene(scene: Node) -> void:
+	scene.queue_free()
+	await process_frame
+	await process_frame
+
+
+func _face(player: Node3D, target: Vector3) -> void:
+	var d := target - player.global_position
+	player.rotation = Vector3(0, atan2(-d.x, -d.z), 0)
+	player.camera.rotation.x = 0.0
+
+
+func test_day1_flow_follow_bell() -> void:
+	var gp := root.get_node("GameProgress")
+	var nb := root.get_node("Notebook")
+	var scene: Node = await _start_day1()
+	var d: Node = scene.get_node("Director")
+	var hud: Node = scene.get_node("HUD")
+	var player: Node3D = scene.get_node("Player")
+	var grandpa: Node3D = scene.get_node("Characters/Grandpa")
+	Engine.time_scale = 12.0
+
+	# 장면 1: 저녁 식사
+	check(d.step == d.Step.DINNER, "식사로 시작")
+	check(player.move_locked, "식사 중에는 앉아 있다 (이동 불가)")
+	scene.get_node("Player/Camera3D/GazeTalk").looked_long.emit("grandpa")
+	check(nb.has_entry("heard_grandpa_alone"), "할아버지 혼잣말이 「들은 말」로 적힌다")
+	check(nb.get_entry("heard_grandpa_alone")["kind"] == "들은 말", "규칙이 아니라 들은 말")
+	check(gp.get_flag("looked_at_grandpa_dinner") == true, "looked_at_grandpa_dinner")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.KITCHEN, 100.0), "식사가 끝나면 부엌 단계")
+	check(not player.move_locked, "일어설 수 있다")
+
+	# 장면 2: 부엌
+	check(grandpa.global_position.distance_to(scene.get_node("House/Markers/Kitchen_Grandpa").global_position) < 0.05, "할아버지가 이미 부엌에 있다")
+	d.on_interact("grandpa")
+	check(not d.kitchen_done, "물을 뜨기 전에는 말을 걸 수 없다")
+	d.on_interact("water_jar")
+	check(grandpa.get_node("Hitbox").get_meta("interact_id", "") == "grandpa", "물을 뜨면 「말 걸기」가 뜬다")
+	_face(player, grandpa.global_position + Vector3(0, 1.6, 0))
+	d.on_interact("grandpa")
+	await _wait(0.4)
+	check(scene.get_node("House").ambience_muted(), "부르는 순간 배경음이 끊긴다")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.GRANDMA_RULES, 30.0), "할아버지가 나가면 할머니 규칙 단계")
+	check(not grandpa.visible, "할아버지는 뒷문으로 나가 사라진다")
+	check(not scene.get_node("House").ambience_muted(), "배경음이 돌아온다")
+
+	# 장면 3: 할머니의 규칙
+	check(not scene.get_node("House").gate_is_open(), "규칙을 듣기 전에는 대문이 닫혀 있다")
+	d.on_zone_entered("alley_enter")
+	check(d.step == d.Step.GRANDMA_RULES, "규칙 전에는 골목으로 갈 수 없다")
+	d.on_zone_entered("gate")
+	check(d.grandma_called, "대문 쪽으로 가면 할머니가 부른다")
+	d.on_interact("grandma")
+	check(await _wait_until(func() -> bool: return hud.is_choosing(), 60.0), "규칙 세 개 뒤 선택지가 뜬다")
+	for id in ["rule_empty_house", "rule_bell_dont_look", "rule_no_such_person"]:
+		check(nb.has_entry(id) and nb.get_entry(id)["source"] == "할머니", "규칙 %s (할머니)" % id)
+	check(hud.is_ui_locked() and player.input_locked, "선택지가 떠 있는 동안 조작을 막는다")
+	hud._on_choice(0)
+	check(gp.get_flag("asked_tell_friend") == true, "asked_tell_friend")
+	check(nb.has_entry("heard_grandma_guest"), "「손님이잖니」를 들었다")
+	check(not player.input_locked, "선택 뒤 조작이 돌아온다")
+	check(scene.get_node("House").gate_is_open(), "대문이 열린다")
+	d.on_zone_entered("alley_enter")
+	check(d.step == d.Step.ALLEY, "골목 단계")
+
+	# 장면 4: 골목
+	var conflicts: Array = []
+	var on_conflict := func(a: String, b: String) -> void: conflicts.append(a)
+	nb.conflict_found.connect(on_conflict)
+	d.on_interact("wall_gap")
+	check(not d.alley_choice_made, "방울 소리 전에는 담장 틈을 볼 이유가 없다")
+	d.on_zone_entered("alley_mid")
+	check(d.bell_heard and nb.has_entry("heard_grandpa_follow_bell"), "방울 소리와 할아버지 목소리")
+	check(conflicts.size() == 1, "할머니 규칙과 할아버지 말이 부딪힌다")
+	nb.conflict_found.disconnect(on_conflict)
+	d.on_interact("wall_gap")
+	check(gp.get_flag("followed_bell") == true, "followed_bell")
+	d.on_zone_entered("store")
+	check(not scene.get_node("House/Props/StoreCurtain").visible, "이미 고른 뒤에는 가게 쪽 결과가 나오지 않는다")
+	check(await _wait_until(func() -> bool: return d.returning, 30.0), "돌아오는 길이 열린다")
+	_face(player, scene.get_node("Characters/Figure").global_position + Vector3(0, 1.0, 0))
+	d.on_zone_entered("return")
+	check(scene.get_node("Characters/Figure").visible, "산 아래 누군가 서 있다")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.END, 30.0), "1초 뒤 사라지고 끝으로")
+	check(not scene.get_node("Characters/Figure").visible, "사람은 사라졌다")
+
+	# 끝: 하루가 끝날 때 저장
+	var done := [false]
+	d.finished.connect(func() -> void: done[0] = true)
+	check(await _wait_until(func() -> bool: return done[0], 30.0), "「1일차 밤」 뒤 끝 화면")
+	check(FileAccess.file_exists(TEST_SAVE), "하루 끝에 저장됐다")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	check(int(saved["day"]) == 2, "저장된 일차는 2")
+	check(saved["flags"].get("followed_bell") == true and saved["flags"].get("asked_tell_friend") == true and saved["flags"].get("looked_at_grandpa_dinner") == true, "플래그 3개 저장")
+	check(saved["notebook"].size() == 6, "수첩 항목 6개 저장 (%d)" % saved["notebook"].size())
+	await _finish_scene(scene)
+
+
+func test_day1_flow_ignore_bell() -> void:
+	var gp := root.get_node("GameProgress")
+	var nb := root.get_node("Notebook")
+	var scene: Node = await _start_day1()
+	var d: Node = scene.get_node("Director")
+	var hud: Node = scene.get_node("HUD")
+	var player: Node3D = scene.get_node("Player")
+	Engine.time_scale = 12.0
+	# 할아버지를 바라보지 않고, 디버그로 식사·부엌을 넘긴다
+	d.debug_skip()
+	check(d.step == d.Step.KITCHEN, "디버그: 식사 넘기기")
+	d.debug_skip()
+	check(d.step == d.Step.GRANDMA_RULES, "디버그: 부엌 넘기기")
+	d.on_zone_entered("gate")
+	d.on_interact("grandma")
+	check(await _wait_until(func() -> bool: return hud.is_choosing(), 60.0), "선택지")
+	hud._on_choice(1)
+	check(gp.get_flag("asked_tell_friend") == false, "묻지 않으면 asked_tell_friend = false")
+	check(not nb.has_entry("heard_grandma_guest"), "묻지 않으면 「손님이잖니」를 듣지 못한다")
+	d.on_zone_entered("alley_enter")
+	d.on_zone_entered("alley_mid")
+	d.on_zone_entered("store")
+	check(gp.get_flag("followed_bell") == false, "가게로 가면 followed_bell = false")
+	check(scene.get_node("House/Props/StoreCurtain").visible, "가게 주인이 커튼을 내린다")
+	check(await _wait_until(func() -> bool: return d.returning, 30.0), "돌아오는 길")
+	# 사람 쪽을 끝내 보지 않아도 시간이 지나면 끝난다
+	_face(player, player.global_position + Vector3(0, 0, -10))
+	d.on_zone_entered("return")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.END, 40.0), "보지 않아도 끝으로")
+	check(not nb.has_entry("heard_grandpa_alone"), "할아버지를 바라보지 않았으면 혼잣말은 적히지 않는다")
+	await _finish_scene(scene)

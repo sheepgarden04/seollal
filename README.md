@@ -1,24 +1,73 @@
-# Night Shift Horror
+# 설날 규칙 괴담 (가제)
 
-데이터센터 야간 근무 규칙 괴담 공포 게임 (Godot 4)
+2004년 설날, 할머니 댁과 시골 마을을 배경으로 한 1인칭 규칙 괴담 공포 게임. Godot 4.3.
 
-## 개요
-- **장르**: 규칙 괴담 (Rules Horror)
-- **설정**: 데이터센터 야간 근무
-- **핵심**: 규칙을 지키는 것과 기록의 모순이 공포를 만든다
-- **플랫폼**: Godot 4 (iPad + PC 개발)
+> 2026-10-13 콘셉트 전환: 데이터센터 야간 근무 → 설날 할머니 댁. 데이터센터 시절의 코드·데이터는 지우지 않고 `archive/`에 보관했다.
+> 기획의 기준은 노션 「설날 규칙 괴담 게임 (가제)」이다. 특히 「스토리 원안 (사용자)」이 가장 우선한다.
 
-## 주요 설정
-- 회사의 어두운 과거 (과거 사고 은폐)
-- "사람을 믿지 말라"는 전제 규칙
-- 회사 공식 규칙 / 사람이 알려주는 규칙 / 플레이어가 발견하는 규칙이 서로 다름
-- 중간에 사람이 등장해 안도를 주지만, 후반부에 반전
+## 지금 상태
 
-## 현재 상태
-- 기획 단계 (노션 연동)
-- 기본 규칙 구조 설계 완료
-- Godot 프로젝트 초기 세팅 준비 중
+- **만들어진 것**: 첫 프로토타입 「1일차 저녁」(노션 「프로토타입 대본 — 1일차 저녁」 장면 1~4)
+  - 저녁 식사(앉아서 1.5초 바라보면 그 사람 대사) → 부엌에서 할아버지와 둘만(고개 훽) → 할머니의 규칙 → 골목의 방울 소리 선택 → 「1일차 밤」
+  - 수첩(자동 기록, 출처·시점, 부딪힘 표시, 의심 표시), 자막, 하루 끝 저장
+- **그래픽**: 회색 상자 단계. 인물은 기본 도형에 옷 색만 다르다.
+- **소리**: 코드로 합성한 임시 소리 3개(방 배경음, 아궁이 불, 방울). 실제 에셋은 아직 없다.
+- **검증**: 헤드리스 자동 테스트 261개 통과(진행 흐름 두 갈래, 저장 안전, 데이터 무결성). 실제 플레이 감각·무서움은 사람이 직접 해 봐야 한다. iPad(Xogot)에서는 아직 열어 보지 않았다.
 
-## 연결
-- 노션: 의견 교환 페이지에서 관리
-- AI 협업: Grok / Claude / GPT
+자세한 내용: [docs/PROTOTYPE_DAY1_EVENING.md](docs/PROTOTYPE_DAY1_EVENING.md) · 저장소 정리 내역: [docs/REPO_AUDIT.md](docs/REPO_AUDIT.md)
+
+## 실행
+
+1. Godot 4.3(데스크톱) 또는 Xogot(iPad)으로 이 폴더를 연다.
+2. 실행(F5) → 시작하기.
+
+| 조작 | 키보드·마우스 | iPad(터치) |
+|---|---|---|
+| 이동 | WASD / 방향키 | 화면 왼쪽 절반을 끈다 |
+| 시점 | 마우스 | 화면 오른쪽 절반을 끈다 |
+| 조사·말 걸기 | E | 「조사」 버튼 |
+| 수첩 | Tab | 「수첩」 버튼 |
+| 마우스 풀기 | Esc (클릭하면 다시 잡힘) | — |
+| 다음 단계로 건너뛰기 (테스트 빌드 전용) | F1 | 「▶▶」 버튼 |
+
+## 대사 고치기
+
+- 모든 대사와 화면 문구: [`data/lines_ko.json`](data/lines_ko.json) — 코드를 몰라도 이 파일만 고치면 된다. `speaker`가 빈 문자열이면 이름 없이 나온다.
+- 수첩 항목: [`data/notebook_entries.json`](data/notebook_entries.json) — `conflicts_with`에 적은 항목이 둘 다 수첩에 있으면 부딪힘 표시가 뜬다.
+- 지금 들어 있는 문구는 전부 **임시 대사**다(노션 대본 그대로). `○○하는 사람`처럼 원안의 빈칸도 그대로 두었다.
+
+## 폴더 (노션 「프로젝트 구조 v2」 기준)
+
+```
+autoload/     GameProgress(플래그·저장), Notebook(수첩), Lines(대사)
+spaces/       house.tscn — 할머니 댁 + 대문 앞 골목 (모든 날 재사용, 조명 프리셋 day_snow/dusk/night/ritual)
+characters/   person.tscn(공통 인물), grandpa.tscn(할아버지: 발소리 없음, 다시보기용 숨김)
+scenes/       day1_evening.tscn/.gd — 장면 진행
+systems/      player, 조사 레이캐스트, 바라보기 대사, 트리거 구역, 따라오기 (데이터센터 때 패턴 재사용)
+ui/           title_menu, hud, subtitles, notebook_ui
+data/         lines_ko.json, notebook_entries.json
+audio/        placeholder/ — 임시 합성 소리
+tools/        build_scenes.gd(씬 생성), gen_placeholder_audio.py(임시 소리 생성)
+tests/        run_tests.gd
+archive/      데이터센터 콘셉트 자료, Grok의 설날 초안 데이터 (Godot이 읽지 않는다)
+```
+
+## 개발 도구
+
+```sh
+# 씬 다시 만들기 (배치를 바꿀 때 tools/build_scenes.gd를 고치고 실행)
+godot --headless -s tools/build_scenes.gd     # 처음 한 번은 설정만 저장하고 끝난다. 한 번 더 실행.
+godot --headless --import
+
+# 자동 테스트 (GitHub Actions에서도 같은 명령을 쓴다)
+godot --headless -s tests/run_tests.gd
+```
+
+## 한글 글꼴
+
+지금은 글꼴 파일을 넣지 않았고 Godot의 시스템 글꼴 대체 기능으로 한글을 그린다(Windows·macOS·iOS 기본 글꼴). 출시 전에는 노션 「에셋 목록」의 Noto Sans KR(OFL) 등을 넣어 고정해야 한다.
+
+## 협업
+
+- AI는 작업 전에 노션 「협업 규칙 · 개발 환경」과 「결정 로그」를 먼저 읽는다.
+- 스토리는 「스토리 원안 (사용자)」을 벗어나게 부풀리지 않는다(뇌절 금지). AI의 제안은 「제안」으로 표시한다.

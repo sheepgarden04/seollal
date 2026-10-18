@@ -1,11 +1,13 @@
 # 플레이어 Camera3D 아래의 RayCast3D에 붙인다.
-# 바라본 물체의 Metadata interact_id를 컨트롤러의 on_interact()로 넘긴다.
+# 바라본 물체의 Metadata interact_id를 controller의 on_interact()로 넘긴다.
+# 화면 안내 문구는 Metadata interact_label_id(lines_ko.json의 ui id) 또는 interact_label(문구 그대로)로 정한다.
+class_name PlayerInteract
 extends RayCast3D
 
 signal focus_changed(label: String)
 
 @export var controller: Node
-@export var reach := 2.5
+@export var reach := 2.2
 
 var _focus_label := ""
 
@@ -19,7 +21,10 @@ func _physics_process(_delta: float) -> void:
 	var label := ""
 	var hit := _target()
 	if hit:
-		label = str(hit.get_meta("interact_label", "조사"))
+		if hit.has_meta("interact_label_id"):
+			label = Lines.ui(str(hit.get_meta("interact_label_id")))
+		else:
+			label = str(hit.get_meta("interact_label", "조사"))
 	if label != _focus_label:
 		_focus_label = label
 		focus_changed.emit(label)

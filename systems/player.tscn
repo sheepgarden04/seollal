@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/player.gd" id="1_ctiur"]
+[ext_resource type="Script" path="res://systems/player_interact.gd" id="2_pqa1k"]
+[ext_resource type="Script" path="res://systems/gaze_talk.gd" id="3_wiqox"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_qyo4q"]
+radius = 0.28
+height = 1.7
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_ctiur")
+speed = 2.5
+mouse_sensitivity = 0.0025
+touch_look_sensitivity = 0.005
+touch_move_radius = 80.0
+seated_eye_height = 0.9
+standing_eye_height = 1.55
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_qyo4q")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+fov = 70.0
+
+[node name="Interact" type="RayCast3D" parent="Camera3D"]
+script = ExtResource("2_pqa1k")
+reach = 2.2
+
+[node name="GazeTalk" type="RayCast3D" parent="Camera3D"]
+script = ExtResource("3_wiqox")
+reach = 6.0

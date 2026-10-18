@@ -1,0 +1,638 @@
+# 회색 상자 단계의 씬 파일을 코드로 만든다. 사람이 손으로 .tscn을 고쳐도 되지만,
+# 배치를 크게 바꿀 때는 이 파일을 고치고 다시 실행하는 편이 안전하다.
+#   godot --headless -s tools/build_scenes.gd
+# 만드는 것: project.godot 설정(자동 로드·입력·메인 씬), default_bus_layout.tres,
+#   characters/person.tscn, characters/grandpa.tscn, systems/player.tscn,
+#   spaces/house.tscn, scenes/day1_evening.tscn, ui/title_menu.tscn
+# 배치 기준: 노션 「공간 설계 — 할머니 댁과 마을 (제안)」, 「프로토타입 대본 — 1일차 저녁 (제안)」
+# 좌표: 1 = 1m, -Z = 북쪽(뒷산), +Z = 남쪽(대문·골목), 바닥 y = 0
+extends SceneTree
+
+const WALL_H := 2.6
+const FENCE_H := 2.4
+const T := 0.15   # 벽 두께
+
+var _materials := {}
+
+
+func _initialize() -> void:
+	# 자동 로드가 project.godot에 없으면 스크립트를 읽을 수 없으므로, 설정만 저장하고 한 번 더 실행하게 한다
+	var first_run := not ProjectSettings.has_setting("autoload/GameProgress")
+	_setup_project()
+	if first_run:
+		print("build_scenes: project.godot 설정을 저장했습니다. 같은 명령을 한 번 더 실행하세요.")
+		quit()
+		return
+	_save_bus_layout()
+	_save(_build_person("res://characters/person.gd"), "res://characters/person.tscn")
+	_save(_build_person("res://characters/grandpa.gd"), "res://characters/grandpa.tscn")
+	_save(_build_player(), "res://systems/player.tscn")
+	_save(_build_house(), "res://spaces/house.tscn")
+	_save(_build_title(), "res://ui/title_menu.tscn")
+	_save(_build_day1_evening(), "res://scenes/day1_evening.tscn")
+	print("build_scenes: 완료")
+	quit()
+
+
+# ---------- 프로젝트 설정 ----------
+
+func _setup_project() -> void:
+	var ps := ProjectSettings
+	ps.set_setting("application/config/name", "설날 규칙 괴담 (가제)")
+	ps.set_setting("application/config/description", "2004년 설날, 할머니 댁과 시골 마을의 규칙 괴담")
+	ps.set_setting("application/run/main_scene", "res://ui/title_menu.tscn")
+	ps.set_setting("application/config/features", PackedStringArray(["4.3", "Mobile"]))
+	ps.set_setting("application/config/icon", "res://icon.svg")
+	ps.set_setting("rendering/renderer/rendering_method", "mobile")
+	ps.set_setting("display/window/size/viewport_width", 1280)
+	ps.set_setting("display/window/size/viewport_height", 720)
+	ps.set_setting("display/window/stretch/mode", "canvas_items")
+	ps.set_setting("autoload/Lines", "*res://autoload/lines.gd")
+	ps.set_setting("autoload/Notebook", "*res://autoload/notebook.gd")
+	ps.set_setting("autoload/GameProgress", "*res://autoload/game_progress.gd")
+	var actions := {
+		"move_forward": [KEY_W, KEY_UP],
+		"move_back": [KEY_S, KEY_DOWN],
+		"move_left": [KEY_A, KEY_LEFT],
+		"move_right": [KEY_D, KEY_RIGHT],
+		"interact": [KEY_E],
+		"notebook": [KEY_TAB],
+		"debug_next": [KEY_F1],
+	}
+	for action in actions:
+		var events: Array = []
+		for key in actions[action]:
+			var ev := InputEventKey.new()
+			ev.physical_keycode = key
+			events.append(ev)
+		ps.set_setting("input/" + action, {"deadzone": 0.5, "events": events})
+	var err := ps.save()
+	if err != OK:
+		push_error("project.godot 저장 실패: %s" % error_string(err))
+
+
+func _save_bus_layout() -> void:
+	# Ambience: 배경음 (할아버지가 돌아보는 순간 끊긴다) / Fire: 아궁이 / SFX: 방울 등
+	for bus_name in ["Ambience", "Fire", "SFX"]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			AudioServer.add_bus()
+			var i := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, bus_name)
+			AudioServer.set_bus_send(i, "Master")
+	ResourceSaver.save(AudioServer.generate_bus_layout(), "res://default_bus_layout.tres")
+
+
+# ---------- 인물 ----------
+
+func _build_person(script_path: String) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Grandpa" if script_path.ends_with("grandpa.gd") else "Person"
+	root.set_script(load(script_path))
+
+	var body := MeshInstance3D.new()
+	body.name = "Body"
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.24
+	capsule.height = 1.5
+	body.mesh = capsule
+	body.position.y = 0.75
+	_add(root, body, root)
+
+	var head := Node3D.new()
+	head.name = "Head"
+	head.position.y = 1.62
+	_add(root, head, root)
+	var head_mesh := MeshInstance3D.new()
+	head_mesh.name = "HeadMesh"
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.14
+	sphere.height = 0.28
+	head_mesh.mesh = sphere
+	head_mesh.material_override = _mat(Color(0.82, 0.7, 0.6))
+	_add(head, head_mesh, root)
+	# 얼굴 방향이 보이도록 눈썹 높이에 어두운 띠 하나 (고개 훽이 보여야 한다)
+	var face := MeshInstance3D.new()
+	face.name = "Face"
+	var band := BoxMesh.new()
+	band.size = Vector3(0.16, 0.035, 0.03)
+	face.mesh = band
+	face.position = Vector3(0, 0.02, -0.13)
+	face.material_override = _mat(Color(0.08, 0.06, 0.05))
+	_add(head, face, root)
+
+	var hitbox := StaticBody3D.new()
+	hitbox.name = "Hitbox"
+	_add(root, hitbox, root)
+	var shape := CollisionShape3D.new()
+	shape.name = "Shape"
+	var cap_shape := CapsuleShape3D.new()
+	cap_shape.radius = 0.3
+	cap_shape.height = 1.75
+	shape.shape = cap_shape
+	shape.position.y = 0.875
+	_add(hitbox, shape, root)
+	return root
+
+
+# ---------- 플레이어 ----------
+
+func _build_player() -> CharacterBody3D:
+	var root := CharacterBody3D.new()
+	root.name = "Player"
+	root.set_script(load("res://systems/player.gd"))
+	var shape := CollisionShape3D.new()
+	shape.name = "Shape"
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.28
+	capsule.height = 1.7
+	shape.shape = capsule
+	shape.position.y = 0.85
+	_add(root, shape, root)
+	var camera := Camera3D.new()
+	camera.name = "Camera3D"
+	camera.position.y = 1.55
+	camera.fov = 70
+	camera.near = 0.05
+	_add(root, camera, root)
+	var interact := RayCast3D.new()
+	interact.name = "Interact"
+	interact.set_script(load("res://systems/player_interact.gd"))
+	_add(camera, interact, root)
+	var gaze := RayCast3D.new()
+	gaze.name = "GazeTalk"
+	gaze.set_script(load("res://systems/gaze_talk.gd"))
+	_add(camera, gaze, root)
+	return root
+
+
+# ---------- 할머니 댁 + 골목 ----------
+
+func _build_house() -> Node3D:
+	var root := Node3D.new()
+	root.name = "House"
+	root.set_script(load("res://spaces/house.gd"))
+
+	var world := WorldEnvironment.new()
+	world.name = "WorldEnvironment"
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.1, 0.12, 0.2)
+	world.environment = env
+	_add(root, world, root)
+
+	var moon := DirectionalLight3D.new()
+	moon.name = "Moon"
+	moon.rotation_degrees = Vector3(-50, 30, 0)
+	moon.shadow_enabled = true
+	_add(root, moon, root)
+
+	var geo := Node3D.new()
+	geo.name = "Geometry"
+	_add(root, geo, root)
+	_build_geometry(geo, root)
+
+	var lights := Node3D.new()
+	lights.name = "Lights"
+	_add(root, lights, root)
+	_omni(lights, root, "DaecheongLamp", Vector3(7, 2.3, -2.0), Color(1.0, 0.8, 0.55), 1.4, 7.0, true)
+	_omni(lights, root, "AnbangLamp", Vector3(2, 2.3, -2.0), Color(1.0, 0.78, 0.5), 0.8, 5.0, true)
+	_omni(lights, root, "GeonneonLamp", Vector3(12, 2.3, -2.0), Color(1.0, 0.78, 0.5), 0.6, 5.0, true)
+	_omni(lights, root, "KitchenFluorescent", Vector3(2.0, 2.4, 3.0), Color(0.85, 0.92, 1.0), 0.45, 4.5, true)
+	var fire := _omni(lights, root, "KitchenFire", Vector3(0.95, 0.55, 3.0), Color(1.0, 0.5, 0.2), 1.6, 4.0, false)
+	fire.set_script(load("res://spaces/fire_light.gd"))
+	_omni(lights, root, "AlleyLamp", Vector3(9.0, 2.6, 21.0), Color(1.0, 0.85, 0.6), 0.7, 7.0, false)
+	_omni(lights, root, "ShamanYardLamp", Vector3(3.8, 2.2, 24.0), Color(1.0, 0.7, 0.45), 0.9, 5.0, false)
+	_omni(lights, root, "StoreLight", Vector3(12.8, 2.2, 33.5), Color(0.9, 0.95, 1.0), 0.8, 4.0, false)
+
+	var props := Node3D.new()
+	props.name = "Props"
+	_add(root, props, root)
+	_build_props(props, root)
+
+	var markers := Node3D.new()
+	markers.name = "Markers"
+	_add(root, markers, root)
+	var table := Vector3(7.0, 0, -2.1)
+	for m in [
+		["Seat_Player", Vector3(7.0, 0, -0.85), table],
+		["Seat_Friend", Vector3(6.05, 0, -1.4), table],
+		["Seat_Mom", Vector3(5.9, 0, -2.5), table],
+		["Seat_Grandpa", Vector3(7.0, 0, -3.2), table],   # 상석
+		["Seat_Grandma", Vector3(8.1, 0, -2.6), table],
+		["Seat_Dad", Vector3(8.0, 0, -1.35), table],
+		["Kitchen_Grandpa", Vector3(1.6, 0, 4.0), Vector3(0.55, 0, 3.0)],   # 아궁이를 보는 뒷모습
+		["Kitchen_BackDoor_Out", Vector3(-1.6, 0, 4.0), Vector3(-3, 0, 4.0)],
+		["Porch_Grandma", Vector3(3.3, 0, 0.5), Vector3(8.0, 0, 0.5)],    # 안방 앞 툇마루, 마당 쪽을 본다
+		["Gate_Friend", Vector3(9.0, 0, 13.2), Vector3(9.0, 0, 20)],
+		["Yard_Chief", Vector3(4.4, 0, 23.4), Vector3(3.0, 0, 24.5)],
+		["Yard_Shaman", Vector3(3.0, 0, 24.5), Vector3(4.4, 0, 23.4)],
+		["Store_Owner", Vector3(12.4, 0, 33.5), Vector3(10.0, 0, 33.5)],
+		["Mountain_Figure", Vector3(26.0, 0, 15.0), Vector3(9.0, 0, 15.0)],
+	]:
+		var marker := Marker3D.new()
+		marker.name = m[0]
+		marker.position = m[1]
+		marker.rotation_degrees.y = _yaw_towards(m[1], m[2])
+		_add(markers, marker, root)
+
+	var zones := Node3D.new()
+	zones.name = "Zones"
+	_add(root, zones, root)
+	_zone(zones, root, "daecheong", Vector3(4.2, 0, -3.8), Vector3(9.8, 2, 0.6))
+	_zone(zones, root, "gate", Vector3(7.0, 0, 9.0), Vector3(11.0, 2, 11.8))
+	_zone(zones, root, "alley_enter", Vector3(7.6, 0, 12.4), Vector3(10.4, 2, 14.0))
+	_zone(zones, root, "alley_mid", Vector3(7.6, 0, 20.0), Vector3(10.4, 2, 22.5))
+	_zone(zones, root, "store", Vector3(7.6, 0, 31.8), Vector3(10.4, 2, 35.2))
+	_zone(zones, root, "return", Vector3(7.6, 0, 12.4), Vector3(10.4, 2, 17.5))
+
+	var audio := Node3D.new()
+	audio.name = "Audio"
+	_add(root, audio, root)
+	var room := AudioStreamPlayer.new()
+	room.name = "RoomTone"
+	room.stream = load("res://audio/placeholder/room_tone_loop.wav")
+	room.bus = "Ambience"
+	room.volume_db = -14
+	room.autoplay = true
+	_add(audio, room, root)
+	var fire_sound := AudioStreamPlayer3D.new()
+	fire_sound.name = "Fire"
+	fire_sound.stream = load("res://audio/placeholder/fire_crackle_loop.wav")
+	fire_sound.bus = "Fire"
+	fire_sound.position = Vector3(0.8, 0.5, 3.0)
+	fire_sound.unit_size = 2.0
+	fire_sound.volume_db = -6
+	fire_sound.autoplay = true
+	_add(audio, fire_sound, root)
+	var bell := AudioStreamPlayer3D.new()
+	bell.name = "Bell"
+	bell.stream = load("res://audio/placeholder/bell.wav")
+	bell.bus = "SFX"
+	bell.position = Vector3(3.5, 1.5, 24.0)
+	bell.unit_size = 6.0
+	_add(audio, bell, root)
+	# 자리만 잡아 둔 소리: 실제 에셋이 정해지면 stream을 넣는다
+	for placeholder in ["TVLaughter", "DogBark", "WallClock"]:
+		var p := AudioStreamPlayer.new()
+		p.name = placeholder
+		p.bus = "Ambience"
+		_add(audio, p, root)
+	return root
+
+
+func _build_geometry(geo: Node3D, owner_node: Node) -> void:
+	var floor_color := Color(0.33, 0.3, 0.27)
+	var wall_color := Color(0.72, 0.68, 0.6)     # 흙벽·회벽
+	var wood := Color(0.42, 0.3, 0.2)            # 마루
+	var fence := Color(0.5, 0.47, 0.42)          # 돌담
+	var dark := Color(0.08, 0.08, 0.09)
+
+	# 바닥: 집터 + 골목 + 무당집 마당 + 가게 + 산 아래 들판
+	_box(geo, owner_node, "Ground", Vector3(-6, -0.1, -9), Vector3(32, 0, 46), Color(0.55, 0.56, 0.58))  # 눈 덮인 땅
+	_box(geo, owner_node, "MaruFloor", Vector3(4, 0, -4), Vector3(10, 0.02, 0), wood, false)
+	_box(geo, owner_node, "Toenmaru", Vector3(0, 0, 0), Vector3(14, 0.03, 1), wood, false)
+
+	# 안채 (x 0~14, z -4~0): 안방 / 대청마루 / 건넛방
+	_wall_x(geo, owner_node, "AnchaeBack", -4, 0, 14, wall_color)
+	_wall_z(geo, owner_node, "AnchaeWest", 0, -4, 0, wall_color)
+	_wall_z(geo, owner_node, "AnchaeEast", 14, -4, 0, wall_color)
+	_wall_x(geo, owner_node, "AnbangFrontA", 0, 0, 1.4, wall_color)
+	_wall_x(geo, owner_node, "AnbangFrontB", 0, 2.4, 4, wall_color)
+	_wall_x(geo, owner_node, "GeonneonFrontA", 0, 10, 11.4, wall_color)
+	_wall_x(geo, owner_node, "GeonneonFrontB", 0, 12.4, 14, wall_color)
+	_wall_z(geo, owner_node, "AnbangDaecheongA", 4, -4, -2.6, wall_color)
+	_wall_z(geo, owner_node, "AnbangDaecheongB", 4, -1.6, 0, wall_color)
+	_wall_z(geo, owner_node, "DaecheongGeonneonA", 10, -4, -2.6, wall_color)
+	_wall_z(geo, owner_node, "DaecheongGeonneonB", 10, -1.6, 0, wall_color)
+	_box(geo, owner_node, "AnchaeRoof", Vector3(-0.3, WALL_H, -4.3), Vector3(14.3, WALL_H + 0.2, 1.3), dark, false)
+
+	# 부엌 (x 0~4, z 1~5): 마당 쪽 문, 서쪽 뒷문
+	_wall_x(geo, owner_node, "KitchenNorth", 1, 0, 4, wall_color)
+	_wall_x(geo, owner_node, "KitchenSouth", 5, 0, 4, wall_color)
+	_wall_z(geo, owner_node, "KitchenWestA", 0, 1, 3.4, wall_color)
+	_wall_z(geo, owner_node, "KitchenWestB", 0, 4.6, 5, wall_color)
+	_wall_z(geo, owner_node, "KitchenEastA", 4, 1, 1.8, wall_color)
+	_wall_z(geo, owner_node, "KitchenEastB", 4, 2.9, 5, wall_color)
+	_box(geo, owner_node, "KitchenRoof", Vector3(-0.2, WALL_H, 0.9), Vector3(4.2, WALL_H + 0.2, 5.2), dark, false)
+
+	# 사랑채 (x 14~18, z 6~10): 마당 건너편, 서쪽 문
+	_wall_x(geo, owner_node, "SarangNorth", 6, 14, 17.8, wall_color)
+	_wall_x(geo, owner_node, "SarangSouth", 10, 14, 17.8, wall_color)
+	_wall_z(geo, owner_node, "SarangWestA", 14, 6, 7.5, wall_color)
+	_wall_z(geo, owner_node, "SarangWestB", 14, 8.5, 10, wall_color)
+	_box(geo, owner_node, "SarangRoof", Vector3(13.8, WALL_H, 5.8), Vector3(17.8, WALL_H + 0.2, 10.2), dark, false)
+
+	# 담장: 집 둘레 (대문 x 8~10)
+	_wall_x(geo, owner_node, "FenceNorth", -6, -3, 18, fence, FENCE_H)
+	_wall_z(geo, owner_node, "FenceWest", -3, -6, 12, fence, FENCE_H)
+	_wall_z(geo, owner_node, "FenceEast", 18, -6, 12, fence, FENCE_H)
+	_wall_x(geo, owner_node, "FenceSouthA", 12, -3, 8, fence, FENCE_H)
+	_wall_x(geo, owner_node, "FenceSouthB", 12, 10, 18, fence, FENCE_H)
+
+	# 골목 (x 7.5~10.5, z 12~40)
+	# 서쪽 담: 무당집 마당 쪽, z 23.7~23.95 에 사람이 지나갈 수 없는 틈
+	_wall_z(geo, owner_node, "AlleyWestA", 7.5, 12, 23.7, fence, FENCE_H)
+	_wall_z(geo, owner_node, "AlleyWestB", 7.5, 23.95, 40, fence, FENCE_H)
+	# 동쪽 담: 산 아래 들판으로 트인 곳 z 14~16.5, 구멍가게 유리문 z 32.8~34.2
+	_wall_z(geo, owner_node, "AlleyEastA", 10.5, 12, 14, fence, FENCE_H)
+	_wall_z(geo, owner_node, "AlleyEastB", 10.5, 16.5, 31, fence, FENCE_H)
+	_wall_z(geo, owner_node, "AlleyEastC", 10.5, 36, 40, fence, FENCE_H)
+	_wall_x(geo, owner_node, "AlleyEnd", 40, 7.5, 10.5, fence, FENCE_H)
+	# 산 아래 들판 쪽 낮은 경계 (어둠과 안개로 끝을 가린다)
+	_wall_x(geo, owner_node, "FieldNorth", 14, 10.5, 30, fence, 0.6)
+	_wall_x(geo, owner_node, "FieldSouth", 16.5, 10.5, 30, fence, 0.6)
+	_wall_z(geo, owner_node, "FieldEnd", 30, 14, 16.5, fence, 0.6)
+	_box(geo, owner_node, "MountainFoot", Vector3(28, 0, 8), Vector3(40, 9, 24), Color(0.06, 0.07, 0.08), false)
+
+	# 무당집 마당 (x 1~7.5, z 20~28)
+	_wall_x(geo, owner_node, "ShamanNorth", 20, 1, 7.5, fence, FENCE_H)
+	_wall_x(geo, owner_node, "ShamanSouth", 28, 1, 7.5, fence, FENCE_H)
+	_wall_z(geo, owner_node, "ShamanWest", 1, 20, 28, fence, FENCE_H)
+
+	# 구멍가게 (x 10.5~15, z 31~36), 골목 쪽 유리문
+	_wall_x(geo, owner_node, "StoreNorth", 31, 10.5, 15, wall_color)
+	_wall_x(geo, owner_node, "StoreSouth", 36, 10.5, 15, wall_color)
+	_wall_z(geo, owner_node, "StoreEast", 15, 31, 36, wall_color)
+	_wall_z(geo, owner_node, "StoreFrontA", 10.5, 31, 32.8, wall_color)
+	_wall_z(geo, owner_node, "StoreFrontB", 10.5, 34.2, 36, wall_color)
+	_box(geo, owner_node, "StoreRoof", Vector3(10.4, WALL_H, 30.9), Vector3(15.1, WALL_H + 0.2, 36.1), dark, false)
+
+
+func _build_props(props: Node3D, owner_node: Node) -> void:
+	# 대청마루의 둥근 밥상
+	var table := CSGCylinder3D.new()
+	table.name = "DinnerTable"
+	table.radius = 0.85
+	table.height = 0.32
+	table.sides = 24
+	table.position = Vector3(7.0, 0.16, -2.1)
+	table.use_collision = true
+	table.material = _mat(Color(0.35, 0.22, 0.12))
+	_add(props, table, owner_node)
+	# 밥그릇: 할아버지 자리에는 수저도 밥그릇도 없고, 빈 잔 하나뿐이다
+	var center := Vector3(7.0, 0.36, -2.1)
+	for seat in [Vector3(7.0, 0, -0.85), Vector3(6.05, 0, -1.4), Vector3(5.9, 0, -2.5), Vector3(8.1, 0, -2.6), Vector3(8.0, 0, -1.35)]:
+		var bowl := CSGCylinder3D.new()
+		bowl.radius = 0.07
+		bowl.height = 0.07
+		bowl.position = center.lerp(Vector3(seat.x, 0.36, seat.z), 0.6)
+		bowl.material = _mat(Color(0.9, 0.9, 0.86))
+		_add(props, bowl, owner_node)
+	var cup := CSGCylinder3D.new()
+	cup.name = "GrandpaEmptyCup"
+	cup.radius = 0.035
+	cup.height = 0.05
+	cup.position = center.lerp(Vector3(7.0, 0.35, -3.2), 0.6)
+	cup.material = _mat(Color(0.85, 0.85, 0.8))
+	_add(props, cup, owner_node)
+
+	# 부엌: 아궁이, 물동이
+	_box(props, owner_node, "Agungi", Vector3(0.1, 0, 2.4), Vector3(1.0, 0.85, 3.6), Color(0.18, 0.14, 0.12))
+	var jar := _interactable(props, owner_node, "WaterJar", "water_jar", "prompt_water", Vector3(3.1, 0.35, 4.4), Vector3(0.5, 0.7, 0.5), Color(0.3, 0.22, 0.16))
+	jar.position = Vector3(3.1, 0.35, 4.4)
+
+	# 대문 (할머니의 규칙을 들은 뒤 열린다)
+	var gate := StaticBody3D.new()
+	gate.name = "Gate"
+	gate.position = Vector3(9.0, 1.1, 12.0)
+	_add(props, gate, owner_node)
+	var gate_mesh := MeshInstance3D.new()
+	var gate_box := BoxMesh.new()
+	gate_box.size = Vector3(2.0, 2.2, 0.12)
+	gate_mesh.mesh = gate_box
+	gate_mesh.material_override = _mat(Color(0.3, 0.2, 0.12))
+	_add(gate, gate_mesh, owner_node)
+	var gate_shape := CollisionShape3D.new()
+	var gate_col := BoxShape3D.new()
+	gate_col.size = gate_box.size
+	gate_shape.shape = gate_col
+	_add(gate, gate_shape, owner_node)
+
+	# 담장 틈: 지나갈 수는 없고 들여다볼 수만 있다
+	_interactable(props, owner_node, "WallGap", "wall_gap", "prompt_wall_gap", Vector3(7.5, 1.2, 23.82), Vector3(0.2, 2.4, 0.25), Color(0, 0, 0, 0))
+
+	# 구멍가게 유리문과 커튼
+	var glass := StaticBody3D.new()
+	glass.name = "StoreGlass"
+	glass.position = Vector3(10.5, 1.1, 33.5)
+	_add(props, glass, owner_node)
+	var glass_mesh := MeshInstance3D.new()
+	var glass_box := BoxMesh.new()
+	glass_box.size = Vector3(0.05, 2.2, 1.4)
+	glass_mesh.mesh = glass_box
+	var glass_mat := _mat(Color(0.6, 0.75, 0.8, 0.25))
+	glass_mesh.material_override = glass_mat
+	_add(glass, glass_mesh, owner_node)
+	var glass_shape := CollisionShape3D.new()
+	var glass_col := BoxShape3D.new()
+	glass_col.size = glass_box.size
+	glass_shape.shape = glass_col
+	_add(glass, glass_shape, owner_node)
+	# 커튼: 위쪽 끝(피벗)을 기준으로 아래로 내려온다
+	var curtain := Node3D.new()
+	curtain.name = "StoreCurtain"
+	curtain.position = Vector3(10.65, 2.2, 33.5)
+	curtain.scale.y = 0.05
+	curtain.visible = false
+	_add(props, curtain, owner_node)
+	var curtain_mesh := MeshInstance3D.new()
+	var curtain_box := BoxMesh.new()
+	curtain_box.size = Vector3(0.04, 2.0, 1.35)
+	curtain_mesh.mesh = curtain_box
+	curtain_mesh.material_override = _mat(Color(0.45, 0.2, 0.18))
+	curtain_mesh.position.y = -1.0
+	_add(curtain, curtain_mesh, owner_node)
+
+
+# ---------- 장면: 1일차 저녁 ----------
+
+func _build_day1_evening() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Day1Evening"
+	var house: Node3D = load("res://spaces/house.tscn").instantiate()
+	house.name = "House"
+	_add(root, house, root)
+
+	var chars := Node3D.new()
+	chars.name = "Characters"
+	_add(root, chars, root)
+	var person_scene: PackedScene = load("res://characters/person.tscn")
+	var people := {}
+	for p in [
+		["Mom", "mom", Color(0.55, 0.3, 0.32)],
+		["Dad", "dad", Color(0.24, 0.29, 0.4)],
+		["Grandma", "grandma", Color(0.5, 0.44, 0.36)],
+		["Friend", "friend", Color(0.3, 0.45, 0.32)],
+		["Chief", "", Color(0.36, 0.33, 0.25)],        # 이장
+		["Shaman", "", Color(0.78, 0.77, 0.72)],       # 무당집 사람
+		["StoreOwner", "", Color(0.3, 0.3, 0.3)],
+		["Figure", "", Color(0.03, 0.03, 0.03)],      # 산 아래 어둠 속의 사람
+	]:
+		var person: Node3D = person_scene.instantiate()
+		person.name = p[0]
+		person.set("speaker_id", p[1])
+		person.set("outfit_color", p[2])
+		_add(chars, person, root)
+		people[p[0]] = person
+	var follow := Node.new()
+	follow.name = "Follow"
+	follow.set_script(load("res://systems/follow_target.gd"))
+	_add(people["Friend"], follow, root)
+	var grandpa: Node3D = load("res://characters/grandpa.tscn").instantiate()
+	grandpa.name = "Grandpa"
+	grandpa.set("speaker_id", "grandpa")
+	grandpa.set("outfit_color", Color(0.42, 0.4, 0.36))
+	_add(chars, grandpa, root)
+
+	var player: Node3D = load("res://systems/player.tscn").instantiate()
+	player.name = "Player"
+	_add(root, player, root)
+
+	var hud := CanvasLayer.new()
+	hud.name = "HUD"
+	hud.set_script(load("res://ui/hud.gd"))
+	_add(root, hud, root)
+
+	var director := Node.new()
+	director.name = "Director"
+	director.set_script(load("res://scenes/day1_evening.gd"))
+	_add(root, director, root)
+	director.set("house", house)
+	director.set("player", player)
+	director.set("hud", hud)
+	director.set("mom", people["Mom"])
+	director.set("dad", people["Dad"])
+	director.set("grandma", people["Grandma"])
+	director.set("friend", people["Friend"])
+	director.set("grandpa", grandpa)
+	director.set("chief", people["Chief"])
+	director.set("shaman", people["Shaman"])
+	director.set("store_owner", people["StoreOwner"])
+	director.set("figure", people["Figure"])
+	return root
+
+
+func _build_title() -> Control:
+	var root := Control.new()
+	root.name = "TitleMenu"
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.set_script(load("res://ui/title_menu.gd"))
+	return root
+
+
+# ---------- 도우미 ----------
+
+func _add(parent: Node, child: Node, owner_node: Node) -> void:
+	parent.add_child(child)
+	if child != owner_node:
+		child.owner = owner_node
+
+
+func _save(root: Node, path: String) -> void:
+	var packed := PackedScene.new()
+	var err := packed.pack(root)
+	if err == OK:
+		err = ResourceSaver.save(packed, path)
+	if err != OK:
+		push_error("%s 저장 실패: %s" % [path, error_string(err)])
+	else:
+		print("saved ", path)
+	root.free()
+
+
+func _mat(color: Color) -> StandardMaterial3D:
+	var key := color.to_html()
+	if _materials.has(key):
+		return _materials[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = 0.9
+	if color.a < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_materials[key] = m
+	return m
+
+
+# from~to 모서리로 상자를 만든다
+func _box(parent: Node, owner_node: Node, box_name: String, from: Vector3, to: Vector3, color: Color, collide := true) -> CSGBox3D:
+	var b := CSGBox3D.new()
+	b.name = box_name
+	var lo := Vector3(minf(from.x, to.x), minf(from.y, to.y), minf(from.z, to.z))
+	var hi := Vector3(maxf(from.x, to.x), maxf(from.y, to.y), maxf(from.z, to.z))
+	b.size = (hi - lo).max(Vector3(0.02, 0.02, 0.02))
+	b.position = (lo + hi) * 0.5
+	b.use_collision = collide
+	b.material = _mat(color)
+	_add(parent, b, owner_node)
+	return b
+
+
+# z 위치에 x1~x2로 뻗은 벽
+func _wall_x(parent: Node, owner_node: Node, wall_name: String, z: float, x1: float, x2: float, color: Color, height := WALL_H) -> void:
+	_box(parent, owner_node, wall_name, Vector3(x1, 0, z - T * 0.5), Vector3(x2, height, z + T * 0.5), color)
+
+
+# x 위치에 z1~z2로 뻗은 벽
+func _wall_z(parent: Node, owner_node: Node, wall_name: String, x: float, z1: float, z2: float, color: Color, height := WALL_H) -> void:
+	_box(parent, owner_node, wall_name, Vector3(x - T * 0.5, 0, z1), Vector3(x + T * 0.5, height, z2), color)
+
+
+func _omni(parent: Node, owner_node: Node, light_name: String, pos: Vector3, color: Color, energy: float, light_range: float, interior: bool) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.name = light_name
+	l.position = pos
+	l.light_color = color
+	l.light_energy = energy
+	l.omni_range = light_range
+	l.shadow_enabled = true
+	if interior:
+		l.add_to_group("interior_lights", true)
+	_add(parent, l, owner_node)
+	return l
+
+
+func _zone(parent: Node, owner_node: Node, zone_id: String, from: Vector3, to: Vector3) -> void:
+	var area := Area3D.new()
+	area.name = "Zone_" + zone_id
+	area.set_script(load("res://systems/trigger_zone.gd"))
+	area.set("zone_id", zone_id)
+	var lo := Vector3(minf(from.x, to.x), minf(from.y, to.y), minf(from.z, to.z))
+	var hi := Vector3(maxf(from.x, to.x), maxf(from.y, to.y), maxf(from.z, to.z))
+	area.position = (lo + hi) * 0.5
+	_add(parent, area, owner_node)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = hi - lo
+	shape.shape = box
+	_add(area, shape, owner_node)
+
+
+func _interactable(parent: Node, owner_node: Node, node_name: String, interact_id: String, label_id: String, pos: Vector3, size: Vector3, color: Color) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = pos
+	body.set_meta("interact_id", interact_id)
+	body.set_meta("interact_label_id", label_id)
+	_add(parent, body, owner_node)
+	if color.a > 0.0:
+		var mesh := MeshInstance3D.new()
+		var box_mesh := BoxMesh.new()
+		box_mesh.size = size
+		mesh.mesh = box_mesh
+		mesh.material_override = _mat(color)
+		_add(body, mesh, owner_node)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	_add(body, shape, owner_node)
+	return body
+
+
+# -Z(앞쪽)가 target을 향하게 하는 y 회전(도)
+func _yaw_towards(from: Vector3, target: Vector3) -> float:
+	var d := target - from
+	return rad_to_deg(atan2(-d.x, -d.z))

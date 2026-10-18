@@ -1,0 +1,254 @@
+# 장면 공통 화면: 자막, 조사 안내, 알림, 선택지, 암전, 제목 자막, 수첩, 터치 버튼.
+# CanvasLayer에 붙인다. 위젯은 코드에서 만든다.
+class_name HUD
+extends CanvasLayer
+
+signal choice_made(index: int)
+signal interact_pressed
+signal debug_pressed
+signal restart_pressed
+signal ui_lock_changed(locked: bool)   # 수첩·선택지가 열리면 true
+
+var subtitles: Subtitles
+var notebook_ui: NotebookUI
+
+var _prompt: Label
+var _toast: Label
+var _toast_token := 0
+var _choices: VBoxContainer
+var _fade: ColorRect
+var _title: Label
+var _end_panel: VBoxContainer
+var _end_label: Label
+var _end_button: Button
+
+
+func _ready() -> void:
+	layer = 10
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	var crosshair := ColorRect.new()
+	crosshair.color = Color(1, 1, 1, 0.6)
+	crosshair.size = Vector2(4, 4)
+	crosshair.set_anchors_preset(Control.PRESET_CENTER)
+	crosshair.position -= Vector2(2, 2)
+	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(crosshair)
+
+	_prompt = _make_label(root, 18, Control.PRESET_CENTER)
+	_prompt.position += Vector2(-200, 24)
+	_prompt.size = Vector2(400, 30)
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	subtitles = Subtitles.new()
+	subtitles.add_theme_font_size_override("font_size", 24)
+	subtitles.add_theme_color_override("font_outline_color", Color.BLACK)
+	subtitles.add_theme_constant_override("outline_size", 6)
+	subtitles.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitles.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	subtitles.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	subtitles.offset_top = -130
+	subtitles.offset_bottom = -40
+	subtitles.offset_left = 120
+	subtitles.offset_right = -120
+	subtitles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(subtitles)
+
+	_toast = _make_label(root, 17, Control.PRESET_TOP_RIGHT)
+	_toast.offset_left = -460
+	_toast.offset_right = -24
+	_toast.offset_top = 24
+	_toast.offset_bottom = 90
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast.visible = false
+
+	_choices = VBoxContainer.new()
+	_choices.set_anchors_preset(Control.PRESET_CENTER)
+	_choices.position += Vector2(-220, 60)
+	_choices.custom_minimum_size = Vector2(440, 0)
+	_choices.add_theme_constant_override("separation", 10)
+	_choices.visible = false
+	root.add_child(_choices)
+
+	_add_touch_buttons(root)
+
+	notebook_ui = NotebookUI.new()
+	root.add_child(notebook_ui)
+	notebook_ui.opened.connect(_update_lock)
+	notebook_ui.closed.connect(_update_lock)
+
+	_title = _make_label(root, 40, Control.PRESET_FULL_RECT)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_title.visible = false
+
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_fade)
+	root.move_child(_title, -1)
+
+	_end_panel = VBoxContainer.new()
+	_end_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_end_panel.position += Vector2(-200, 40)
+	_end_panel.custom_minimum_size = Vector2(400, 0)
+	_end_panel.visible = false
+	root.add_child(_end_panel)
+	_end_label = Label.new()
+	_end_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_end_label.add_theme_font_size_override("font_size", 20)
+	_end_panel.add_child(_end_label)
+	_end_button = Button.new()
+	_end_button.custom_minimum_size = Vector2(0, 56)
+	_end_button.pressed.connect(func() -> void: restart_pressed.emit())
+	_end_panel.add_child(_end_button)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("notebook") and not _choices.visible and not _end_panel.visible:
+		notebook_ui.toggle()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_cancel") and notebook_ui.visible:
+		notebook_ui.close_notebook()
+		get_viewport().set_input_as_handled()
+
+
+# ---------- 자막 ----------
+
+func say(line_id: String) -> void:
+	subtitles.say(Lines.speaker(line_id), Lines.text(line_id))
+
+
+func say_text(speaker: String, line: String) -> void:
+	subtitles.say(speaker, line)
+
+
+# ---------- 안내 / 알림 ----------
+
+func set_prompt(label: String) -> void:
+	_prompt.text = label
+
+
+func show_toast(text: String, seconds: float = 2.0) -> void:
+	_toast_token += 1
+	var token := _toast_token
+	_toast.text = text
+	_toast.visible = true
+	await get_tree().create_timer(seconds).timeout
+	if token == _toast_token:
+		_toast.visible = false
+
+
+# ---------- 선택지 ----------
+
+func show_choices(options: Array) -> void:
+	for c in _choices.get_children():
+		c.queue_free()
+	for i in options.size():
+		var b := Button.new()
+		b.text = str(options[i])
+		b.custom_minimum_size = Vector2(0, 52)
+		b.pressed.connect(_on_choice.bind(i))
+		_choices.add_child(b)
+	_choices.visible = true
+	_update_lock()
+
+
+func is_choosing() -> bool:
+	return _choices.visible
+
+
+func _on_choice(index: int) -> void:
+	for c in _choices.get_children():
+		(c as Button).disabled = true
+	_choices.visible = false
+	_update_lock()
+	choice_made.emit(index)
+
+
+# ---------- 암전 / 제목 / 끝 ----------
+
+func fade_to_black(seconds: float) -> Tween:
+	var t := create_tween()
+	t.tween_property(_fade, "color:a", 1.0, seconds)
+	return t
+
+
+func fade_from_black(seconds: float) -> Tween:
+	var t := create_tween()
+	t.tween_property(_fade, "color:a", 0.0, seconds)
+	return t
+
+
+func show_title(text: String) -> void:
+	_title.text = text
+	_title.visible = true
+
+
+func show_end_panel(text: String, button_text: String) -> void:
+	_end_label.text = text
+	_end_button.text = button_text
+	_end_panel.visible = true
+	root_move_to_top(_end_panel)
+	_update_lock()
+
+
+func root_move_to_top(node: Control) -> void:
+	node.get_parent().move_child(node, -1)
+
+
+func is_ui_locked() -> bool:
+	return notebook_ui.visible or _choices.visible or _end_panel.visible
+
+
+func _update_lock() -> void:
+	ui_lock_changed.emit(is_ui_locked())
+
+
+# ---------- 터치 버튼 (iPad) ----------
+
+func _add_touch_buttons(root: Control) -> void:
+	var bar := HBoxContainer.new()
+	bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	bar.offset_left = -420
+	bar.offset_top = -100
+	bar.offset_right = -24
+	bar.offset_bottom = -24
+	bar.alignment = BoxContainer.ALIGNMENT_END
+	bar.add_theme_constant_override("separation", 12)
+	root.add_child(bar)
+	if OS.is_debug_build():
+		bar.add_child(_touch_button("▶▶", func() -> void: debug_pressed.emit()))
+	bar.add_child(_touch_button("수첩", _on_notebook_button))
+	bar.add_child(_touch_button("조사", func() -> void: interact_pressed.emit()))
+	bar.visible = DisplayServer.is_touchscreen_available()
+
+
+func _on_notebook_button() -> void:
+	if not _choices.visible:
+		notebook_ui.toggle()
+
+
+func _touch_button(text: String, callback: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(96, 72)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(callback)
+	return b
+
+
+func _make_label(parent: Control, size: int, preset: int) -> Label:
+	var l := Label.new()
+	l.set_anchors_preset(preset)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 4)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l

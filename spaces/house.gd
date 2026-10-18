@@ -1,0 +1,104 @@
+# 할머니 댁 (모든 날 재사용) + 대문 앞 골목 한 구간.
+# 날마다 달라지는 것은 조명 프리셋, 소품 보이기·숨기기, 인물 배치뿐이다. (노션 「프로젝트 구조 v2」)
+# 자식 구성은 tools/build_scenes.gd 가 만든다:
+#   WorldEnvironment, Moon, Geometry, Lights(그룹 interior_lights), Props, Markers, Zones, Audio
+class_name House
+extends Node3D
+
+const PRESETS := {
+	# 엷은 겨울 낮
+	"day_snow": {
+		"background": Color(0.72, 0.77, 0.83), "ambient": Color(0.85, 0.88, 0.92), "ambient_energy": 0.9,
+		"moon_color": Color(1.0, 0.97, 0.92), "moon_energy": 1.1, "interior_lights": false, "fog_density": 0.004,
+	},
+	# 푸른 어둠 + 안쪽 노란 불빛 (1일차 저녁)
+	"dusk": {
+		"background": Color(0.05, 0.07, 0.14), "ambient": Color(0.22, 0.27, 0.42), "ambient_energy": 0.35,
+		"moon_color": Color(0.55, 0.62, 0.85), "moon_energy": 0.25, "interior_lights": true, "fog_density": 0.02,
+	},
+	# 거의 검음, 달빛 반사하는 눈
+	"night": {
+		"background": Color(0.01, 0.012, 0.02), "ambient": Color(0.12, 0.14, 0.22), "ambient_energy": 0.18,
+		"moon_color": Color(0.6, 0.66, 0.85), "moon_energy": 0.12, "interior_lights": true, "fog_density": 0.035,
+	},
+	# 마지막 밤, 멀리 횃불
+	"ritual": {
+		"background": Color(0.03, 0.015, 0.01), "ambient": Color(0.3, 0.16, 0.08), "ambient_energy": 0.2,
+		"moon_color": Color(0.6, 0.5, 0.45), "moon_energy": 0.08, "interior_lights": false, "fog_density": 0.03,
+	},
+}
+
+const AMBIENCE_BUS := "Ambience"
+
+var current_preset := ""
+
+
+func apply_preset(preset_name: String) -> bool:
+	if not PRESETS.has(preset_name):
+		push_warning("House: 없는 조명 프리셋 '%s'" % preset_name)
+		return false
+	var p: Dictionary = PRESETS[preset_name]
+	var env: Environment = $WorldEnvironment.environment
+	env.background_color = p["background"]
+	env.ambient_light_color = p["ambient"]
+	env.ambient_light_energy = p["ambient_energy"]
+	env.fog_density = p["fog_density"]
+	var moon: DirectionalLight3D = $Moon
+	moon.light_color = p["moon_color"]
+	moon.light_energy = p["moon_energy"]
+	for light in get_tree().get_nodes_in_group("interior_lights"):
+		if is_ancestor_of(light):
+			light.visible = p["interior_lights"]
+	current_preset = preset_name
+	return true
+
+
+func marker(marker_name: String) -> Marker3D:
+	return $Markers.get_node(marker_name) as Marker3D
+
+
+func zones() -> Array:
+	return $Zones.get_children()
+
+
+func prop(prop_name: String) -> Node3D:
+	return $Props.get_node(prop_name) as Node3D
+
+
+func open_gate() -> void:
+	var gate := prop("Gate")
+	gate.visible = false
+	for child in gate.get_children():
+		if child is CollisionShape3D:
+			child.set_deferred("disabled", true)
+
+
+func gate_is_open() -> bool:
+	return not prop("Gate").visible
+
+
+func play_bell() -> void:
+	var bell: AudioStreamPlayer3D = $Audio/Bell
+	if bell.stream:
+		bell.play()
+
+
+# 아궁이 불 소리(Fire 버스)만 남기고 배경 소리를 끊는다 — 할아버지가 돌아보는 순간
+func set_ambience_muted(muted: bool) -> void:
+	var index := AudioServer.get_bus_index(AMBIENCE_BUS)
+	if index != -1:
+		AudioServer.set_bus_mute(index, muted)
+
+
+func ambience_muted() -> bool:
+	var index := AudioServer.get_bus_index(AMBIENCE_BUS)
+	return index != -1 and AudioServer.is_bus_mute(index)
+
+
+# 구멍가게 주인이 커튼을 내린다
+func lower_store_curtain(seconds: float = 1.2) -> Tween:
+	var curtain := prop("StoreCurtain")
+	curtain.visible = true
+	var t := create_tween()
+	t.tween_property(curtain, "scale:y", 1.0, seconds).from(0.05)
+	return t
