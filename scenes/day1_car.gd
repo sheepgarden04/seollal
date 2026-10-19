@@ -48,6 +48,7 @@ func _ready() -> void:
 		_place(person, pair[1])
 	_place(chief, "Chief_Window")
 	chief.set_gaze_enabled(false)
+	chief.visible = false   # 장승 앞에 차가 멈춘 뒤에야 나타난다 (달리는 동안 같이 움직이지 않게)
 	_enter(step)
 
 
@@ -117,6 +118,7 @@ func _run_gate(token: int) -> void:
 	if not _alive(token): return
 	car.stop_now()
 	car.set_gate_visible(true)
+	chief.visible = true
 	chief.turn_head_to(player.camera.global_position, 0.0)
 	await hud.fade_from_black(1.0).finished
 	if not _alive(token): return
@@ -129,6 +131,7 @@ func _run_gate(token: int) -> void:
 	await _wait(2.2)
 	if not _alive(token): return
 	hud.say("chief_friend")
+	hud.say("chief_dad_friend")
 	await hud.subtitles.finished
 	if not _alive(token): return
 	chief.turn_head_to(player.camera.global_position, 0.4)

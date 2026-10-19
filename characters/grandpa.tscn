@@ -25,27 +25,27 @@ size = Vector3(0.16, 0.035, 0.03)
 radius = 0.3
 height = 1.75
 
-[node name="Grandpa" type="Node3D" unique_id=2129351576]
+[node name="Grandpa" type="Node3D" unique_id=116456170]
 script = ExtResource("1_n6rah")
 
-[node name="Body" type="MeshInstance3D" parent="." unique_id=170935669]
+[node name="Body" type="MeshInstance3D" parent="." unique_id=840068315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 mesh = SubResource("CapsuleMesh_g6bpd")
 
-[node name="Head" type="Node3D" parent="." unique_id=400938848]
+[node name="Head" type="Node3D" parent="." unique_id=1581058369]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
 
-[node name="HeadMesh" type="MeshInstance3D" parent="Head" unique_id=816675789]
+[node name="HeadMesh" type="MeshInstance3D" parent="Head" unique_id=738512463]
 material_override = SubResource("StandardMaterial3D_vpl55")
 mesh = SubResource("SphereMesh_xsrhx")
 
-[node name="Face" type="MeshInstance3D" parent="Head" unique_id=1982499787]
+[node name="Face" type="MeshInstance3D" parent="Head" unique_id=1726829715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.13)
 material_override = SubResource("StandardMaterial3D_ropxk")
 mesh = SubResource("BoxMesh_cucju")
 
-[node name="Hitbox" type="StaticBody3D" parent="." unique_id=1959486726]
+[node name="Hitbox" type="StaticBody3D" parent="." unique_id=1163107066]
 
-[node name="Shape" type="CollisionShape3D" parent="Hitbox" unique_id=899681669]
+[node name="Shape" type="CollisionShape3D" parent="Hitbox" unique_id=1683753621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
 shape = SubResource("CapsuleShape3D_gd6s4")

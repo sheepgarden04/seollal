@@ -4,7 +4,7 @@
 		{
 			"id": "rule_chief_shrine",
 			"kind": "규칙",
-			"text": "뒷산 당집 쪽은 절대 가지 마라. 꼭 지켜야 한다.",
+			"text": "뒷산 당집 쪽으로는 절대 올라가지 마라. 꼭 지켜야 한다.",
 			"source": "이장",
 			"when": "1일차 오후",
 			"conflicts_with": []
@@ -20,7 +20,7 @@
 		{
 			"id": "rule_chief_after_dark",
 			"kind": "규칙",
-			"text": "해 지면 밖에 돌아다니지 마라.",
+			"text": "해 떨어지면 밖에 돌아다니지 마라.",
 			"source": "이장",
 			"when": "1일차 오후",
 			"conflicts_with": []
@@ -44,7 +44,7 @@
 		{
 			"id": "rule_bell_dont_look",
 			"kind": "규칙",
-			"text": "방울 소리가 들려도 굳이 찾아가서 보지 마라.",
+			"text": "방울 소리가 들려도 괜히 가 보지 마라.",
 			"source": "할머니",
 			"when": "1일차 저녁",
 			"conflicts_with": [
@@ -62,7 +62,7 @@
 		{
 			"id": "heard_grandma_guest",
 			"kind": "들은 말",
-			"text": "…그 애는 안 들어도 된다. 손님이잖니.",
+			"text": "…걔는 몰라도 된다. 손님이잖니.",
 			"source": "할머니",
 			"when": "1일차 저녁",
 			"conflicts_with": []

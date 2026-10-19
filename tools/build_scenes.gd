@@ -245,7 +245,7 @@ func _build_house() -> Node3D:
 		["Seat_Dad", Vector3(8.0, 0, -1.35), table],
 		["Kitchen_Grandpa", Vector3(1.6, 0, 4.0), Vector3(0.55, 0, 3.0)],   # 아궁이를 보는 뒷모습
 		["Kitchen_BackDoor_Out", Vector3(-1.6, 0, 4.0), Vector3(-3, 0, 4.0)],
-		["Porch_Grandma", Vector3(3.3, 0, 0.5), Vector3(8.0, 0, 0.5)],    # 안방 앞 툇마루, 마당 쪽을 본다
+		["Porch_Grandma", Vector3(6.0, 0, 0.6), Vector3(6.0, 0, 5.0)],    # 대청 앞 툇마루, 마당 쪽을 본다 (불빛 아래라 보인다)
 		["Gate_Friend", Vector3(9.0, 0, 13.2), Vector3(9.0, 0, 20)],
 		["Yard_Chief", Vector3(4.4, 0, 23.4), Vector3(3.0, 0, 24.5)],
 		["Yard_Shaman", Vector3(3.0, 0, 24.5), Vector3(4.4, 0, 23.4)],
@@ -290,6 +290,7 @@ func _build_house() -> Node3D:
 	_zone(zones, root, "store", Vector3(7.6, 0, 31.8), Vector3(10.4, 2, 35.2))
 	_zone(zones, root, "return", Vector3(7.6, 0, 12.4), Vector3(10.4, 2, 17.5))
 	_zone(zones, root, "yard", Vector3(5.0, 0, 2.0), Vector3(13.4, 2, 11.0))
+	_zone(zones, root, "porch", Vector3(4.4, 0, 0.6), Vector3(8.0, 2, 3.6))   # 할머니 앞
 
 	var audio := Node3D.new()
 	audio.name = "Audio"
@@ -455,8 +456,8 @@ func _build_props(props: Node3D, owner_node: Node) -> void:
 
 	# 부엌: 아궁이, 물동이
 	_box(props, owner_node, "Agungi", Vector3(0.1, 0, 2.4), Vector3(1.0, 0.85, 3.6), Color(0.18, 0.14, 0.12))
-	var jar := _interactable(props, owner_node, "WaterJar", "water_jar", "prompt_water", Vector3(3.1, 0.35, 4.4), Vector3(0.5, 0.7, 0.5), Color(0.3, 0.22, 0.16))
-	jar.position = Vector3(3.1, 0.35, 4.4)
+	# 잘 보이게 크게, 조사 범위는 더 넉넉하게
+	_interactable(props, owner_node, "WaterJar", "water_jar", "prompt_water", Vector3(3.1, 0.42, 4.3), Vector3(0.6, 0.85, 0.6), Color(0.3, 0.22, 0.16), Vector3(1.0, 2.0, 1.0))
 
 	# 대문 (할머니의 규칙을 들은 뒤 열린다)
 	var gate := StaticBody3D.new()
@@ -974,7 +975,8 @@ func _zone(parent: Node, owner_node: Node, zone_id: String, from: Vector3, to: V
 	_add(area, shape, owner_node)
 
 
-func _interactable(parent: Node, owner_node: Node, node_name: String, interact_id: String, label_id: String, pos: Vector3, size: Vector3, color: Color) -> StaticBody3D:
+# collision_size를 주면 보이는 크기보다 조사 범위를 넓힌다
+func _interactable(parent: Node, owner_node: Node, node_name: String, interact_id: String, label_id: String, pos: Vector3, size: Vector3, color: Color, collision_size := Vector3.ZERO) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.position = pos
@@ -990,7 +992,7 @@ func _interactable(parent: Node, owner_node: Node, node_name: String, interact_i
 		_add(body, mesh, owner_node)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = size
+	box.size = collision_size if collision_size != Vector3.ZERO else size
 	shape.shape = box
 	_add(body, shape, owner_node)
 	return body

@@ -106,6 +106,7 @@ func on_interact(id: String) -> void:
 		"water_jar":
 			if step == Step.KITCHEN and not water_done:
 				water_done = true
+				hud.set_objective("")
 				# 물을 뜨는 사이 할아버지는 움직이지 않는다. 이제 말을 걸 수 있다.
 				grandpa.set_interaction("grandpa", Lines.ui("prompt_talk"))
 		"grandpa":
@@ -131,6 +132,10 @@ func on_zone_entered(zone_id: String) -> void:
 		"gate":
 			if step == Step.GRANDMA_RULES and not grandma_called:
 				_call_grandma()
+		"porch":
+			# 할머니 앞까지 오면 말을 걸지 않아도 이야기를 시작한다
+			if step == Step.GRANDMA_RULES and grandma_called and not rules_started:
+				_grandma_rules()
 		"alley_enter":
 			if step == Step.GRANDMA_RULES and rules_done:
 				_advance(Step.ALLEY)
@@ -180,6 +185,7 @@ func _enter(s: Step) -> void:
 			# 부엌 문을 들어서면 할아버지가 이미 거기 있다 (언제 지나갔는지 모른다)
 			grandpa.seated = false
 			_place(grandpa, "Kitchen_Grandpa")
+			hud.set_objective(Lines.ui("objective_water"))
 		Step.GRANDMA_RULES:
 			pass
 		Step.ALLEY:
@@ -269,12 +275,16 @@ func _call_grandma() -> void:
 	_place(grandma, "Porch_Grandma")
 	grandma.set_gaze_enabled(false)
 	grandma.set_interaction("grandma", Lines.ui("prompt_talk"))
+	grandma.turn_head_to(player.camera.global_position, 0.4)
 	hud.say("grandma_call")
+	hud.set_objective(Lines.ui("objective_grandma"))
 
 
 func _grandma_rules() -> void:
 	rules_started = true
 	grandma.set_interaction("")
+	hud.set_objective("")
+	grandma.turn_head_to(player.camera.global_position, 0.3)
 	var token := _token
 	for id in ["grandma_rule_1", "grandma_rule_2", "grandma_rule_3"]:
 		hud.say(id)
@@ -426,6 +436,7 @@ func debug_skip() -> void:
 		Step.KITCHEN:
 			water_done = true
 			kitchen_done = true
+			hud.set_objective("")
 			grandpa.set_hidden_for_replay(true)
 			house.set_ambience_muted(false)
 			_advance(Step.GRANDMA_RULES)
@@ -434,6 +445,7 @@ func debug_skip() -> void:
 				_call_grandma()
 			if not rules_done:
 				rules_started = true
+				hud.set_objective("")
 				for id in ["rule_empty_house", "rule_bell_dont_look", "rule_no_such_person"]:
 					Notebook.add(id)
 				_finish_rules()

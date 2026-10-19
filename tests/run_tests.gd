@@ -326,10 +326,17 @@ func _finish_scene(scene: Node) -> void:
 	await process_frame
 
 
-func _face(player: Node3D, target: Vector3) -> void:
+func _face(player: Node3D, target: Vector3, pitch := false) -> void:
 	var d := target - player.global_position
 	player.rotation = Vector3(0, atan2(-d.x, -d.z), 0)
 	player.camera.rotation.x = 0.0
+	if pitch:
+		var e: Vector3 = target - player.camera.global_position
+		player.camera.rotation.x = atan2(e.y, Vector2(e.x, e.z).length())
+
+
+func _ui(id: String) -> String:
+	return root.get_node("Lines").ui(id)
 
 
 func test_day1_flow_follow_bell() -> void:
@@ -355,9 +362,17 @@ func test_day1_flow_follow_bell() -> void:
 
 	# 장면 2: 부엌
 	check(grandpa.global_position.distance_to(scene.get_node("House/Markers/Kitchen_Grandpa").global_position) < 0.05, "할아버지가 이미 부엌에 있다")
+	check(hud.objective_text().contains(_ui("objective_water")), "할 일 안내: 물 떠 오기")
 	d.on_interact("grandpa")
 	check(not d.kitchen_done, "물을 뜨기 전에는 말을 걸 수 없다")
-	d.on_interact("water_jar")
+	# 부엌 문 안쪽에서 물동이를 보면 「물 뜨기」가 뜨고, 조사 버튼으로 뜰 수 있다
+	var jar: Node3D = scene.get_node("House/Props/WaterJar")
+	player.place(Vector3(3.2, 0, 2.6), 180.0)
+	_face(player, jar.global_position, true)
+	check(await _wait_until(func() -> bool: return hud.prompt_text() == _ui("prompt_water"), 3.0), "물동이를 보면 「물 뜨기」 안내")
+	hud.interact_pressed.emit()
+	check(d.water_done, "조사 버튼으로 물을 뜬다")
+	check(hud.objective_text() == "", "물을 뜨면 할 일 안내가 사라진다")
 	check(grandpa.get_node("Hitbox").get_meta("interact_id", "") == "grandpa", "물을 뜨면 「말 걸기」가 뜬다")
 	_face(player, grandpa.global_position + Vector3(0, 1.6, 0))
 	d.on_interact("grandpa")
@@ -373,7 +388,16 @@ func test_day1_flow_follow_bell() -> void:
 	check(d.step == d.Step.GRANDMA_RULES, "규칙 전에는 골목으로 갈 수 없다")
 	d.on_zone_entered("gate")
 	check(d.grandma_called, "대문 쪽으로 가면 할머니가 부른다")
-	d.on_interact("grandma")
+	check(hud.objective_text().contains(_ui("objective_grandma")), "할 일 안내: 할머니에게 가기")
+	# 대문 앞에서 할머니가 보여야 한다 (부엌 벽에 가리지 않게)
+	var grandma: Node3D = scene.get_node("Characters/Grandma")
+	var space := player.get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(9.0, 1.5, 10.0), grandma.global_position + Vector3(0, 0.9, 0))
+	ray.exclude = [grandma.get_node("Hitbox").get_rid()] if grandma.has_node("Hitbox") else []
+	check(space.intersect_ray(ray).is_empty(), "대문 앞에서 할머니가 가리지 않고 보인다")
+	d.on_zone_entered("porch")
+	check(d.rules_started, "할머니 앞까지 가면 이야기가 시작된다")
+	check(hud.objective_text() == "", "할머니 이야기가 시작되면 안내가 사라진다")
 	check(await _wait_until(func() -> bool: return hud.is_choosing(), 60.0), "규칙 세 개 뒤 선택지가 뜬다")
 	for id in ["rule_empty_house", "rule_bell_dont_look", "rule_no_such_person"]:
 		check(nb.has_entry(id) and nb.get_entry(id)["source"] == "할머니", "규칙 %s (할머니)" % id)
@@ -529,6 +553,8 @@ func test_day1_car_flow() -> void:
 	Engine.time_scale = 12.0
 	check(d.step == d.Step.RIDE, "차 안에서 시작")
 	check(player.move_locked, "뒷좌석에 앉아 있다 (이동 불가)")
+	var chief: Node3D = scene.get_node("Characters/Chief")
+	check(not chief.visible, "달리는 동안 이장은 보이지 않는다 (차와 같이 움직이지 않게)")
 	var tree: Node3D = car.get_node("Scenery/Tree0")
 	var z0 := tree.position.z
 	await _wait(0.5)
@@ -536,6 +562,7 @@ func test_day1_car_flow() -> void:
 	scene.get_node("Player/Camera3D/GazeTalk").looked_long.emit("friend")
 	check(await _wait_until(func() -> bool: return d.step == d.Step.GATE, 90.0), "마을 입구에 멈춘다")
 	check(await _wait_until(func() -> bool: return car.speed == 0.0 and car.get_node("Gate").visible, 10.0), "장승 앞에 멈춘다")
+	check(chief.visible, "멈춘 뒤 이장이 창밖에 서 있다")
 	check(await _wait_until(func() -> bool: return nb.has_entry("rule_chief_after_dark"), 90.0), "이장의 규칙이 수첩에 적힌다")
 	for id in ["rule_chief_shrine", "rule_chief_empty_house", "rule_chief_after_dark"]:
 		check(nb.get_entry(id).get("source", "") == "이장", "%s 출처는 이장" % id)

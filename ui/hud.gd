@@ -13,6 +13,8 @@ var subtitles: Subtitles
 var notebook_ui: NotebookUI
 
 var _prompt: Label
+var _objective: Label
+var _interact_button: Button
 var _toast: Label
 var _toast_token := 0
 var _choices: VBoxContainer
@@ -41,10 +43,19 @@ func _ready() -> void:
 	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(crosshair)
 
-	_prompt = _make_label(root, 18, Control.PRESET_CENTER)
-	_prompt.position += Vector2(-200, 24)
-	_prompt.size = Vector2(400, 30)
+	_prompt = _make_label(root, 26, Control.PRESET_CENTER)
+	_prompt.position += Vector2(-200, 28)
+	_prompt.size = Vector2(400, 40)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.add_theme_color_override("font_color", Color(1.0, 0.92, 0.6))
+
+	# 지금 할 일 (왼쪽 위)
+	_objective = _make_label(root, 20, Control.PRESET_TOP_LEFT)
+	_objective.offset_left = 24
+	_objective.offset_top = 24
+	_objective.offset_right = 520
+	_objective.offset_bottom = 60
+	_objective.visible = false
 
 	subtitles = Subtitles.new()
 	subtitles.add_theme_font_size_override("font_size", 24)
@@ -143,8 +154,26 @@ func say_text(speaker: String, line: String) -> void:
 
 # ---------- 안내 / 알림 ----------
 
+# 조사할 수 있는 것을 보고 있으면 안내가 뜨고, 터치 버튼에도 같은 말이 뜬다
 func set_prompt(label: String) -> void:
 	_prompt.text = label
+	if _interact_button:
+		_interact_button.text = label if label != "" else Lines.ui("button_interact")
+		_interact_button.modulate = Color(1.0, 0.85, 0.35) if label != "" else Color(1, 1, 1, 0.7)
+
+
+func prompt_text() -> String:
+	return _prompt.text
+
+
+# 빈 문자열이면 숨긴다
+func set_objective(text: String) -> void:
+	_objective.text = ("▸ " + text) if text != "" else ""
+	_objective.visible = text != ""
+
+
+func objective_text() -> String:
+	return _objective.text if _objective.visible else ""
 
 
 func show_toast(text: String, seconds: float = 2.0) -> void:
@@ -257,7 +286,7 @@ func _update_lock() -> void:
 func _add_touch_buttons(root: Control) -> void:
 	var bar := HBoxContainer.new()
 	bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	bar.offset_left = -420
+	bar.offset_left = -520
 	bar.offset_top = -100
 	bar.offset_right = -24
 	bar.offset_bottom = -24
@@ -265,9 +294,12 @@ func _add_touch_buttons(root: Control) -> void:
 	bar.add_theme_constant_override("separation", 12)
 	root.add_child(bar)
 	if OS.is_debug_build():
-		bar.add_child(_touch_button("▶▶", func() -> void: debug_pressed.emit()))
-	bar.add_child(_touch_button("수첩", _on_notebook_button))
-	bar.add_child(_touch_button("조사", func() -> void: interact_pressed.emit()))
+		bar.add_child(_touch_button(Lines.ui("button_skip"), func() -> void: debug_pressed.emit()))
+	bar.add_child(_touch_button(Lines.ui("button_notebook"), _on_notebook_button))
+	_interact_button = _touch_button(Lines.ui("button_interact"), func() -> void: interact_pressed.emit())
+	_interact_button.custom_minimum_size = Vector2(150, 72)
+	_interact_button.modulate = Color(1, 1, 1, 0.7)
+	bar.add_child(_interact_button)
 	bar.visible = DisplayServer.is_touchscreen_available()
 
 
