@@ -285,10 +285,10 @@ func _touch_button(text: String, callback: Callable) -> Button:
 	return b
 
 
-func _make_label(parent: Control, size: int, preset: int) -> Label:
+func _make_label(parent: Control, font_size: int, preset: int) -> Label:
 	var l := Label.new()
 	l.set_anchors_preset(preset)
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	l.add_theme_constant_override("outline_size", 4)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE

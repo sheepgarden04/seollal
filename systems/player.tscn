@@ -1,35 +1,26 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://systems/player.gd" id="1_cyk6q"]
-[ext_resource type="Script" path="res://systems/player_interact.gd" id="2_c7opc"]
-[ext_resource type="Script" path="res://systems/gaze_talk.gd" id="3_4oymy"]
+[ext_resource type="Script" path="res://systems/player.gd" id="1_q82wt"]
+[ext_resource type="Script" path="res://systems/player_interact.gd" id="2_s1uo4"]
+[ext_resource type="Script" path="res://systems/gaze_talk.gd" id="3_oiin1"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_qiykq"]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_tgrl2"]
 radius = 0.28
 height = 1.7
 
-[node name="Player" type="CharacterBody3D"]
-script = ExtResource("1_cyk6q")
-speed = 2.5
-mouse_sensitivity = 0.0025
-touch_look_sensitivity = 0.005
-touch_move_radius = 80.0
-seated_eye_height = 0.9
-standing_eye_height = 1.55
-lying_eye_height = 0.35
+[node name="Player" type="CharacterBody3D" unique_id=309813771]
+script = ExtResource("1_q82wt")
 
-[node name="Shape" type="CollisionShape3D" parent="."]
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=2038311312]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-shape = SubResource("CapsuleShape3D_qiykq")
+shape = SubResource("CapsuleShape3D_tgrl2")
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=505030557]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 fov = 70.0
 
-[node name="Interact" type="RayCast3D" parent="Camera3D"]
-script = ExtResource("2_c7opc")
-reach = 2.2
+[node name="Interact" type="RayCast3D" parent="Camera3D" unique_id=1003157714]
+script = ExtResource("2_s1uo4")
 
-[node name="GazeTalk" type="RayCast3D" parent="Camera3D"]
-script = ExtResource("3_4oymy")
-reach = 6.0
+[node name="GazeTalk" type="RayCast3D" parent="Camera3D" unique_id=1121475141]
+script = ExtResource("3_oiin1")

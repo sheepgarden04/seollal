@@ -3,7 +3,7 @@
 #   godot --headless -s tools/build_scenes.gd
 # 만드는 것: project.godot 설정(자동 로드·입력·메인 씬), default_bus_layout.tres,
 #   characters/person.tscn, characters/grandpa.tscn, systems/player.tscn,
-#   spaces/house.tscn, scenes/day1_evening.tscn, scenes/day1_night.tscn, ui/title_menu.tscn
+#   spaces/house.tscn, spaces/car.tscn, scenes/day1_car·day1_arrival·day1_evening·day1_night.tscn, ui/title_menu.tscn
 # 배치 기준: 노션 「공간 설계 — 할머니 댁과 마을 (제안)」, 「프로토타입 대본 — 1일차 저녁 (제안)」
 # 좌표: 1 = 1m, -Z = 북쪽(뒷산), +Z = 남쪽(대문·골목), 바닥 y = 0
 extends SceneTree
@@ -28,7 +28,10 @@ func _initialize() -> void:
 	_save(_build_person("res://characters/grandpa.gd"), "res://characters/grandpa.tscn")
 	_save(_build_player(), "res://systems/player.tscn")
 	_save(_build_house(), "res://spaces/house.tscn")
+	_save(_build_car(), "res://spaces/car.tscn")
 	_save(_build_title(), "res://ui/title_menu.tscn")
+	_save(_build_day1_car(), "res://scenes/day1_car.tscn")
+	_save(_build_day1_arrival(), "res://scenes/day1_arrival.tscn")
 	_save(_build_day1_evening(), "res://scenes/day1_evening.tscn")
 	_save(_build_day1_night(), "res://scenes/day1_night.tscn")
 	print("build_scenes: 완료")
@@ -42,7 +45,7 @@ func _setup_project() -> void:
 	ps.set_setting("application/config/name", "설날 규칙 괴담 (가제)")
 	ps.set_setting("application/config/description", "2004년 설날, 할머니 댁과 시골 마을의 규칙 괴담")
 	ps.set_setting("application/run/main_scene", "res://ui/title_menu.tscn")
-	ps.set_setting("application/config/features", PackedStringArray(["4.3", "Mobile"]))
+	ps.set_setting("application/config/features", PackedStringArray(["4.7", "Mobile"]))
 	ps.set_setting("application/config/icon", "res://icon.svg")
 	ps.set_setting("rendering/renderer/rendering_method", "mobile")
 	ps.set_setting("display/window/size/viewport_width", 1280)
@@ -208,6 +211,9 @@ func _build_house() -> Node3D:
 	_omni(lights, root, "ShamanYardLamp", Vector3(3.8, 2.2, 24.0), Color(1.0, 0.7, 0.45), 0.9, 5.0, false)
 	_omni(lights, root, "StoreLight", Vector3(12.8, 2.2, 33.5), Color(0.9, 0.95, 1.0), 0.8, 4.0, false)
 	_omni(lights, root, "SarangLamp", Vector3(16.0, 2.2, 8.0), Color(1.0, 0.78, 0.5), 0.7, 5.0, true)
+	# 대문 등: 도착 장면에서만 켠다
+	var gate_lamp := _omni(lights, root, "GateLamp", Vector3(9.0, 2.5, 11.4), Color(1.0, 0.82, 0.55), 1.3, 6.0, false)
+	gate_lamp.visible = false
 	# 1일차 밤: 문풍지 너머로 지나가는 손전등 (평소에는 꺼져 있다)
 	var flashlight := SpotLight3D.new()
 	flashlight.name = "Flashlight"
@@ -255,6 +261,18 @@ func _build_house() -> Node3D:
 		# 친구가 대문 앞에서 대문 너머를 찍은 자리, 그리고 남자가 선 자리
 		["Photo_Camera", Vector3(9.0, 1.45, 10.4), Vector3(9.0, 1.45, 13.0)],
 		["Photo_Man", Vector3(9.0, 0, 14.6), Vector3(9.0, 0, 10.4)],
+		# 1일차 도착: 대문 밖에서 내려 대문 안의 할머니·할아버지와 인사
+		["Arrive_Player", Vector3(9.0, 0, 14.4), Vector3(9.0, 0, 10.0)],
+		["Arrive_Mom", Vector3(8.1, 0, 13.9), Vector3(8.7, 0, 10.6)],
+		["Arrive_Dad", Vector3(9.9, 0, 13.9), Vector3(9.3, 0, 10.6)],
+		["Arrive_Friend", Vector3(10.0, 0, 15.1), Vector3(9.0, 0, 10.6)],
+		["Arrive_Grandma", Vector3(8.6, 0, 10.6), Vector3(9.0, 0, 14.4)],
+		["Arrive_Grandpa", Vector3(9.6, 0, 10.9), Vector3(9.0, 0, 14.4)],
+		["Yard_Walk_A", Vector3(6.8, 0, 1.6), Vector3(6.8, 0, -1.0)],
+		["Yard_Walk_B", Vector3(7.6, 0, 2.2), Vector3(7.6, 0, -1.0)],
+		["Yard_Walk_C", Vector3(8.4, 0, 2.0), Vector3(8.4, 0, -1.0)],
+		["Yard_Walk_D", Vector3(12.8, 0, 7.6), Vector3(14.0, 0, 8.0)],
+		["Yard_Walk_E", Vector3(5.4, 0, 1.4), Vector3(5.4, 0, -1.0)],
 	]:
 		var marker := Marker3D.new()
 		marker.name = m[0]
@@ -559,6 +577,268 @@ func _build_day1_evening() -> Node3D:
 	director.set("store_owner", people["StoreOwner"])
 	director.set("figure", people["Figure"])
 	return root
+
+
+# ---------- 차 (오프닝) ----------
+
+func _build_car() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Car"
+	root.set_script(load("res://spaces/car.gd"))
+
+	var world := WorldEnvironment.new()
+	world.name = "WorldEnvironment"
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.62, 0.66, 0.73)   # 흐린 겨울 오후
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.82, 0.85, 0.9)
+	env.ambient_light_energy = 0.8
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.7, 0.73, 0.78)
+	env.fog_density = 0.02
+	world.environment = env
+	_add(root, world, root)
+	var sun := DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.rotation_degrees = Vector3(-18, -60, 0)   # 낮게 깔린 늦은 오후 해
+	sun.light_color = Color(1.0, 0.88, 0.75)
+	sun.light_energy = 0.9
+	sun.shadow_enabled = true
+	_add(root, sun, root)
+
+	# 차 안: 충돌 없음 (앉아서 시점만 돌린다)
+	var interior := Node3D.new()
+	interior.name = "Interior"
+	_add(root, interior, root)
+	var body := Color(0.16, 0.17, 0.2)
+	var seat := Color(0.28, 0.26, 0.24)
+	_box(interior, root, "Floor", Vector3(-0.85, 0.2, -2.0), Vector3(0.85, 0.3, 2.0), body, false)
+	_box(interior, root, "Roof", Vector3(-0.85, 1.55, -1.1), Vector3(0.85, 1.62, 1.6), body, false)
+	_box(interior, root, "Dashboard", Vector3(-0.85, 0.3, -1.9), Vector3(0.85, 0.95, -1.35), body, false)
+	_box(interior, root, "Windshield", Vector3(-0.85, 0.95, -1.5), Vector3(0.85, 1.55, -1.45), Color(0.7, 0.8, 0.85, 0.15), false)
+	_box(interior, root, "RearWall", Vector3(-0.85, 0.3, 1.55), Vector3(0.85, 1.55, 1.6), body, false)
+	for side in [-1.0, 1.0]:
+		var x: float = side * 0.85
+		_box(interior, root, "Door%d" % int(side), Vector3(x - 0.03, 0.3, -1.4), Vector3(x + 0.03, 0.85, 1.55), body, false)
+		for z in [-1.4, -0.05, 1.5]:
+			_box(interior, root, "Pillar%d_%d" % [int(side), int(z * 10)], Vector3(x - 0.04, 0.85, z - 0.05), Vector3(x + 0.04, 1.55, z + 0.05), body, false)
+	for s in [[-0.42, -0.35], [0.42, -0.35], [-0.42, 0.95], [0.42, 0.95]]:
+		_box(interior, root, "Seat_%d_%d" % [int(s[0] * 100), int(s[1] * 100)], Vector3(s[0] - 0.3, 0.3, s[1] - 0.25), Vector3(s[0] + 0.3, 0.55, s[1] + 0.25), seat, false)
+		# 앞좌석 등받이는 낮게 (뒷좌석에서 앞 유리가 보이게)
+		var back_top: float = 0.92 if s[1] < 0.0 else 1.15
+		_box(interior, root, "SeatBack_%d_%d" % [int(s[0] * 100), int(s[1] * 100)], Vector3(s[0] - 0.28, 0.55, s[1] + 0.2), Vector3(s[0] + 0.28, back_top, s[1] + 0.28), seat, false)
+	var wheel := MeshInstance3D.new()
+	wheel.name = "SteeringWheel"
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.14
+	torus.outer_radius = 0.18
+	wheel.mesh = torus
+	wheel.position = Vector3(-0.42, 0.95, -1.2)
+	wheel.rotation_degrees = Vector3(70, 0, 0)
+	wheel.material_override = _mat(Color(0.1, 0.1, 0.1))
+	_add(interior, wheel, root)
+
+	# 바깥: 눈 덮인 들판과 길 (움직이지 않음)
+	_box(root, root, "Snowfield", Vector3(-120, -0.1, -200), Vector3(120, 0, 200), Color(0.86, 0.88, 0.92), false)
+	_box(root, root, "Road", Vector3(-3.0, 0.0, -200), Vector3(3.0, 0.02, 200), Color(0.36, 0.36, 0.38), false)
+	for hill in [[-70, -140, 30], [60, -160, 40], [-110, -60, 25], [100, 20, 35]]:
+		var h := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = hill[2]
+		sphere.height = hill[2] * 1.2
+		h.mesh = sphere
+		h.position = Vector3(hill[0], -hill[2] * 0.25, hill[1])
+		h.material_override = _mat(Color(0.5, 0.53, 0.56))
+		_add(root, h, root)
+
+	# 흘러가는 풍경: 나무와 전봇대 (Car가 Z로 움직이고 되풀이한다)
+	var scenery := Node3D.new()
+	scenery.name = "Scenery"
+	_add(root, scenery, root)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2004
+	for i in 36:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var tree := Node3D.new()
+		tree.name = "Tree%d" % i
+		tree.position = Vector3(side * rng.randf_range(5.0, 22.0), 0, -60.0 + i * (120.0 / 36.0) + rng.randf_range(-1.0, 1.0))
+		_add(scenery, tree, root)
+		var trunk := MeshInstance3D.new()
+		var trunk_mesh := CylinderMesh.new()
+		trunk_mesh.top_radius = 0.12
+		trunk_mesh.bottom_radius = 0.16
+		trunk_mesh.height = 1.6
+		trunk.mesh = trunk_mesh
+		trunk.position.y = 0.8
+		trunk.material_override = _mat(Color(0.25, 0.2, 0.16))
+		_add(tree, trunk, root)
+		var crown := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = rng.randf_range(1.0, 1.6)
+		cone.height = rng.randf_range(3.0, 4.5)
+		crown.mesh = cone
+		crown.position.y = 1.6 + cone.height * 0.5
+		crown.material_override = _mat(Color(0.2, 0.28, 0.24))
+		_add(tree, crown, root)
+	for i in 8:
+		var pole := MeshInstance3D.new()
+		pole.name = "Pole%d" % i
+		var pole_mesh := CylinderMesh.new()
+		pole_mesh.top_radius = 0.1
+		pole_mesh.bottom_radius = 0.12
+		pole_mesh.height = 7.0
+		pole.mesh = pole_mesh
+		pole.position = Vector3(3.8, 3.5, -60.0 + i * 15.0)
+		pole.material_override = _mat(Color(0.35, 0.33, 0.3))
+		_add(scenery, pole, root)
+
+	# 마을 입구: 장승 두 개 (차가 멈췄을 때 오른쪽 창 밖)
+	var gate := Node3D.new()
+	gate.name = "Gate"
+	_add(root, gate, root)
+	for z in [-1.2, 1.9]:
+		var totem := MeshInstance3D.new()
+		var totem_mesh := CylinderMesh.new()
+		totem_mesh.top_radius = 0.22
+		totem_mesh.bottom_radius = 0.26
+		totem_mesh.height = 2.8
+		totem.mesh = totem_mesh
+		totem.position = Vector3(3.2, 1.4, z)
+		totem.material_override = _mat(Color(0.35, 0.25, 0.18))
+		_add(gate, totem, root)
+		var face := MeshInstance3D.new()
+		var face_box := BoxMesh.new()
+		face_box.size = Vector3(0.05, 0.12, 0.3)
+		face.mesh = face_box
+		face.position = Vector3(2.96, 2.3, z)
+		face.material_override = _mat(Color(0.6, 0.15, 0.12))
+		_add(gate, face, root)
+
+	var markers := Node3D.new()
+	markers.name = "Markers"
+	_add(root, markers, root)
+	for m in [
+		["Seat_Player", Vector3(0.42, 0.3, 0.95), Vector3(0.42, 0.3, -5.0)],
+		["Seat_Friend", Vector3(-0.42, 0.3, 0.95), Vector3(-0.42, 0.3, -5.0)],
+		["Seat_Dad", Vector3(-0.42, 0.3, -0.35), Vector3(-0.42, 0.3, -5.0)],   # 운전석
+		["Seat_Mom", Vector3(0.42, 0.3, -0.35), Vector3(0.42, 0.3, -5.0)],
+		["Chief_Window", Vector3(1.55, 0, 0.6), Vector3(0.0, 0, 0.6)],   # 오른쪽 뒷문 창 밖
+	]:
+		var marker := Marker3D.new()
+		marker.name = m[0]
+		marker.position = m[1]
+		marker.rotation_degrees.y = _yaw_towards(m[1], m[2])
+		_add(markers, marker, root)
+
+	var audio := Node3D.new()
+	audio.name = "Audio"
+	_add(root, audio, root)
+	var hum := AudioStreamPlayer.new()
+	hum.name = "EngineHum"
+	hum.stream = load("res://audio/placeholder/room_tone_loop.wav")
+	hum.pitch_scale = 0.6
+	hum.volume_db = -10
+	hum.autoplay = true
+	_add(audio, hum, root)
+	return root
+
+
+func _build_day1_car() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Day1Car"
+	var car: Node3D = load("res://spaces/car.tscn").instantiate()
+	car.name = "Car"
+	_add(root, car, root)
+	var people := _add_people(root, [
+		["Mom", "mom", Color(0.55, 0.3, 0.32)],
+		["Dad", "dad", Color(0.24, 0.29, 0.4)],
+		["Friend", "friend", Color(0.3, 0.45, 0.32)],
+		["Chief", "", Color(0.36, 0.33, 0.25)],
+	])
+	var player := _add_player(root)
+	var hud := _add_hud(root)
+	var director := _add_director(root, "res://scenes/day1_car.gd")
+	director.set("car", car)
+	director.set("player", player)
+	director.set("hud", hud)
+	director.set("mom", people["Mom"])
+	director.set("dad", people["Dad"])
+	director.set("friend", people["Friend"])
+	director.set("chief", people["Chief"])
+	return root
+
+
+func _build_day1_arrival() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Day1Arrival"
+	var house: Node3D = load("res://spaces/house.tscn").instantiate()
+	house.name = "House"
+	_add(root, house, root)
+	var people := _add_people(root, [
+		["Mom", "mom", Color(0.55, 0.3, 0.32)],
+		["Dad", "dad", Color(0.24, 0.29, 0.4)],
+		["Friend", "friend", Color(0.3, 0.45, 0.32)],
+		["Grandma", "grandma", Color(0.5, 0.44, 0.36)],
+	])
+	var grandpa: Node3D = load("res://characters/grandpa.tscn").instantiate()
+	grandpa.name = "Grandpa"
+	grandpa.set("speaker_id", "grandpa")
+	grandpa.set("outfit_color", Color(0.42, 0.4, 0.36))
+	_add(root.get_node("Characters"), grandpa, root)
+	var player := _add_player(root)
+	var hud := _add_hud(root)
+	var director := _add_director(root, "res://scenes/day1_arrival.gd")
+	director.set("house", house)
+	director.set("player", player)
+	director.set("hud", hud)
+	director.set("mom", people["Mom"])
+	director.set("dad", people["Dad"])
+	director.set("friend", people["Friend"])
+	director.set("grandma", people["Grandma"])
+	director.set("grandpa", grandpa)
+	return root
+
+
+func _add_people(root: Node3D, list: Array) -> Dictionary:
+	var chars := Node3D.new()
+	chars.name = "Characters"
+	_add(root, chars, root)
+	var person_scene: PackedScene = load("res://characters/person.tscn")
+	var people := {}
+	for p in list:
+		var person: Node3D = person_scene.instantiate()
+		person.name = p[0]
+		person.set("speaker_id", p[1])
+		person.set("outfit_color", p[2])
+		_add(chars, person, root)
+		people[p[0]] = person
+	return people
+
+
+func _add_player(root: Node3D) -> Node3D:
+	var player: Node3D = load("res://systems/player.tscn").instantiate()
+	player.name = "Player"
+	_add(root, player, root)
+	return player
+
+
+func _add_hud(root: Node3D) -> CanvasLayer:
+	var hud := CanvasLayer.new()
+	hud.name = "HUD"
+	hud.set_script(load("res://ui/hud.gd"))
+	_add(root, hud, root)
+	return hud
+
+
+func _add_director(root: Node3D, script_path: String) -> Node:
+	var director := Node.new()
+	director.name = "Director"
+	director.set_script(load(script_path))
+	_add(root, director, root)
+	return director
 
 
 func _build_day1_night() -> Node3D:

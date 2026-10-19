@@ -1,33 +1,113 @@
 {
-	"_note": "모든 대사는 임시 대사다. 출처: 노션 「프로토타입 대본 — 1일차 저녁 (제안)」, 「구현 초안 — 1일차 저녁 프로토타입 코드 (제안)」. 사용자가 이 파일만 고치면 게임 속 대사가 바뀐다. speaker가 빈 문자열이면 이름 없이 표시된다. 1일차 밤·2일차 아침(데모 엔딩)은 노션 「스토리 원안」 맨 아래 「원안 추가 — 데모 엔딩 (사용자, 2026-10-17)」과 「데모 긴장 설계」를 따른다. 문자 시각은 원안에 없어서 임시로 넣었다.",
+	"_note": "모든 대사는 임시 대사다(2026-10-19 Claude가 말투를 다듬음, 사용자 검토 대기). 사용자가 이 파일만 고치면 게임 속 대사가 바뀐다. speaker가 빈 문자열이면 이름 없이 표시된다. 출처: 노션 「스토리 원안」, 「프로토타입 대본 — 1일차 저녁」, 데모 엔딩(원안 추가 2026-10-17). 원안 그대로인 문장: 할머니·할아버지의 \"어서 와\"와 가족의 \"네, 오랜만이에요\", 할아버지 혼잣말, 친구의 문자 6통. 문자 시각은 임시.",
 	"lines": {
+		"title_opening": {
+			"speaker": "",
+			"text": "2004년 1월 21일, 설 연휴 첫날"
+		},
+		"car_friend_signal": {
+			"speaker": "친구",
+			"text": "어? 핸드폰 안 터진다. 여기 완전 산골이네."
+		},
+		"car_mom_signal": {
+			"speaker": "엄마",
+			"text": "할머니 댁 쪽은 원래 잘 안 터져."
+		},
+		"car_dad_almost": {
+			"speaker": "아빠",
+			"text": "거의 다 왔다."
+		},
+		"look_car_friend": {
+			"speaker": "친구",
+			"text": "와, 눈 진짜 많이 왔다. 이런 데 처음 와 봐."
+		},
+		"look_car_mom": {
+			"speaker": "엄마",
+			"text": "멀미 안 나지? 조금만 더 가면 돼."
+		},
+		"look_car_dad": {
+			"speaker": "아빠",
+			"text": "…"
+		},
+		"chief_greet": {
+			"speaker": "이장",
+			"text": "아이고, 왔구먼. 설 쇠러 왔나?"
+		},
+		"chief_dad_reply": {
+			"speaker": "아빠",
+			"text": "네, 이장님. 오랜만입니다."
+		},
+		"chief_friend": {
+			"speaker": "이장",
+			"text": "…친구도 같이 왔네."
+		},
+		"chief_rule_1": {
+			"speaker": "이장",
+			"text": "여기 오면 지킬 거 몇 개만 알려 줄게. 뒷산 당집 쪽은 절대 가지 마라. 그건 꼭 지켜야 돼."
+		},
+		"chief_rule_2": {
+			"speaker": "이장",
+			"text": "마을 끝 빈집도 들어가지 말고."
+		},
+		"chief_rule_3": {
+			"speaker": "이장",
+			"text": "그리고 해 지면 밖에 돌아다니지 마라."
+		},
+		"chief_bye": {
+			"speaker": "이장",
+			"text": "할머니한테 안부 전해라."
+		},
+		"grandma_welcome": {
+			"speaker": "할머니",
+			"text": "아이고, 어서 와라. 먼 길 오느라 고생했다."
+		},
+		"grandpa_welcome": {
+			"speaker": "할아버지",
+			"text": "…어서 와."
+		},
+		"family_reply": {
+			"speaker": "엄마",
+			"text": "네, 어머니. 오랜만이에요."
+		},
+		"friend_greet": {
+			"speaker": "친구",
+			"text": "안녕하세요. 며칠 신세 좀 지겠습니다."
+		},
+		"grandma_to_friend": {
+			"speaker": "할머니",
+			"text": "그래그래, 손님 왔구나."
+		},
+		"grandma_inside": {
+			"speaker": "할머니",
+			"text": "추운데 얼른 들어가자. 밥 다 해 놨다."
+		},
 		"dinner_auto_1": {
 			"speaker": "할머니",
-			"text": "많이 먹어라. 손님도 많이 들고."
+			"text": "어여들 먹어라. 손님도 많이 먹고."
 		},
 		"dinner_auto_2": {
 			"speaker": "엄마",
-			"text": "어머니, 반찬을 너무 많이 하셨어요."
+			"text": "어머니, 뭘 이렇게 많이 하셨어요."
 		},
 		"dinner_auto_3": {
 			"speaker": "친구",
-			"text": "너희 할머니 진짜 정정하시다."
+			"text": "(작게) 야, 너네 할머니 완전 정정하시다."
 		},
 		"look_mom": {
 			"speaker": "엄마",
-			"text": "더 먹어. 멀리까지 와줘서 고마워."
+			"text": "이것도 좀 먹어 봐. 멀리까지 같이 와 줘서 고마워."
 		},
 		"look_dad": {
 			"speaker": "아빠",
-			"text": "…내일 일찍 일어나야 된다."
+			"text": "…내일은 일찍 일어나야 돼."
 		},
 		"look_grandma": {
 			"speaker": "할머니",
-			"text": "오늘 하루 종일 전을 부쳤다."
+			"text": "아침부터 전 부치느라 허리가 다 아프다."
 		},
 		"look_friend": {
 			"speaker": "친구",
-			"text": "반찬 다 맛있다. 이런 설 처음이야."
+			"text": "와, 다 맛있어. 나 이런 설은 처음이야."
 		},
 		"look_grandpa": {
 			"speaker": "",
@@ -35,7 +115,7 @@
 		},
 		"dinner_end": {
 			"speaker": "엄마",
-			"text": "여기 물 좀 떠올래? 부엌에 있어."
+			"text": "물 좀 떠 올래? 부엌에 물동이 있어."
 		},
 		"kitchen_call": {
 			"speaker": "나",
@@ -51,19 +131,19 @@
 		},
 		"grandma_rule_1": {
 			"speaker": "할머니",
-			"text": "마을 끝 빈집에는 가지 마라. 이장도 그랬지?"
+			"text": "마을 끝에 빈집 하나 있지? 거긴 들어가지 마라. 이장도 그러더냐?"
 		},
 		"grandma_rule_2": {
 			"speaker": "할머니",
-			"text": "여긴 무당집이 많아서 방울 소리가 들릴 거다. 굳이 찾아가서 보지 마라. 남의 일이다."
+			"text": "여기가 무당집이 많아서 방울 소리가 날 거다. 들려도 괜히 찾아가 보지 마라. 남의 집 일이다."
 		},
 		"grandma_rule_3": {
 			"speaker": "할머니",
-			"text": "○○하는 사람은 우리 마을에 없다. 그런데 자꾸 외지인들이 그런 사람이 있다고 하더니 사라지더라. 보면 조심해라. 여긴 귀신 섬기는 자들이 많다."
+			"text": "산에서 혼자 사는 남자는 우리 마을에 없다. 근데 외지 사람들이 자꾸 그런 사람을 봤다고 하더니, 그러고는 없어지더라. 혹시 보거든 조심해라. 여긴 귀신 모시는 사람들이 많아."
 		},
 		"ask_tell_friend": {
 			"speaker": "나",
-			"text": "친구한테도 말해줄까요?"
+			"text": "친구한테도 말해 줄까요?"
 		},
 		"grandma_answer_friend": {
 			"speaker": "할머니",
@@ -71,7 +151,7 @@
 		},
 		"alley_friend_store": {
 			"speaker": "친구",
-			"text": "가게에서 뭐 좀 사 먹자."
+			"text": "야, 가게 가서 뭐 좀 사 먹자."
 		},
 		"alley_grandpa_bell": {
 			"speaker": "",
@@ -79,15 +159,15 @@
 		},
 		"alley_friend_what": {
 			"speaker": "친구",
-			"text": "무슨 소리야?"
+			"text": "어? 이거 무슨 소리야?"
 		},
 		"alley_store_closed": {
 			"speaker": "친구",
-			"text": "가게 문 닫았네."
+			"text": "뭐야, 벌써 문 닫았네."
 		},
 		"alley_chief": {
 			"speaker": "이장",
-			"text": "어서 들어가라. 해 진다."
+			"text": "얼른 들어가라. 해 떨어진다."
 		},
 		"title_day1_night": {
 			"speaker": "",
@@ -95,7 +175,7 @@
 		},
 		"night_friend_stomach": {
 			"speaker": "친구",
-			"text": "…아, 배 아파. 화장실 좀 갔다 올게."
+			"text": "…아, 배 아파. 화장실 갔다 올게."
 		},
 		"title_day2_morning": {
 			"speaker": "",
@@ -110,7 +190,7 @@
 		"prompt_water": "물 뜨기",
 		"prompt_talk": "말 걸기",
 		"prompt_wall_gap": "담장 틈 보기",
-		"choice_ask_friend": "친구한테도 말해줄까요?",
+		"choice_ask_friend": "친구한테도 말해 줄까요?",
 		"choice_leave": "(그냥 간다)",
 		"toast_conflict": "수첩에 뭔가 걸린다.",
 		"notebook_title": "수첩",
@@ -127,7 +207,8 @@
 		"end_demo": "데모는 여기까지입니다.",
 		"phone_title": "문자 메시지",
 		"phone_photo": "(사진)",
-		"toast_signal": "신호가 잡혔다."
+		"toast_signal": "신호가 잡혔다.",
+		"prompt_go_inside": "들어가기"
 	},
 	"phone_messages": [
 		{

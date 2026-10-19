@@ -1,55 +1,51 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://characters/grandpa.gd" id="1_m7321"]
+[ext_resource type="Script" path="res://characters/grandpa.gd" id="1_n6rah"]
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_e0kt1"]
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_g6bpd"]
 radius = 0.24
 height = 1.5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1tia1"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vpl55"]
 albedo_color = Color(0.82, 0.7, 0.6, 1)
 roughness = 0.9
 
-[sub_resource type="SphereMesh" id="SphereMesh_dxu2y"]
+[sub_resource type="SphereMesh" id="SphereMesh_xsrhx"]
 radius = 0.14
 height = 0.28
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ls3x4"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ropxk"]
 albedo_color = Color(0.08, 0.06, 0.05, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_txh28"]
+[sub_resource type="BoxMesh" id="BoxMesh_cucju"]
 size = Vector3(0.16, 0.035, 0.03)
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ff7yv"]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gd6s4"]
 radius = 0.3
 height = 1.75
 
-[node name="Grandpa" type="Node3D"]
-script = ExtResource("1_m7321")
-speaker_id = ""
-outfit_color = Color(0.45, 0.45, 0.5, 1)
-seated = false
-lying = false
+[node name="Grandpa" type="Node3D" unique_id=2129351576]
+script = ExtResource("1_n6rah")
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="Body" type="MeshInstance3D" parent="." unique_id=170935669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
-mesh = SubResource("CapsuleMesh_e0kt1")
+mesh = SubResource("CapsuleMesh_g6bpd")
 
-[node name="Head" type="Node3D" parent="."]
+[node name="Head" type="Node3D" parent="." unique_id=400938848]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
 
-[node name="HeadMesh" type="MeshInstance3D" parent="Head"]
-material_override = SubResource("StandardMaterial3D_1tia1")
-mesh = SubResource("SphereMesh_dxu2y")
+[node name="HeadMesh" type="MeshInstance3D" parent="Head" unique_id=816675789]
+material_override = SubResource("StandardMaterial3D_vpl55")
+mesh = SubResource("SphereMesh_xsrhx")
 
-[node name="Face" type="MeshInstance3D" parent="Head"]
+[node name="Face" type="MeshInstance3D" parent="Head" unique_id=1982499787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.13)
-material_override = SubResource("StandardMaterial3D_ls3x4")
-mesh = SubResource("BoxMesh_txh28")
+material_override = SubResource("StandardMaterial3D_ropxk")
+mesh = SubResource("BoxMesh_cucju")
 
-[node name="Hitbox" type="StaticBody3D" parent="."]
+[node name="Hitbox" type="StaticBody3D" parent="." unique_id=1959486726]
 
-[node name="Shape" type="CollisionShape3D" parent="Hitbox"]
+[node name="Shape" type="CollisionShape3D" parent="Hitbox" unique_id=899681669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
-shape = SubResource("CapsuleShape3D_ff7yv")
+shape = SubResource("CapsuleShape3D_gd6s4")

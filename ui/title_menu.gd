@@ -1,8 +1,8 @@
 # 시작 화면. 저장 파일이 손상됐으면 알리고, 플레이어가 시작하기를 눌러야만 새로 시작한다.
-# 지금 만들어진 장면은 1일차 저녁뿐이라 「이어하기」는 아직 없다.
+# 지금 만들어진 장면은 1일차뿐이라 「이어하기」는 아직 없다.
 extends Control
 
-const FIRST_SCENE := "res://scenes/day1_evening.tscn"
+const FIRST_SCENE := "res://scenes/day1_car.tscn"   # 차 안 → 마을 입구 → 할머니 댁 도착 → 저녁 → 밤
 
 
 func _ready() -> void:

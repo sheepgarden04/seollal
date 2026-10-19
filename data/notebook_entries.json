@@ -1,6 +1,30 @@
 {
-	"_note": "수첩 항목 정의. 출처: 노션 「수첩 시스템 설계 (제안)」, 「구현 초안 — 1일차 저녁 프로토타입 코드 (제안)」. 문구는 임시 문안. kind는 \"규칙\" 또는 \"들은 말\". conflicts_with에 적힌 항목이 둘 다 수첩에 있으면 연필 선(부딪힘 표시)이 뜬다.",
+	"_note": "수첩 항목 정의. 출처: 노션 「스토리 원안」(이장의 규칙), 「수첩 시스템 설계 (제안)」, 「구현 초안 — 1일차 저녁 프로토타입 코드 (제안)」. 문구는 임시 문안. kind는 \"규칙\" 또는 \"들은 말\". conflicts_with에 적힌 항목이 둘 다 수첩에 있으면 연필 선(부딪힘 표시)이 뜬다.",
 	"entries": [
+		{
+			"id": "rule_chief_shrine",
+			"kind": "규칙",
+			"text": "뒷산 당집 쪽은 절대 가지 마라. 꼭 지켜야 한다.",
+			"source": "이장",
+			"when": "1일차 오후",
+			"conflicts_with": []
+		},
+		{
+			"id": "rule_chief_empty_house",
+			"kind": "규칙",
+			"text": "마을 끝 빈집에 들어가지 마라.",
+			"source": "이장",
+			"when": "1일차 오후",
+			"conflicts_with": []
+		},
+		{
+			"id": "rule_chief_after_dark",
+			"kind": "규칙",
+			"text": "해 지면 밖에 돌아다니지 마라.",
+			"source": "이장",
+			"when": "1일차 오후",
+			"conflicts_with": []
+		},
 		{
 			"id": "heard_grandpa_alone",
 			"kind": "들은 말",
@@ -12,7 +36,7 @@
 		{
 			"id": "rule_empty_house",
 			"kind": "규칙",
-			"text": "마을 끝 빈집에는 가지 마라.",
+			"text": "마을 끝 빈집에는 들어가지 마라.",
 			"source": "할머니",
 			"when": "1일차 저녁",
 			"conflicts_with": []
@@ -23,12 +47,14 @@
 			"text": "방울 소리가 들려도 굳이 찾아가서 보지 마라.",
 			"source": "할머니",
 			"when": "1일차 저녁",
-			"conflicts_with": ["heard_grandpa_follow_bell"]
+			"conflicts_with": [
+				"heard_grandpa_follow_bell"
+			]
 		},
 		{
 			"id": "rule_no_such_person",
 			"kind": "규칙",
-			"text": "○○하는 사람은 우리 마을에 없다. 보면 조심해라.",
+			"text": "산에서 혼자 사는 남자는 우리 마을에 없다. 보면 조심해라.",
 			"source": "할머니",
 			"when": "1일차 저녁",
 			"conflicts_with": []
@@ -47,7 +73,9 @@
 			"text": "…방울 소리 나면, 따라가 봐야지.",
 			"source": "할아버지 (혼잣말)",
 			"when": "1일차 저녁",
-			"conflicts_with": ["rule_bell_dont_look"]
+			"conflicts_with": [
+				"rule_bell_dont_look"
+			]
 		}
 	]
 }

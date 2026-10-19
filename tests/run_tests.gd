@@ -22,6 +22,8 @@ func _initialize() -> void:
 		"test_scenes_load",
 		"test_house_presets",
 		"test_grandpa",
+		"test_day1_car_flow",
+		"test_day1_arrival_flow",
 		"test_day1_flow_follow_bell",
 		"test_day1_flow_ignore_bell",
 		"test_photo_degrade",
@@ -250,7 +252,7 @@ func _entry(id: String, conflicts: Array = [], doubted: Variant = false) -> Dict
 # ---------- 씬 ----------
 
 func test_scenes_load() -> void:
-	for path in ["res://characters/person.tscn", "res://characters/grandpa.tscn", "res://systems/player.tscn", "res://spaces/house.tscn", "res://ui/title_menu.tscn", "res://scenes/day1_evening.tscn", "res://scenes/day1_night.tscn"]:
+	for path in ["res://characters/person.tscn", "res://characters/grandpa.tscn", "res://systems/player.tscn", "res://spaces/house.tscn", "res://ui/title_menu.tscn", "res://scenes/day1_evening.tscn", "res://scenes/day1_night.tscn", "res://spaces/car.tscn", "res://scenes/day1_car.tscn", "res://scenes/day1_arrival.tscn"]:
 		var packed: PackedScene = load(path)
 		check(packed != null, "%s 를 읽을 수 있다" % path)
 		if packed:
@@ -259,7 +261,7 @@ func test_scenes_load() -> void:
 			if inst:
 				inst.free()
 	var house: Node3D = load("res://spaces/house.tscn").instantiate()
-	for m in ["Seat_Player", "Seat_Grandpa", "Kitchen_Grandpa", "Kitchen_BackDoor_Out", "Porch_Grandma", "Gate_Friend", "Yard_Chief", "Yard_Shaman", "Store_Owner", "Mountain_Figure", "Sarang_PlayerBed", "Sarang_FriendBed", "Sarang_Door_Out", "Bathroom_Front", "Flashlight_From", "Flashlight_To", "Photo_Camera", "Photo_Man"]:
+	for m in ["Seat_Player", "Seat_Grandpa", "Kitchen_Grandpa", "Kitchen_BackDoor_Out", "Porch_Grandma", "Gate_Friend", "Yard_Chief", "Yard_Shaman", "Store_Owner", "Mountain_Figure", "Sarang_PlayerBed", "Sarang_FriendBed", "Sarang_Door_Out", "Bathroom_Front", "Flashlight_From", "Flashlight_To", "Photo_Camera", "Photo_Man", "Arrive_Player", "Arrive_Grandma", "Arrive_Grandpa", "Yard_Walk_A", "Yard_Walk_E"]:
 		check(house.get_node_or_null("Markers/" + m) != null, "표식 %s 가 있다" % m)
 	var zone_ids: Array = []
 	for z in house.get_node("Zones").get_children():
@@ -510,4 +512,60 @@ func test_day1_night_flow() -> void:
 	check(await _wait_until(func() -> bool: return done[0], 60.0), "암전 뒤 데모 끝")
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
 	check(int(saved["day"]) == 2 and saved["flags"].get("saw_demo_ending") == true, "1일차 밤이 끝날 때 저장 (day 2, saw_demo_ending)")
+	await _finish_scene(scene)
+
+
+# ---------- 1일차 오후: 차 안 → 마을 입구 → 할머니 댁 도착 ----------
+
+func test_day1_car_flow() -> void:
+	var nb := root.get_node("Notebook")
+	var scene: Node = load("res://scenes/day1_car.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	var d: Node = scene.get_node("Director")
+	var player: Node3D = scene.get_node("Player")
+	var car: Node3D = scene.get_node("Car")
+	d.next_scene = ""
+	Engine.time_scale = 12.0
+	check(d.step == d.Step.RIDE, "차 안에서 시작")
+	check(player.move_locked, "뒷좌석에 앉아 있다 (이동 불가)")
+	var tree: Node3D = car.get_node("Scenery/Tree0")
+	var z0 := tree.position.z
+	await _wait(0.5)
+	check(not is_equal_approx(tree.position.z, z0), "바깥 풍경이 흘러간다")
+	scene.get_node("Player/Camera3D/GazeTalk").looked_long.emit("friend")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.GATE, 90.0), "마을 입구에 멈춘다")
+	check(await _wait_until(func() -> bool: return car.speed == 0.0 and car.get_node("Gate").visible, 10.0), "장승 앞에 멈춘다")
+	check(await _wait_until(func() -> bool: return nb.has_entry("rule_chief_after_dark"), 90.0), "이장의 규칙이 수첩에 적힌다")
+	for id in ["rule_chief_shrine", "rule_chief_empty_house", "rule_chief_after_dark"]:
+		check(nb.get_entry(id).get("source", "") == "이장", "%s 출처는 이장" % id)
+	var done := [false]
+	d.finished.connect(func() -> void: done[0] = true)
+	check(await _wait_until(func() -> bool: return done[0], 60.0), "차가 다시 출발하고 장면이 끝난다")
+	await _finish_scene(scene)
+
+
+func test_day1_arrival_flow() -> void:
+	var scene: Node = load("res://scenes/day1_arrival.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	var d: Node = scene.get_node("Director")
+	var player: Node3D = scene.get_node("Player")
+	var grandpa: Node3D = scene.get_node("Characters/Grandpa")
+	d.next_scene = ""
+	Engine.time_scale = 12.0
+	check(d.step == d.Step.GREET, "대문 앞 인사로 시작")
+	check(scene.get_node("House").gate_is_open(), "대문이 열려 있다")
+	check(player.move_locked, "인사하는 동안은 서 있는다")
+	check(grandpa.visible, "할아버지도 대문 안에서 맞는다")
+	d.on_zone_entered("yard")
+	check(d.step == d.Step.GREET, "인사가 끝나기 전에는 들어가지 않는다")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.ENTER, 90.0), "인사가 끝나면 들어갈 수 있다")
+	check(not player.move_locked, "이제 걸을 수 있다")
+	await _wait(6.0)
+	check(grandpa.global_position.distance_to(scene.get_node("House/Markers/Yard_Walk_E").global_position) < 0.1, "할아버지도 따라 들어간다")
+	var done := [false]
+	d.finished.connect(func() -> void: done[0] = true)
+	d.on_zone_entered("yard")
+	check(await _wait_until(func() -> bool: return done[0], 30.0), "마당에 들어서면 저녁 밥상으로")
 	await _finish_scene(scene)

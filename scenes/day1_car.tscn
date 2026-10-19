@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://spaces/car.tscn" id="1_h8phr"]
+[ext_resource type="Script" path="res://spaces/car.gd" id="2_uvq7n"]
+[ext_resource type="PackedScene" path="res://characters/person.tscn" id="3_ynivi"]
+[ext_resource type="Script" path="res://characters/person.gd" id="4_nll41"]
+[ext_resource type="PackedScene" path="res://systems/player.tscn" id="5_qalmm"]
+[ext_resource type="Script" path="res://systems/player.gd" id="6_oumiw"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="7_t0fbj"]
+[ext_resource type="Script" path="res://scenes/day1_car.gd" id="8_n64cw"]
+
+[node name="Day1Car" type="Node3D" unique_id=1316262479]
+
+[node name="Car" type="Node3D" parent="." unique_id=1657037617 instance=ExtResource("1_h8phr")]
+script = ExtResource("2_uvq7n")
+
+[node name="Characters" type="Node3D" parent="." unique_id=1007753362]
+
+[node name="Mom" type="Node3D" parent="Characters" unique_id=513501332 instance=ExtResource("3_ynivi")]
+script = ExtResource("4_nll41")
+speaker_id = "mom"
+outfit_color = Color(0.55, 0.3, 0.32, 1)
+
+[node name="Dad" type="Node3D" parent="Characters" unique_id=509319028 instance=ExtResource("3_ynivi")]
+script = ExtResource("4_nll41")
+speaker_id = "dad"
+outfit_color = Color(0.24, 0.29, 0.4, 1)
+
+[node name="Friend" type="Node3D" parent="Characters" unique_id=1901988773 instance=ExtResource("3_ynivi")]
+script = ExtResource("4_nll41")
+speaker_id = "friend"
+outfit_color = Color(0.3, 0.45, 0.32, 1)
+
+[node name="Chief" type="Node3D" parent="Characters" unique_id=1099450259 instance=ExtResource("3_ynivi")]
+script = ExtResource("4_nll41")
+outfit_color = Color(0.36, 0.33, 0.25, 1)
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=309813771 instance=ExtResource("5_qalmm")]
+script = ExtResource("6_oumiw")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1242335117]
+script = ExtResource("7_t0fbj")
+
+[node name="Director" type="Node" parent="." unique_id=753045712 node_paths=PackedStringArray("car", "player", "hud", "mom", "dad", "friend", "chief")]
+script = ExtResource("8_n64cw")
+car = NodePath("../Car")
+player = NodePath("../Player")
+hud = NodePath("../HUD")
+mom = NodePath("../Characters/Mom")
+dad = NodePath("../Characters/Dad")
+friend = NodePath("../Characters/Friend")
+chief = NodePath("../Characters/Chief")
+debug_enabled = true
