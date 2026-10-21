@@ -1,0 +1,30 @@
+[
+  {
+    "id": "rule_forbidden_house",
+    "source": "village_chief",
+    "text": "집마다 가지 말라는 집이 있다. 왜 그런지는 묻지 마.",
+    "condition": "daytime_or_night",
+    "notes": "초반 이장 규칙. 구체적 이유 숨김."
+  },
+  {
+    "id": "rule_bell_sound",
+    "source": "village_chief",
+    "text": "방울 소리가 들리면 그쪽을 보지 마. 그냥 소리만 들어도 된다.",
+    "condition": "outdoor",
+    "notes": "음성 위주 규칙. 일회성 이상 현상과 연결."
+  },
+  {
+    "id": "rule_no_night_out",
+    "source": "grandmother",
+    "text": "밤에 밖으로 나가지 말 것. 아무리 부르더라도.",
+    "condition": "night",
+    "notes": "할머니 규칙. 전환점 준비."
+  },
+  {
+    "id": "rule_nonexistent_person",
+    "source": "grandmother",
+    "text": "마을에 없는 사람을 보면 말을 섞지 마.",
+    "condition": "any",
+    "notes": "‘없는 사람’ 설정과 연결. 초반 모호."
+  }
+]

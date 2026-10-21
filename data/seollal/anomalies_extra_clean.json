@@ -1,0 +1,38 @@
+[
+  {
+    "id": "door_knock_silent",
+    "type": "audio",
+    "intensity": 0.7,
+    "day": 1,
+    "description": "금지 집 방향에서 문 두드리는 소리. 가면 아무도 없음.",
+    "trigger": "near_forbidden_house",
+    "notes": "저비용. 가족 무응답."
+  },
+  {
+    "id": "calendar_date_jump",
+    "type": "log",
+    "intensity": 0.65,
+    "day": 1,
+    "description": "벽 달력이 설날 날짜가 올라가 있음. 다시 보면 원래대로.",
+    "trigger": "examine_calendar",
+    "notes": "시간 모순. 선택적."
+  },
+  {
+    "id": "shadow_wrong_count",
+    "type": "visual",
+    "intensity": 0.55,
+    "day": 1,
+    "description": "방 문틀에 비친 그림자 수가 사람 수와 안 맞음. 다시 보면 맞음.",
+    "trigger": "examine_doorway",
+    "notes": "기록 모순 보조."
+  },
+  {
+    "id": "phone_message_ghost",
+    "type": "log",
+    "intensity": 0.8,
+    "day": 1,
+    "description": "핸드폰에 '화장실 앞에 누가 있어' 메시지. 다시 보면 사진이 달라짐.",
+    "trigger": "check_phone",
+    "notes": "데모 엔딩 복선. 저비용."
+  }
+]
