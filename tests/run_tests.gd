@@ -4,6 +4,7 @@
 extends SceneTree
 
 const TEST_SAVE := "user://test_save.json"
+const TEST_SETTINGS := "user://test_settings.cfg"
 
 var _failures: Array[String] = []
 var _checks := 0
@@ -28,6 +29,7 @@ func _initialize() -> void:
 		"test_day1_flow_ignore_bell",
 		"test_photo_degrade",
 		"test_day1_night_flow",
+		"test_graphics_styles",
 	]
 	for t in tests:
 		_current = t
@@ -54,11 +56,14 @@ func _reset_state() -> void:
 	gp.save_path = TEST_SAVE
 	gp.reload()
 	root.get_node("Notebook").clear()
+	var gs := root.get_node("GraphicsStyle")
+	gs.settings_path = TEST_SETTINGS
+	gs.set_style("basic", false)
 
 
 func _cleanup_files() -> void:
-	for suffix in ["", ".tmp", ".bak"]:
-		var p := ProjectSettings.globalize_path(TEST_SAVE + suffix)
+	for path in [TEST_SAVE, TEST_SAVE + ".tmp", TEST_SAVE + ".bak", TEST_SETTINGS]:
+		var p := ProjectSettings.globalize_path(path)
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
 
@@ -595,4 +600,55 @@ func test_day1_arrival_flow() -> void:
 	d.finished.connect(func() -> void: done[0] = true)
 	d.on_zone_entered("yard")
 	check(await _wait_until(func() -> bool: return done[0], 30.0), "마당에 들어서면 저녁 밥상으로")
+	await _finish_scene(scene)
+
+
+# ---------- 화면 스타일 ----------
+
+func test_graphics_styles() -> void:
+	var gs := root.get_node("GraphicsStyle")
+	check(gs.style_ids() == ["basic", "retro", "camcorder", "cinematic"], "스타일 네 가지")
+	for id in gs.style_ids():
+		check(gs.display_name(id) != "" and not gs.display_name(id).begins_with("style_"), "스타일 이름 %s" % id)
+	var scene: Node = await _start_day1()
+	scene.get_node("Director").next_scene = ""
+	var house: Node = scene.get_node("House")
+	var env: Environment = house.get_node("WorldEnvironment").environment
+	var wall: CSGBox3D = house.get_node("Geometry/AnchaeBack")
+	var base_fog := env.fog_density
+	var base_tonemap := env.tonemap_mode
+	await process_frame
+	check(not gs.overlay_active(), "기본 스타일은 후처리 없음")
+
+	check(gs.set_style("cinematic"), "영화 스타일 적용")
+	check(env.glow_enabled and env.tonemap_mode == Environment.TONE_MAPPER_ACES, "영화: 빛 번짐 + ACES")
+	check(is_equal_approx(env.fog_density, base_fog * 1.3), "영화: 안개 배율")
+	check(wall.material.albedo_texture != null and wall.material.normal_enabled, "영화: 벽에 결")
+	check(house.get_node("Lights/DaecheongLamp").shadow_blur > 2.0, "영화: 부드러운 그림자")
+	await process_frame
+	check(gs.overlay_active() and float(gs.screen_param("vignette")) > 0.0, "영화: 후처리 켜짐")
+	house.apply_preset("night")
+	check(is_equal_approx(env.fog_density, 0.035 * 1.3), "조명 프리셋을 바꿔도 안개 배율 유지")
+	house.apply_preset("dusk")
+
+	gs.set_style("retro")
+	check(float(gs.screen_param("pixel_height")) > 0.0 and env.tonemap_mode == Environment.TONE_MAPPER_LINEAR, "레트로: 낮은 해상도")
+	check(wall.material.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST, "레트로: 뭉개지지 않는 결")
+	check(house.get_node("Lights/DaecheongLamp").shadow_blur < 2.0, "레트로: 그림자 원래대로")
+
+	gs.set_style("camcorder")
+	check(float(gs.screen_param("grain")) > 0.0 and float(gs.screen_param("pixel_height")) == 0.0, "캠코더: 노이즈, 해상도는 그대로")
+
+	gs.set_style("basic")
+	check(is_equal_approx(env.fog_density, base_fog) and env.tonemap_mode == base_tonemap and not env.glow_enabled, "기본으로 돌아오면 원래 값")
+	check(wall.material.albedo_texture == null and not wall.material.has_meta("gs_detail"), "기본: 결을 지운다")
+	await process_frame
+	check(not gs.overlay_active(), "기본: 후처리 꺼짐")
+
+	check(gs.cycle() == "retro", "화면 버튼: 다음 스타일")
+	var cfg := ConfigFile.new()
+	check(cfg.load(TEST_SETTINGS) == OK and cfg.get_value("graphics", "style") == "retro", "고른 스타일을 저장한다")
+	check(not gs.set_style("nope", false), "없는 스타일은 거부")
+	check(gs.current == "retro", "거부해도 그대로")
+	gs.set_style("basic", false)
 	await _finish_scene(scene)

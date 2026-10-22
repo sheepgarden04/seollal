@@ -9,29 +9,29 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="7_2xf5h"]
 [ext_resource type="Script" path="res://scenes/day1_night.gd" id="8_eghty"]
 
-[node name="Day1Night" type="Node3D" unique_id=1500386798]
+[node name="Day1Night" type="Node3D" unique_id=1768857883]
 
-[node name="House" type="Node3D" parent="." unique_id=1582874271 instance=ExtResource("1_xtj71")]
+[node name="House" type="Node3D" parent="." unique_id=134294989 instance=ExtResource("1_xtj71")]
 script = ExtResource("2_8snsh")
 
-[node name="Characters" type="Node3D" parent="." unique_id=681351069]
+[node name="Characters" type="Node3D" parent="." unique_id=184083616]
 
-[node name="Friend" type="Node3D" parent="Characters" unique_id=1421079148 instance=ExtResource("3_h5qrk")]
+[node name="Friend" type="Node3D" parent="Characters" unique_id=556477062 instance=ExtResource("3_h5qrk")]
 script = ExtResource("4_4g0ay")
 speaker_id = "friend"
 outfit_color = Color(0.3, 0.45, 0.32, 1)
 
-[node name="Man" type="Node3D" parent="Characters" unique_id=1989253853 instance=ExtResource("3_h5qrk")]
+[node name="Man" type="Node3D" parent="Characters" unique_id=415268813 instance=ExtResource("3_h5qrk")]
 script = ExtResource("4_4g0ay")
 outfit_color = Color(0.03, 0.03, 0.03, 1)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1496778440 instance=ExtResource("5_a2a7p")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1119659299 instance=ExtResource("5_a2a7p")]
 script = ExtResource("6_g8cvr")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1447155393]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1559895023]
 script = ExtResource("7_2xf5h")
 
-[node name="Director" type="Node" parent="." unique_id=290999621 node_paths=PackedStringArray("house", "player", "hud", "friend", "man")]
+[node name="Director" type="Node" parent="." unique_id=244677817 node_paths=PackedStringArray("house", "player", "hud", "friend", "man")]
 script = ExtResource("8_eghty")
 house = NodePath("../House")
 player = NodePath("../Player")

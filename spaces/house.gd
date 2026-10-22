@@ -42,7 +42,7 @@ func apply_preset(preset_name: String) -> bool:
 	env.background_color = p["background"]
 	env.ambient_light_color = p["ambient"]
 	env.ambient_light_energy = p["ambient_energy"]
-	env.fog_density = p["fog_density"]
+	GraphicsStyle.set_base_fog(env, p["fog_density"])   # 화면 스타일의 안개 배율을 곱한다
 	var moon: DirectionalLight3D = $Moon
 	moon.light_color = p["moon_color"]
 	moon.light_energy = p["moon_energy"]

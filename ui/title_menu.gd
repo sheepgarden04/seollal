@@ -39,6 +39,28 @@ func _ready() -> void:
 	start.pressed.connect(_on_start)
 	box.add_child(start)
 
+	# 화면 스타일 고르기 (게임 중에도 「화면」 버튼이나 G 키로 바꿀 수 있다)
+	var style_label := Label.new()
+	style_label.text = Lines.ui("title_style")
+	style_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(style_label)
+	var row := HBoxContainer.new()
+	row.name = "Styles"
+	row.add_theme_constant_override("separation", 8)
+	box.add_child(row)
+	var group := ButtonGroup.new()
+	for id in GraphicsStyle.style_ids():
+		var b := Button.new()
+		b.name = id
+		b.text = GraphicsStyle.display_name(id)
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = id == GraphicsStyle.current
+		b.custom_minimum_size = Vector2(0, 52)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(GraphicsStyle.set_style.bind(id))
+		row.add_child(b)
+
 	var quit := Button.new()
 	quit.text = Lines.ui("title_quit")
 	quit.custom_minimum_size = Vector2(0, 48)

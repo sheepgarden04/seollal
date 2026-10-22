@@ -134,7 +134,10 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("notebook") and not _choices.visible and not _end_panel.visible and not phone.visible:
+	if event.is_action_pressed("graphics_style"):
+		_on_style_button()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("notebook") and not _choices.visible and not _end_panel.visible and not phone.visible:
 		notebook_ui.toggle()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel") and notebook_ui.visible:
@@ -286,7 +289,7 @@ func _update_lock() -> void:
 func _add_touch_buttons(root: Control) -> void:
 	var bar := HBoxContainer.new()
 	bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	bar.offset_left = -520
+	bar.offset_left = -640
 	bar.offset_top = -100
 	bar.offset_right = -24
 	bar.offset_bottom = -24
@@ -295,12 +298,19 @@ func _add_touch_buttons(root: Control) -> void:
 	root.add_child(bar)
 	if OS.is_debug_build():
 		bar.add_child(_touch_button(Lines.ui("button_skip"), func() -> void: debug_pressed.emit()))
+	bar.add_child(_touch_button(Lines.ui("button_style"), _on_style_button))
 	bar.add_child(_touch_button(Lines.ui("button_notebook"), _on_notebook_button))
 	_interact_button = _touch_button(Lines.ui("button_interact"), func() -> void: interact_pressed.emit())
 	_interact_button.custom_minimum_size = Vector2(150, 72)
 	_interact_button.modulate = Color(1, 1, 1, 0.7)
 	bar.add_child(_interact_button)
 	bar.visible = DisplayServer.is_touchscreen_available()
+
+
+# 화면 스타일을 다음 것으로 바꾼다 (기본 → 레트로 → 캠코더 → 영화)
+func _on_style_button() -> void:
+	var id: String = GraphicsStyle.cycle()
+	show_toast(Lines.ui("toast_style") % GraphicsStyle.display_name(id), 1.5)
 
 
 func _on_notebook_button() -> void:

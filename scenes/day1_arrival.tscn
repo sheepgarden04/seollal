@@ -11,45 +11,45 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="9_xkuv1"]
 [ext_resource type="Script" path="res://scenes/day1_arrival.gd" id="10_ejrq5"]
 
-[node name="Day1Arrival" type="Node3D" unique_id=183439022]
+[node name="Day1Arrival" type="Node3D" unique_id=2136665904]
 
-[node name="House" type="Node3D" parent="." unique_id=1582874271 instance=ExtResource("1_g0w1l")]
+[node name="House" type="Node3D" parent="." unique_id=134294989 instance=ExtResource("1_g0w1l")]
 script = ExtResource("2_yak32")
 
-[node name="Characters" type="Node3D" parent="." unique_id=1018233108]
+[node name="Characters" type="Node3D" parent="." unique_id=1622399970]
 
-[node name="Mom" type="Node3D" parent="Characters" unique_id=1421079148 instance=ExtResource("3_ec8j8")]
+[node name="Mom" type="Node3D" parent="Characters" unique_id=556477062 instance=ExtResource("3_ec8j8")]
 script = ExtResource("4_7mt3l")
 speaker_id = "mom"
 outfit_color = Color(0.55, 0.3, 0.32, 1)
 
-[node name="Dad" type="Node3D" parent="Characters" unique_id=718686328 instance=ExtResource("3_ec8j8")]
+[node name="Dad" type="Node3D" parent="Characters" unique_id=925952236 instance=ExtResource("3_ec8j8")]
 script = ExtResource("4_7mt3l")
 speaker_id = "dad"
 outfit_color = Color(0.24, 0.29, 0.4, 1)
 
-[node name="Friend" type="Node3D" parent="Characters" unique_id=493960485 instance=ExtResource("3_ec8j8")]
+[node name="Friend" type="Node3D" parent="Characters" unique_id=291870368 instance=ExtResource("3_ec8j8")]
 script = ExtResource("4_7mt3l")
 speaker_id = "friend"
 outfit_color = Color(0.3, 0.45, 0.32, 1)
 
-[node name="Grandma" type="Node3D" parent="Characters" unique_id=1371000089 instance=ExtResource("3_ec8j8")]
+[node name="Grandma" type="Node3D" parent="Characters" unique_id=1200749122 instance=ExtResource("3_ec8j8")]
 script = ExtResource("4_7mt3l")
 speaker_id = "grandma"
 outfit_color = Color(0.5, 0.44, 0.36, 1)
 
-[node name="Grandpa" type="Node3D" parent="Characters" unique_id=116456170 instance=ExtResource("5_fk0ev")]
+[node name="Grandpa" type="Node3D" parent="Characters" unique_id=937838730 instance=ExtResource("5_fk0ev")]
 script = ExtResource("6_0wgfw")
 speaker_id = "grandpa"
 outfit_color = Color(0.42, 0.4, 0.36, 1)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1496778440 instance=ExtResource("7_a5dto")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1119659299 instance=ExtResource("7_a5dto")]
 script = ExtResource("8_xbhj5")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1514738605]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1398321568]
 script = ExtResource("9_xkuv1")
 
-[node name="Director" type="Node" parent="." unique_id=2102576079 node_paths=PackedStringArray("house", "player", "hud", "mom", "dad", "friend", "grandma", "grandpa")]
+[node name="Director" type="Node" parent="." unique_id=1607453315 node_paths=PackedStringArray("house", "player", "hud", "mom", "dad", "friend", "grandma", "grandpa")]
 script = ExtResource("10_ejrq5")
 house = NodePath("../House")
 player = NodePath("../Player")

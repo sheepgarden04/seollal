@@ -217,7 +217,14 @@
 		"objective_grandma": "할머니에게 가기",
 		"button_interact": "조사",
 		"button_notebook": "수첩",
-		"button_skip": "건너뛰기"
+		"button_skip": "건너뛰기",
+		"button_style": "화면",
+		"toast_style": "화면 스타일: %s",
+		"title_style": "화면 스타일",
+		"style_basic": "기본",
+		"style_retro": "레트로",
+		"style_camcorder": "캠코더",
+		"style_cinematic": "영화"
 	},
 	"phone_messages": [
 		{
