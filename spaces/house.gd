@@ -9,22 +9,22 @@ const PRESETS := {
 	# 엷은 겨울 낮
 	"day_snow": {
 		"background": Color(0.72, 0.77, 0.83), "ambient": Color(0.85, 0.88, 0.92), "ambient_energy": 0.9,
-		"moon_color": Color(1.0, 0.97, 0.92), "moon_energy": 1.1, "interior_lights": false, "fog_density": 0.004,
+		"moon_color": Color(1.0, 0.97, 0.92), "moon_energy": 1.1, "interior_lights": false, "fog_density": 0.004, "fog_color": Color(0.74, 0.78, 0.84),
 	},
 	# 푸른 어둠 + 안쪽 노란 불빛 (1일차 저녁)
 	"dusk": {
 		"background": Color(0.05, 0.07, 0.14), "ambient": Color(0.22, 0.27, 0.42), "ambient_energy": 0.35,
-		"moon_color": Color(0.55, 0.62, 0.85), "moon_energy": 0.25, "interior_lights": true, "fog_density": 0.02,
+		"moon_color": Color(0.55, 0.62, 0.85), "moon_energy": 0.25, "interior_lights": true, "fog_density": 0.02, "fog_color": Color(0.1, 0.12, 0.2),
 	},
 	# 거의 검음, 달빛 반사하는 눈
 	"night": {
 		"background": Color(0.01, 0.012, 0.02), "ambient": Color(0.12, 0.14, 0.22), "ambient_energy": 0.18,
-		"moon_color": Color(0.6, 0.66, 0.85), "moon_energy": 0.12, "interior_lights": true, "fog_density": 0.035,
+		"moon_color": Color(0.6, 0.66, 0.85), "moon_energy": 0.12, "interior_lights": true, "fog_density": 0.035, "fog_color": Color(0.03, 0.035, 0.06),
 	},
 	# 마지막 밤, 멀리 횃불
 	"ritual": {
 		"background": Color(0.03, 0.015, 0.01), "ambient": Color(0.3, 0.16, 0.08), "ambient_energy": 0.2,
-		"moon_color": Color(0.6, 0.5, 0.45), "moon_energy": 0.08, "interior_lights": false, "fog_density": 0.03,
+		"moon_color": Color(0.6, 0.5, 0.45), "moon_energy": 0.08, "interior_lights": false, "fog_density": 0.03, "fog_color": Color(0.08, 0.04, 0.03),
 	},
 }
 
@@ -42,6 +42,7 @@ func apply_preset(preset_name: String) -> bool:
 	env.background_color = p["background"]
 	env.ambient_light_color = p["ambient"]
 	env.ambient_light_energy = p["ambient_energy"]
+	env.fog_light_color = p["fog_color"]
 	GraphicsStyle.set_base_fog(env, p["fog_density"])   # 화면 스타일의 안개 배율을 곱한다
 	var moon: DirectionalLight3D = $Moon
 	moon.light_color = p["moon_color"]

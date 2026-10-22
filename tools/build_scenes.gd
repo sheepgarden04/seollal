@@ -104,6 +104,26 @@ func _build_person(script_path: String) -> Node3D:
 	body.position.y = 0.75
 	_add(root, body, root)
 
+	# 팔: 몸통(Body)에 붙어 있어서 앉거나 누우면 같이 움직인다. 색은 person.gd가 옷 색으로 칠한다.
+	for side in [-1, 1]:
+		var arm := MeshInstance3D.new()
+		arm.name = "ArmL" if side < 0 else "ArmR"
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.065
+		arm_mesh.height = 0.64
+		arm.mesh = arm_mesh
+		arm.position = Vector3(0.275 * side, 0.2, 0.0)
+		arm.rotation_degrees.z = 6.0 * side
+		_add(body, arm, root)
+		var hand := MeshInstance3D.new()
+		hand.name = "Hand"
+		var hand_mesh := SphereMesh.new()
+		hand_mesh.radius = 0.05
+		hand_mesh.height = 0.11
+		hand.mesh = hand_mesh
+		hand.position.y = -0.34
+		_add(arm, hand, root)
+
 	var head := Node3D.new()
 	head.name = "Head"
 	head.position.y = 1.62
@@ -111,20 +131,68 @@ func _build_person(script_path: String) -> Node3D:
 	var head_mesh := MeshInstance3D.new()
 	head_mesh.name = "HeadMesh"
 	var sphere := SphereMesh.new()
-	sphere.radius = 0.14
-	sphere.height = 0.28
+	sphere.radius = 0.135
+	sphere.height = 0.3
 	head_mesh.mesh = sphere
-	head_mesh.material_override = _mat(Color(0.82, 0.7, 0.6))
 	_add(head, head_mesh, root)
-	# 얼굴 방향이 보이도록 눈썹 높이에 어두운 띠 하나 (고개 훽이 보여야 한다)
-	var face := MeshInstance3D.new()
+	var neck := MeshInstance3D.new()
+	neck.name = "Neck"
+	var neck_mesh := CylinderMesh.new()
+	neck_mesh.top_radius = 0.055
+	neck_mesh.bottom_radius = 0.065
+	neck_mesh.height = 0.14
+	neck.mesh = neck_mesh
+	neck.position.y = -0.16
+	_add(head, neck, root)
+	# 얼굴: 눈·눈썹·코·입·귀. 얼굴 방향이 멀리서도 보여야 한다 (고개 훽, 말없이 쳐다보기).
+	# 일부러 단순하고 표정이 없다 — 칠라스 아트풍의 무표정 (레퍼런스: 결정 로그 2026-10-16)
+	var face := Node3D.new()
 	face.name = "Face"
-	var band := BoxMesh.new()
-	band.size = Vector3(0.16, 0.035, 0.03)
-	face.mesh = band
-	face.position = Vector3(0, 0.02, -0.13)
-	face.material_override = _mat(Color(0.08, 0.06, 0.05))
 	_add(head, face, root)
+	var dark := _mat(Color(0.05, 0.04, 0.04))
+	for side in [-1, 1]:
+		var eye := MeshInstance3D.new()
+		eye.name = "EyeL" if side < 0 else "EyeR"
+		var eye_mesh := SphereMesh.new()
+		eye_mesh.radius = 0.019
+		eye_mesh.height = 0.03
+		eye.mesh = eye_mesh
+		eye.position = Vector3(0.047 * side, 0.025, -0.118)
+		eye.material_override = dark
+		_add(face, eye, root)
+		var brow := MeshInstance3D.new()
+		brow.name = "BrowL" if side < 0 else "BrowR"
+		var brow_mesh := BoxMesh.new()
+		brow_mesh.size = Vector3(0.05, 0.012, 0.012)
+		brow.mesh = brow_mesh
+		brow.position = Vector3(0.048 * side, 0.062, -0.122)
+		brow.material_override = dark
+		_add(face, brow, root)
+		var ear := MeshInstance3D.new()
+		ear.name = "EarL" if side < 0 else "EarR"
+		var ear_mesh := SphereMesh.new()
+		ear_mesh.radius = 0.028
+		ear_mesh.height = 0.07
+		ear.mesh = ear_mesh
+		ear.position = Vector3(0.133 * side, 0.0, 0.0)
+		ear.set_meta("skin", true)
+		_add(face, ear, root)
+	var nose := MeshInstance3D.new()
+	nose.name = "Nose"
+	var nose_mesh := PrismMesh.new()
+	nose_mesh.size = Vector3(0.035, 0.06, 0.035)
+	nose.mesh = nose_mesh
+	nose.position = Vector3(0, -0.012, -0.13)
+	nose.set_meta("skin", true)
+	_add(face, nose, root)
+	var mouth := MeshInstance3D.new()
+	mouth.name = "Mouth"
+	var mouth_mesh := BoxMesh.new()
+	mouth_mesh.size = Vector3(0.055, 0.009, 0.01)
+	mouth.mesh = mouth_mesh
+	mouth.position = Vector3(0, -0.07, -0.12)
+	mouth.material_override = _mat(Color(0.28, 0.14, 0.13))
+	_add(face, mouth, root)
 
 	var hitbox := StaticBody3D.new()
 	hitbox.name = "Hitbox"
@@ -216,6 +284,7 @@ func _build_house() -> Node3D:
 	# 대문 등: 도착 장면에서만 켠다
 	var gate_lamp := _omni(lights, root, "GateLamp", Vector3(9.0, 2.5, 11.4), Color(1.0, 0.82, 0.55), 1.3, 6.0, false)
 	gate_lamp.visible = false
+	_build_village_lights(lights, root)
 	# 1일차 밤: 문풍지 너머로 지나가는 손전등 (평소에는 꺼져 있다)
 	var flashlight := SpotLight3D.new()
 	flashlight.name = "Flashlight"
@@ -275,6 +344,10 @@ func _build_house() -> Node3D:
 		["Yard_Walk_C", Vector3(8.4, 0, 2.0), Vector3(8.4, 0, -1.0)],
 		["Yard_Walk_D", Vector3(12.8, 0, 7.6), Vector3(14.0, 0, 8.0)],
 		["Yard_Walk_E", Vector3(5.4, 0, 1.4), Vector3(5.4, 0, -1.0)],
+		# 🟡 말없이 쳐다보는 마을 사람들 (골목 끝 안길, 옆집 담 너머, 마을회관 앞)
+		["Watch_AlleyEnd", Vector3(8.6, 0, 42.2), Vector3(9.0, 0, 20.0)],
+		["Watch_Wall", Vector3(19.0, 0, 37.6), Vector3(9.0, 0, 42.0)],
+		["Watch_Hall", Vector3(31.2, 0, 46.0), Vector3(20.0, 0, 42.0)],
 	]:
 		var marker := Marker3D.new()
 		marker.name = m[0]
@@ -293,6 +366,11 @@ func _build_house() -> Node3D:
 	_zone(zones, root, "return", Vector3(7.6, 0, 12.4), Vector3(10.4, 2, 17.5))
 	_zone(zones, root, "yard", Vector3(5.0, 0, 2.0), Vector3(13.4, 2, 11.0))
 	_zone(zones, root, "porch", Vector3(4.4, 0, 0.6), Vector3(8.0, 2, 3.6))   # 할머니 앞
+	# 🟡 2일차 마을 탐색용 장소 (노션 「2일차 마을 탐색 구조」). 지금 장면에서는 쓰지 않는다.
+	_zone(zones, root, "village_hall", Vector3(26, 0, 44), Vector3(34, 2, 47))
+	_zone(zones, root, "empty_house", Vector3(-53, 0, 24), Vector3(-42, 2, 39))
+	_zone(zones, root, "mountain_rope", Vector3(-41, 0, 2), Vector3(-36, 2, 6))
+	_zone(zones, root, "village_entrance", Vector3(14, 0, 96), Vector3(26, 2, 106))
 
 	var audio := Node3D.new()
 	audio.name = "Audio"
@@ -337,7 +415,7 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 	var dark := Color(0.08, 0.08, 0.09)
 
 	# 바닥: 집터 + 골목 + 무당집 마당 + 가게 + 산 아래 들판
-	_box(geo, owner_node, "Ground", Vector3(-6, -0.1, -9), Vector3(32, 0, 46), Color(0.55, 0.56, 0.58))  # 눈 덮인 땅
+	# 땅은 _build_village가 마을 전체에 깐다
 	_box(geo, owner_node, "MaruFloor", Vector3(4, 0, -4), Vector3(10, 0.02, 0), wood, false)
 	_box(geo, owner_node, "Toenmaru", Vector3(0, 0, 0), Vector3(14, 0.03, 1), wood, false)
 
@@ -354,6 +432,8 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 	_wall_z(geo, owner_node, "DaecheongGeonneonA", 10, -4, -2.6, wall_color)
 	_wall_z(geo, owner_node, "DaecheongGeonneonB", 10, -1.6, 0, wall_color)
 	_box(geo, owner_node, "AnchaeRoof", Vector3(-0.3, WALL_H, -4.3), Vector3(14.3, WALL_H + 0.2, 1.3), dark, false)
+	var tile := _tmat("roof_tile", Color(0.85, 0.85, 0.88), 3.0)
+	_roof(geo, owner_node, "AnchaeRoofTile", Vector2(-1.0, -5.0), Vector2(15.0, 2.0), WALL_H + 0.2, 2.2, tile, true)
 
 	# 부엌 (x 0~4, z 1~5): 마당 쪽 문, 서쪽 뒷문
 	_wall_x(geo, owner_node, "KitchenNorth", 1, 0, 4, wall_color)
@@ -363,6 +443,7 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 	_wall_z(geo, owner_node, "KitchenEastA", 4, 1, 1.8, wall_color)
 	_wall_z(geo, owner_node, "KitchenEastB", 4, 2.9, 5, wall_color)
 	_box(geo, owner_node, "KitchenRoof", Vector3(-0.2, WALL_H, 0.9), Vector3(4.2, WALL_H + 0.2, 5.2), dark, false)
+	_roof(geo, owner_node, "KitchenRoofTile", Vector2(-0.7, 1.0), Vector2(4.7, 5.6), WALL_H + 0.2, 1.4, tile, false)
 
 	# 사랑채 (x 14~18, z 6~10): 마당 건너편, 서쪽 문
 	_wall_x(geo, owner_node, "SarangNorth", 6, 14, 17.8, wall_color)
@@ -370,6 +451,7 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 	_wall_z(geo, owner_node, "SarangWestA", 14, 6, 7.5, wall_color)
 	_wall_z(geo, owner_node, "SarangWestB", 14, 8.5, 10, wall_color)
 	_box(geo, owner_node, "SarangRoof", Vector3(13.8, WALL_H, 5.8), Vector3(17.8, WALL_H + 0.2, 10.2), dark, false)
+	_roof(geo, owner_node, "SarangRoofTile", Vector2(13.2, 5.3), Vector2(18.4, 10.7), WALL_H + 0.2, 1.5, tile, false)
 	_box(geo, owner_node, "SarangLintel", Vector3(13.93, 2.0, 7.5), Vector3(14.07, WALL_H, 8.5), wall_color)
 	# 문풍지 바른 방문: 지나갈 수 있고, 빛이 비친다
 	var paper := _box(geo, owner_node, "SarangPaperDoor", Vector3(13.97, 0, 7.5), Vector3(14.03, 2.0, 8.5), Color(0.92, 0.88, 0.78), false)
@@ -387,6 +469,7 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 	_wall_x(geo, owner_node, "BathroomSouthA", 3.0, 15.2, 16.1, wall_color)
 	_wall_x(geo, owner_node, "BathroomSouthB", 3.0, 16.9, 17.8, wall_color)
 	_box(geo, owner_node, "BathroomRoof", Vector3(15.0, 2.3, 0.2), Vector3(18.0, 2.45, 3.2), dark, false)
+	_roof(geo, owner_node, "BathroomRoofTin", Vector2(14.8, 0.0), Vector2(18.2, 3.4), 2.45, 0.6, _tmat("tin_roof_blue", Color(0.8, 0.8, 0.8), 2.0), true)
 
 	# 담장: 집 둘레 (대문 x 8~10)
 	_wall_x(geo, owner_node, "FenceNorth", -6, -3, 18, fence, FENCE_H)
@@ -403,12 +486,13 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 	_wall_z(geo, owner_node, "AlleyEastA", 10.5, 12, 14, fence, FENCE_H)
 	_wall_z(geo, owner_node, "AlleyEastB", 10.5, 16.5, 31, fence, FENCE_H)
 	_wall_z(geo, owner_node, "AlleyEastC", 10.5, 36, 40, fence, FENCE_H)
-	_wall_x(geo, owner_node, "AlleyEnd", 40, 7.5, 10.5, fence, FENCE_H)
+	# 골목 끝(z 40)은 마을 안길로 트여 있다
 	# 산 아래 들판 쪽 낮은 경계 (어둠과 안개로 끝을 가린다)
 	_wall_x(geo, owner_node, "FieldNorth", 14, 10.5, 30, fence, 0.6)
 	_wall_x(geo, owner_node, "FieldSouth", 16.5, 10.5, 30, fence, 0.6)
 	_wall_z(geo, owner_node, "FieldEnd", 30, 14, 16.5, fence, 0.6)
-	_box(geo, owner_node, "MountainFoot", Vector3(28, 0, 8), Vector3(40, 9, 24), Color(0.06, 0.07, 0.08), false)
+	# 산 아래: 어두운 솔숲 언덕 (산 아래 사람이 서는 곳 뒤)
+	_roof(geo, owner_node, "MountainFoot", Vector2(28, 6), Vector2(46, 26), 0, 9, _tmat("snow", Color(0.3, 0.33, 0.38), 6.0), false)
 
 	# 무당집 마당 (x 1~7.5, z 20~28)
 	_wall_x(geo, owner_node, "ShamanNorth", 20, 1, 7.5, fence, FENCE_H)
@@ -422,6 +506,8 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 	_wall_z(geo, owner_node, "StoreFrontA", 10.5, 31, 32.8, wall_color)
 	_wall_z(geo, owner_node, "StoreFrontB", 10.5, 34.2, 36, wall_color)
 	_box(geo, owner_node, "StoreRoof", Vector3(10.4, WALL_H, 30.9), Vector3(15.1, WALL_H + 0.2, 36.1), dark, false)
+	_roof(geo, owner_node, "StoreRoofTin", Vector2(10.0, 30.5), Vector2(15.5, 36.5), WALL_H + 0.2, 0.9, _tmat("tin_roof_red", Color(0.85, 0.85, 0.85), 2.0), false)
+	_build_village(geo, owner_node)
 
 
 func _build_props(props: Node3D, owner_node: Node) -> void:
@@ -542,6 +628,7 @@ func _build_day1_evening() -> Node3D:
 		person.name = p[0]
 		person.set("speaker_id", p[1])
 		person.set("outfit_color", p[2])
+		_style_person(person, p[0])
 		_add(chars, person, root)
 		people[p[0]] = person
 	var follow := Node.new()
@@ -552,6 +639,7 @@ func _build_day1_evening() -> Node3D:
 	grandpa.name = "Grandpa"
 	grandpa.set("speaker_id", "grandpa")
 	grandpa.set("outfit_color", Color(0.42, 0.4, 0.36))
+	_style_person(grandpa, "Grandpa")
 	_add(chars, grandpa, root)
 
 	var player: Node3D = load("res://systems/player.tscn").instantiate()
@@ -579,6 +667,7 @@ func _build_day1_evening() -> Node3D:
 	director.set("shaman", people["Shaman"])
 	director.set("store_owner", people["StoreOwner"])
 	director.set("figure", people["Figure"])
+	_add_watchers(root, ["Watch_AlleyEnd", "Watch_Wall", "Watch_Hall"])
 	return root
 
 
@@ -790,6 +879,7 @@ func _build_day1_arrival() -> Node3D:
 	grandpa.name = "Grandpa"
 	grandpa.set("speaker_id", "grandpa")
 	grandpa.set("outfit_color", Color(0.42, 0.4, 0.36))
+	_style_person(grandpa, "Grandpa")
 	_add(root.get_node("Characters"), grandpa, root)
 	var player := _add_player(root)
 	var hud := _add_hud(root)
@@ -802,7 +892,60 @@ func _build_day1_arrival() -> Node3D:
 	director.set("friend", people["Friend"])
 	director.set("grandma", people["Grandma"])
 	director.set("grandpa", grandpa)
+	_add_watchers(root, ["Watch_AlleyEnd"])
 	return root
+
+
+# 인물 생김새: [피부, 머리 색, 머리 모양]. 🟡 임시 — 2004년 시골 명절 기준
+const LOOKS := {
+	"Mom": [Color(0.84, 0.7, 0.6), Color(0.1, 0.07, 0.06), "long"],
+	"Dad": [Color(0.76, 0.6, 0.48), Color(0.06, 0.06, 0.06), "short"],
+	"Friend": [Color(0.8, 0.66, 0.55), Color(0.09, 0.07, 0.06), "short"],
+	"Grandma": [Color(0.74, 0.6, 0.5), Color(0.72, 0.72, 0.7), "bun"],
+	"Grandpa": [Color(0.7, 0.57, 0.47), Color(0.78, 0.78, 0.76), "short"],
+	"Chief": [Color(0.66, 0.5, 0.4), Color(0.25, 0.22, 0.2), "cap"],
+	"Shaman": [Color(0.78, 0.66, 0.58), Color(0.5, 0.5, 0.5), "long"],
+	"StoreOwner": [Color(0.72, 0.58, 0.48), Color(0.15, 0.13, 0.12), "short"],
+	"Figure": [Color(0.12, 0.1, 0.09), Color(0.02, 0.02, 0.02), "short"],
+	"Villager": [Color(0.68, 0.54, 0.44), Color(0.35, 0.33, 0.3), "cap"],
+	"VillagerWoman": [Color(0.72, 0.58, 0.48), Color(0.55, 0.55, 0.53), "bun"],
+}
+
+
+func _style_person(person: Node3D, person_name: String) -> void:
+	var key := person_name
+	if not LOOKS.has(key):
+		key = "VillagerWoman" if person_name.ends_with("W") else "Villager"
+	var look: Array = LOOKS[key]
+	person.set("skin_color", look[0])
+	person.set("hair_color", look[1])
+	person.set("hair_style", look[2])
+
+
+# 말없이 쳐다보는 마을 사람들 (systems/watcher.gd). 위치는 집 마커와 같은 좌표.
+const WATCHERS := {
+	"Watch_AlleyEnd": [Vector3(8.6, 0, 42.2), Vector3(9.0, 0, 20.0), Color(0.3, 0.28, 0.26), "Villager"],
+	"Watch_Wall": [Vector3(19.0, 0, 37.6), Vector3(9.0, 0, 42.0), Color(0.42, 0.36, 0.4), "VillagerW"],
+	"Watch_Hall": [Vector3(31.2, 0, 46.0), Vector3(20.0, 0, 42.0), Color(0.24, 0.26, 0.3), "Villager"],
+}
+
+
+func _add_watchers(root: Node3D, spots: Array) -> void:
+	var chars := root.get_node("Characters")
+	var person_scene: PackedScene = load("res://characters/person.tscn")
+	for spot in spots:
+		var w: Array = WATCHERS[spot]
+		var person: Node3D = person_scene.instantiate()
+		person.name = String(spot).replace("Watch_", "Villager")
+		person.set("outfit_color", w[2])
+		_style_person(person, w[3])
+		person.position = w[0]
+		person.rotation_degrees.y = _yaw_towards(w[0], w[1])
+		_add(chars, person, root)
+		var watcher := Node.new()
+		watcher.name = "Watcher"
+		watcher.set_script(load("res://systems/watcher.gd"))
+		_add(person, watcher, root)
 
 
 func _add_people(root: Node3D, list: Array) -> Dictionary:
@@ -816,6 +959,7 @@ func _add_people(root: Node3D, list: Array) -> Dictionary:
 		person.name = p[0]
 		person.set("speaker_id", p[1])
 		person.set("outfit_color", p[2])
+		_style_person(person, p[0])
 		_add(chars, person, root)
 		people[p[0]] = person
 	return people
@@ -858,10 +1002,12 @@ func _build_day1_night() -> Node3D:
 	friend.name = "Friend"
 	friend.set("speaker_id", "friend")
 	friend.set("outfit_color", Color(0.3, 0.45, 0.32))
+	_style_person(friend, "Friend")
 	_add(chars, friend, root)
 	var man: Node3D = person_scene.instantiate()
 	man.name = "Man"
 	man.set("outfit_color", Color(0.03, 0.03, 0.03))
+	_style_person(man, "Figure")
 	_add(chars, man, root)
 	var player: Node3D = load("res://systems/player.tscn").instantiate()
 	player.name = "Player"
@@ -913,6 +1059,10 @@ func _save(root: Node, path: String) -> void:
 func _mat(color: Color) -> StandardMaterial3D:
 	var key := color.to_html()
 	if _materials.has(key):
+		return _materials[key]
+	var tex := _texture_for(color)
+	if not tex.is_empty():
+		_materials[key] = _tmat(tex[0], tex[1], tex[2])
 		return _materials[key]
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
@@ -1004,3 +1154,490 @@ func _interactable(parent: Node, owner_node: Node, node_name: String, interact_i
 func _yaw_towards(from: Vector3, target: Vector3) -> float:
 	var d := target - from
 	return rad_to_deg(atan2(-d.x, -d.z))
+
+
+# ---------- 재질 (텍스처) ----------
+
+# 회색 상자 색 → [텍스처, 색조, 한 장이 덮는 크기(m)]. 텍스처는 tools/gen_textures.py가 만든다.
+func _texture_for(color: Color) -> Array:
+	var table := [
+		[Color(0.72, 0.68, 0.6), "plaster", Color(0.95, 0.93, 0.9), 2.0],     # 흙벽·회벽
+		[Color(0.5, 0.47, 0.42), "stone_wall", Color(0.78, 0.77, 0.75), 1.3], # 돌담
+		[Color(0.42, 0.3, 0.2), "wood", Color(0.78, 0.72, 0.66), 1.6],        # 마루
+		[Color(0.55, 0.56, 0.58), "snow", Color(0.9, 0.91, 0.94), 4.0],       # 눈 덮인 땅
+		[Color(0.3, 0.2, 0.12), "wood", Color(0.7, 0.62, 0.55), 1.2],         # 대문
+		[Color(0.33, 0.3, 0.27), "road", Color(0.6, 0.58, 0.55), 2.0],        # 부엌 흙바닥
+	]
+	for row in table:
+		if color.is_equal_approx(row[0]):
+			return [row[1], row[2], row[3]]
+	return []
+
+
+func _tmat(kind: String, tint := Color(1, 1, 1), tile_m := 2.0, emission := Color(0, 0, 0)) -> StandardMaterial3D:
+	var key := "%s|%s|%s|%s" % [kind, tint.to_html(), tile_m, emission.to_html()]
+	if _materials.has(key):
+		return _materials[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://art/textures/%s.jpg" % kind)
+	m.albedo_color = tint
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE / tile_m
+	m.roughness = 0.55 if kind.begins_with("tin_roof") else 0.92
+	if kind.begins_with("tin_roof"):
+		m.metallic = 0.3
+	if emission != Color(0, 0, 0):
+		m.emission_enabled = true
+		m.emission = emission
+		m.emission_energy_multiplier = 1.0
+		m.emission_texture = m.albedo_texture
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	_materials[key] = m
+	return m
+
+
+# ---------- 마을 도우미 ----------
+
+# 메시 상자 (CSG보다 가볍다). collide면 StaticBody를 붙인다.
+func _solid(parent: Node, owner_node: Node, solid_name: String, from: Vector3, to: Vector3, mat: Material, collide := true) -> MeshInstance3D:
+	var lo := Vector3(minf(from.x, to.x), minf(from.y, to.y), minf(from.z, to.z))
+	var hi := Vector3(maxf(from.x, to.x), maxf(from.y, to.y), maxf(from.z, to.z))
+	var m := MeshInstance3D.new()
+	m.name = solid_name
+	var bm := BoxMesh.new()
+	bm.size = (hi - lo).max(Vector3(0.02, 0.02, 0.02))
+	m.mesh = bm
+	m.position = (lo + hi) * 0.5
+	m.material_override = mat
+	_add(parent, m, owner_node)
+	if collide:
+		_collider(m, owner_node, bm.size)
+	return m
+
+
+func _collider(parent: Node, owner_node: Node, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Col"
+	_add(parent, body, owner_node)
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	_add(body, cs, owner_node)
+
+
+# 보이지 않는 벽 (마을 경계)
+func _invisible_wall(parent: Node, owner_node: Node, wall_name: String, from: Vector3, to: Vector3) -> void:
+	var lo := Vector3(minf(from.x, to.x), minf(from.y, to.y), minf(from.z, to.z))
+	var hi := Vector3(maxf(from.x, to.x), maxf(from.y, to.y), maxf(from.z, to.z))
+	var holder := Node3D.new()
+	holder.name = wall_name
+	holder.position = (lo + hi) * 0.5
+	_add(parent, holder, owner_node)
+	_collider(holder, owner_node, hi - lo)
+
+
+# 맞배지붕: lo~hi(x,z) 바닥 위 base_y에서 height만큼 솟는다. ridge_x면 용마루가 x 방향.
+func _roof(parent: Node, owner_node: Node, roof_name: String, lo: Vector2, hi: Vector2, base_y: float, height: float, mat: Material, ridge_x := true, sag := 0.0) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.name = roof_name
+	var prism := PrismMesh.new()
+	var w := hi.x - lo.x
+	var d := hi.y - lo.y
+	# PrismMesh는 x-y 삼각형을 z로 민 모양이라, 용마루가 z 방향이다
+	prism.size = Vector3(d, height, w) if ridge_x else Vector3(w, height, d)
+	m.mesh = prism
+	m.position = Vector3((lo.x + hi.x) * 0.5, base_y + height * 0.5, (lo.y + hi.y) * 0.5)
+	m.rotation_degrees = Vector3(0, 90.0 if ridge_x else 0.0, sag)
+	m.material_override = mat
+	_add(parent, m, owner_node)
+	return m
+
+
+func _cylinder(parent: Node, owner_node: Node, cyl_name: String, pos: Vector3, radius: float, height: float, mat: Material, top_radius := -1.0, collide := false) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.name = cyl_name
+	var cm := CylinderMesh.new()
+	cm.bottom_radius = radius
+	cm.top_radius = radius if top_radius < 0.0 else top_radius
+	cm.height = height
+	cm.radial_segments = 10
+	m.mesh = cm
+	m.position = pos + Vector3(0, height * 0.5, 0)
+	m.material_override = mat
+	_add(parent, m, owner_node)
+	if collide:
+		_collider(m, owner_node, Vector3(radius * 1.6, height, radius * 1.6))
+	return m
+
+
+# a에서 b로 잇는 가는 막대 (전깃줄, 금줄)
+func _strand(parent: Node, owner_node: Node, strand_name: String, a: Vector3, b: Vector3, thickness: float, mat: Material) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.name = strand_name
+	var bm := BoxMesh.new()
+	bm.size = Vector3(thickness, thickness, a.distance_to(b))
+	m.mesh = bm
+	m.transform = Transform3D(Basis.looking_at(b - a, Vector3.UP), (a + b) * 0.5)
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add(parent, m, owner_node)
+	return m
+
+
+# 시골집 한 채: 마당을 두른 담 + 남향 본채 + 지붕 + 장독대.
+# x0~x1, z0~z1은 담 안쪽 마당. gate_south면 대문이 남쪽 담(z1)에, 아니면 북쪽 담(z0)에 난다.
+func _village_house(geo: Node, owner_node: Node, house_name: String, x0: float, z0: float, x1: float, z1: float, gate_south: bool, roof_kind: String, lit: bool, wall_kind := "stone", collapsed := false) -> void:
+	var node := Node3D.new()
+	node.name = house_name
+	_add(geo, node, owner_node)
+	var wall_mat := _tmat("stone_wall", Color(0.78, 0.77, 0.75), 1.3) if wall_kind == "stone" else _tmat("concrete", Color(0.82, 0.82, 0.8), 2.0)
+	var wh := 1.45 if wall_kind == "stone" else 1.6
+	var gx := (x0 + x1) * 0.5
+	var gate_z := z1 if gate_south else z0
+	var back_z := z0 if gate_south else z1
+	_solid(node, owner_node, "WallBack", Vector3(x0, 0, back_z - 0.2), Vector3(x1, wh, back_z + 0.2), wall_mat)
+	if collapsed:
+		# 무너진 담: 서쪽 담 가운데가 허물어져 낮은 돌무더기만 남았다
+		var mid := (z0 + z1) * 0.5
+		_solid(node, owner_node, "WallWestA", Vector3(x0 - 0.2, 0, z0), Vector3(x0 + 0.2, wh, mid - 1.5), wall_mat)
+		_solid(node, owner_node, "WallWestB", Vector3(x0 - 0.2, 0, mid + 1.5), Vector3(x0 + 0.2, wh, z1), wall_mat)
+		_solid(node, owner_node, "Rubble", Vector3(x0 - 0.6, 0, mid - 1.5), Vector3(x0 + 0.5, 0.35, mid + 1.5), wall_mat, false)
+	else:
+		_solid(node, owner_node, "WallWest", Vector3(x0 - 0.2, 0, z0), Vector3(x0 + 0.2, wh, z1), wall_mat)
+	_solid(node, owner_node, "WallEast", Vector3(x1 - 0.2, 0, z0), Vector3(x1 + 0.2, wh, z1), wall_mat)
+	_solid(node, owner_node, "WallFrontA", Vector3(x0, 0, gate_z - 0.2), Vector3(gx - 0.9, wh, gate_z + 0.2), wall_mat)
+	_solid(node, owner_node, "WallFrontB", Vector3(gx + 0.9, 0, gate_z - 0.2), Vector3(x1, wh, gate_z + 0.2), wall_mat)
+	# 본채: 마당 뒤쪽 (남향)
+	var bw := (x1 - x0) * 0.68
+	var bx0 := gx - bw * 0.5
+	var bz0: float
+	var bz1: float
+	if gate_south:
+		bz0 = z0 + 1.0
+		bz1 = bz0 + 4.2
+	else:
+		bz1 = z1 - 1.2
+		bz0 = bz1 - 4.2
+	var stone_base := _tmat("stone_wall", Color(0.8, 0.8, 0.8), 1.2)
+	var plaster := _tmat("plaster", Color(0.92, 0.9, 0.86) if not collapsed else Color(0.6, 0.58, 0.55), 2.0)
+	_solid(node, owner_node, "Base", Vector3(bx0 - 0.3, 0, bz0 - 0.3), Vector3(bx0 + bw + 0.3, 0.35, bz1 + 0.3), stone_base)
+	_solid(node, owner_node, "Body", Vector3(bx0, 0.35, bz0), Vector3(bx0 + bw, 2.75, bz1), plaster)
+	# 마당 쪽 창호: 불이 켜진 집은 한지에 불빛이 비친다
+	var front_z := bz1 + 0.03 if gate_south else bz0 - 0.03
+	var paper := _tmat("paper_door", Color(1, 1, 1), 1.0, Color(1.0, 0.72, 0.4) if lit else Color(0, 0, 0))
+	if not lit:
+		paper = _tmat("paper_door", Color(0.55, 0.52, 0.48), 1.0)
+	if collapsed:
+		paper = _tmat("paper_door", Color(0.25, 0.23, 0.2), 1.0)
+	var doors := 3
+	for i in doors:
+		var cx := bx0 + bw * (i + 0.5) / doors
+		_solid(node, owner_node, "Door%d" % i, Vector3(cx - 0.55, 0.75, front_z - 0.03), Vector3(cx + 0.55, 2.35, front_z + 0.03), paper, false)
+	# 툇마루
+	var tz0 := bz1 if gate_south else bz0 - 0.9
+	_solid(node, owner_node, "Toenmaru", Vector3(bx0, 0.35, tz0), Vector3(bx0 + bw, 0.5, tz0 + 0.9), _tmat("wood", Color(0.85, 0.8, 0.75), 1.2))
+	# 지붕
+	var roof_mat: Material
+	var roof_h := 1.7
+	match roof_kind:
+		"tile":
+			roof_mat = _tmat("roof_tile", Color(0.85, 0.85, 0.88), 3.0)
+		"blue":
+			roof_mat = _tmat("tin_roof_blue", Color(0.9, 0.9, 0.9), 2.5)
+			roof_h = 1.1
+		"red":
+			roof_mat = _tmat("tin_roof_red", Color(0.9, 0.9, 0.9), 2.5)
+			roof_h = 1.1
+		_:
+			roof_mat = _tmat("concrete", Color(0.45, 0.45, 0.47), 2.5)   # 슬레이트
+			roof_h = 1.0
+	_roof(node, owner_node, "Roof", Vector2(bx0 - 0.8, bz0 - 0.9), Vector2(bx0 + bw + 0.8, bz1 + 0.9), 2.7, roof_h, roof_mat, true, 7.0 if collapsed else 0.0)
+	# 장독대: 마당 구석
+	var jar_mat := _mat(Color(0.25, 0.15, 0.1))
+	var jx := x1 - 1.6
+	var jz := z1 - 1.6 if gate_south else z0 + 1.6
+	_solid(node, owner_node, "JangdokBase", Vector3(jx - 0.9, 0, jz - 0.7), Vector3(jx + 0.9, 0.25, jz + 0.7), stone_base)
+	for k in 4:
+		var jp := Vector3(jx - 0.6 + (k % 2) * 1.2, 0.25, jz - 0.3 + floorf(k / 2.0) * 0.6)
+		_cylinder(node, owner_node, "Jar%d" % k, jp, 0.26 - k * 0.03, 0.55 - k * 0.06, jar_mat, 0.18)
+	# 대문 옆 연탄재 (2004년 시골)
+	var ash := _mat(Color(0.62, 0.6, 0.58))
+	for k in 3:
+		_cylinder(node, owner_node, "Briquette%d" % k, Vector3(gx + 1.3 + k * 0.32, 0, gate_z + (0.45 if gate_south else -0.45)), 0.075, 0.15 * (1 + k % 2), ash)
+
+
+func _pine(parent: Node, owner_node: Node, tree_name: String, pos: Vector3, h: float) -> void:
+	var bark := _tmat("bark", Color(0.8, 0.8, 0.8), 1.0)
+	var needles := _mat(Color(0.1, 0.16, 0.12))
+	var snowy := _mat(Color(0.72, 0.76, 0.8))
+	_cylinder(parent, owner_node, tree_name + "Trunk", pos, 0.14 * h / 6.0 + 0.06, h * 0.45, bark)
+	for i in 3:
+		var y := h * (0.3 + i * 0.2)
+		var r := h * (0.28 - i * 0.07)
+		_cylinder(parent, owner_node, "%sCone%d" % [tree_name, i], pos + Vector3(0, y, 0), r, h * 0.32, needles if i % 2 == 0 else snowy, 0.0)
+
+
+func _bare_tree(parent: Node, owner_node: Node, tree_name: String, pos: Vector3, h: float, rng: RandomNumberGenerator) -> void:
+	var bark := _tmat("bark", Color(0.7, 0.7, 0.7), 1.0)
+	_cylinder(parent, owner_node, tree_name + "Trunk", pos, 0.12 * h / 5.0 + 0.05, h * 0.6, bark, 0.06 * h / 5.0 + 0.03)
+	for i in 4:
+		var a := rng.randf() * TAU
+		var start := pos + Vector3(0, h * (0.45 + 0.1 * i), 0)
+		var tip := start + Vector3(cos(a) * h * 0.3, h * 0.28, sin(a) * h * 0.3)
+		_strand(parent, owner_node, "%sBranch%d" % [tree_name, i], start, tip, 0.07, bark)
+
+
+# 전봇대 (2004년 시멘트 전봇대) — 꼭대기 위치를 돌려준다
+func _pole(parent: Node, owner_node: Node, pole_name: String, pos: Vector3) -> Vector3:
+	var concrete := _tmat("concrete", Color(0.7, 0.7, 0.68), 1.5)
+	_cylinder(parent, owner_node, pole_name, pos, 0.16, 8.0, concrete, 0.11, true)
+	_solid(parent, owner_node, pole_name + "Arm", pos + Vector3(-0.7, 7.3, -0.06), pos + Vector3(0.7, 7.42, 0.06), concrete, false)
+	return pos + Vector3(0, 7.4, 0)
+
+
+# ---------- 마을 (🟡 제안: 배산임수 집촌 — 뒷산 아래 집들, 앞에 개울과 논, 마을 입구에 장승·당산나무·정자) ----------
+# 참고: 실제 한국 농촌 마을 지도의 일반적인 구조(마을 안길 + 고샅, 돌담, 마을회관, 앞 개울, 들판,
+#   입구의 당산나무와 장승, 뒷산 당집). 실제 마을을 그대로 옮긴 것은 아니다.
+# 좌표: 할머니 댁(x -3~18, z -6~12)과 골목(x 7.5~10.5, z 12~40)은 그대로 두고 그 둘레로 넓힌다.
+#   마을 안길: z 40~44 (동서). 마을 입구 길: x 18~22 (남북, z 44~110). 개울: z 66~70.
+func _build_village(geo: Node3D, owner_node: Node) -> void:
+	var village := Node3D.new()
+	village.name = "Village"
+	_add(geo, village, owner_node)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2004
+	var snow := _tmat("snow", Color(0.9, 0.91, 0.94), 4.0)
+	var road := _tmat("road", Color(0.85, 0.83, 0.8), 3.0)
+	var concrete := _tmat("concrete", Color(0.75, 0.75, 0.73), 2.0)
+	var wood := _tmat("wood", Color(0.8, 0.75, 0.7), 1.2)
+
+	# 땅: 개울 자리만 비운다
+	_solid(village, owner_node, "GroundNorth", Vector3(-62, -0.2, -34), Vector3(76, 0, 66), snow)
+	_solid(village, owner_node, "GroundSouth", Vector3(-62, -0.2, 70), Vector3(76, 0, 114), snow)
+	_solid(village, owner_node, "StreamBed", Vector3(-62, -1.1, 66), Vector3(76, -0.9, 70), _tmat("stone_wall", Color(0.4, 0.4, 0.42), 1.2))
+	var water := StandardMaterial3D.new()
+	water.albedo_color = Color(0.08, 0.1, 0.12)
+	water.metallic = 0.6
+	water.roughness = 0.08
+	_solid(village, owner_node, "StreamWater", Vector3(-62, -0.62, 66), Vector3(76, -0.6, 70), water, false)
+	_solid(village, owner_node, "StreamIceN", Vector3(-62, -0.6, 66), Vector3(76, -0.55, 66.6), _mat(Color(0.75, 0.8, 0.86)), false)
+	_solid(village, owner_node, "StreamIceS", Vector3(-62, -0.6, 69.4), Vector3(76, -0.55, 70), _mat(Color(0.75, 0.8, 0.86)), false)
+	# 개울가에 빠지지 않게 (다리 자리만 비운다)
+	_invisible_wall(village, owner_node, "StreamGuardNW", Vector3(-62, 0, 65.6), Vector3(17.8, 2, 66))
+	_invisible_wall(village, owner_node, "StreamGuardNE", Vector3(22.2, 0, 65.6), Vector3(76, 2, 66))
+	_invisible_wall(village, owner_node, "StreamGuardSW", Vector3(-62, 0, 70), Vector3(17.8, 2, 70.4))
+	_invisible_wall(village, owner_node, "StreamGuardSE", Vector3(22.2, 0, 70), Vector3(76, 2, 70.4))
+	# 시멘트 다리 + 낮은 난간
+	_solid(village, owner_node, "Bridge", Vector3(17.6, -0.3, 65.2), Vector3(22.4, 0.02, 70.8), concrete)
+	_solid(village, owner_node, "BridgeRailW", Vector3(17.6, 0, 65.4), Vector3(17.9, 0.6, 70.6), concrete)
+	_solid(village, owner_node, "BridgeRailE", Vector3(22.1, 0, 65.4), Vector3(22.4, 0.6, 70.6), concrete)
+
+	# 길: 마을 안길, 입구 길, 골목 바닥, 산 입구 길
+	_solid(village, owner_node, "MainLane", Vector3(-56, 0.0, 40), Vector3(72, 0.03, 44), road, false)
+	_solid(village, owner_node, "EntranceRoad", Vector3(18, 0.0, 44), Vector3(22, 0.03, 112), road, false)
+	_solid(village, owner_node, "AlleyFloor", Vector3(7.5, 0.0, 12), Vector3(10.5, 0.03, 40), road, false)
+	_solid(village, owner_node, "MountainPath", Vector3(-40, 0.0, -6), Vector3(-37, 0.03, 40), road, false)
+
+	# 길 북쪽 집들 (대문은 남쪽, 안길 쪽)
+	_village_house(village, owner_node, "HouseW1", -22, 25, -10, 39, true, "blue", true)
+	_village_house(village, owner_node, "HouseW2", -35, 26, -24, 39, true, "tile", false)
+	_village_house(village, owner_node, "HouseW0", -9.5, 30, -0.5, 39, true, "red", false, "cement")
+	_village_house(village, owner_node, "HouseE1", 17, 26, 28, 39, true, "red", true)
+	_village_house(village, owner_node, "HouseE2", 30, 26, 42, 39, true, "tile", true)
+	_village_house(village, owner_node, "HouseE3", 44, 24, 56, 39, true, "slate", false, "cement")
+	# 마을 끝 빈집 (원안: 이장·할머니가 들어가지 말라고 한 곳). 담이 허물어져 있고 지붕이 내려앉았다.
+	_village_house(village, owner_node, "EmptyHouse", -53, 24, -42, 39, true, "tile", false, "stone", true)
+	# 길 남쪽 집들 (대문은 북쪽, 안길 쪽)
+	_village_house(village, owner_node, "HouseS1", -6, 45, 6, 57, false, "blue", false)
+	_village_house(village, owner_node, "HouseS2", -20, 45, -8, 57, false, "tile", true)
+	_village_house(village, owner_node, "HouseS3", 40, 45, 52, 56, false, "red", false, "cement")
+
+	# 마을회관 (원안 장소 목록: 명절인데 유독 신발이 많다)
+	var hall := Node3D.new()
+	hall.name = "VillageHall"
+	_add(village, hall, owner_node)
+	_solid(hall, owner_node, "Body", Vector3(24, 0, 47), Vector3(36, 3.2, 55), concrete)
+	_solid(hall, owner_node, "RoofSlab", Vector3(23.6, 3.2, 46.6), Vector3(36.4, 3.45, 55.4), _tmat("concrete", Color(0.5, 0.5, 0.5), 2.0))
+	_solid(hall, owner_node, "Sign", Vector3(27.5, 2.55, 46.9), Vector3(32.5, 3.05, 46.97), _mat(Color(0.85, 0.85, 0.8)), false)
+	var fluorescent := _mat(Color(0.75, 0.85, 0.95))
+	fluorescent.emission_enabled = true
+	fluorescent.emission = Color(0.75, 0.88, 1.0)
+	fluorescent.emission_energy_multiplier = 1.4
+	for i in 3:
+		var wx := 25.0 + i * 4.0 if i < 2 else 33.0
+		_solid(hall, owner_node, "Window%d" % i, Vector3(wx, 1.1, 46.92), Vector3(wx + 2.0, 2.2, 46.97), fluorescent, false)
+	_solid(hall, owner_node, "Door", Vector3(29.2, 0, 46.9), Vector3(30.8, 2.2, 46.97), _mat(Color(0.18, 0.2, 0.22)), false)
+	# 문 앞에 신발이 잔뜩
+	var shoe_colors := [Color(0.1, 0.1, 0.1), Color(0.35, 0.3, 0.25), Color(0.6, 0.6, 0.62), Color(0.2, 0.22, 0.3)]
+	for i in 12:
+		var sx := 28.6 + (i % 6) * 0.48 + rng.randf_range(-0.08, 0.08)
+		var sz := 46.2 + floorf(i / 6.0) * 0.35
+		_solid(hall, owner_node, "Shoe%d" % i, Vector3(sx, 0, sz), Vector3(sx + 0.13, 0.1, sz + 0.28), _mat(shoe_colors[i % 4]), false)
+	# 마을 방송 스피커 기둥
+	var speaker_top := _pole(hall, owner_node, "SpeakerPole", Vector3(23.2, 0, 45.6))
+	for k in 2:
+		var horn := _cylinder(hall, owner_node, "Horn%d" % k, speaker_top + Vector3(0, -0.6, 0), 0.32, 0.6, _mat(Color(0.72, 0.72, 0.7)), 0.06)
+		horn.rotation_degrees = Vector3(90, 0, 90.0 + k * 180.0)
+
+	# 마을 입구: 장승 한 쌍, 당산나무(금줄), 정자, 버스 정류장
+	var entrance := Node3D.new()
+	entrance.name = "Entrance"
+	_add(village, entrance, owner_node)
+	var bark := _tmat("bark", Color(0.85, 0.82, 0.78), 1.0)
+	for side in [-1, 1]:
+		var jx := 20.0 + float(side) * 3.0
+		var post := _cylinder(entrance, owner_node, "Jangseung%s" % ("W" if side < 0 else "E"), Vector3(jx, 0, 100), 0.26, 2.7, bark, 0.24, true)
+		var face_mat := _mat(Color(0.05, 0.04, 0.04))
+		for e in [-1, 1]:
+			_solid(entrance, owner_node, "JangseungEye%d%d" % [side, e], Vector3(jx + e * 0.1 - 0.05, 2.25, 100.22), Vector3(jx + e * 0.1 + 0.05, 2.33, 100.28), face_mat, false)
+		_solid(entrance, owner_node, "JangseungMouth%d" % side, Vector3(jx - 0.12, 1.95, 100.22), Vector3(jx + 0.12, 2.0, 100.28), face_mat, false)
+		_cylinder(entrance, owner_node, "JangseungHat%d" % side, Vector3(jx, 2.7, 100), 0.3, 0.35, _mat(Color(0.1, 0.1, 0.1)), 0.18)
+		post.set_meta("note", "장승")
+	# 당산나무 + 금줄 (흰 종이가 매달린 새끼줄)
+	_cylinder(entrance, owner_node, "DangsanTrunk", Vector3(30, 0, 96), 0.95, 4.5, bark, 0.7, true)
+	for i in 7:
+		var a := TAU * i / 7.0 + 0.3
+		var start := Vector3(30, 3.6 + (i % 3) * 0.4, 96)
+		var tip := start + Vector3(cos(a) * 4.5, 2.5 + (i % 2), sin(a) * 4.5)
+		_strand(entrance, owner_node, "DangsanBranch%d" % i, start, tip, 0.22, bark)
+		_strand(entrance, owner_node, "DangsanTwig%d" % i, tip, tip + Vector3(cos(a + 0.6) * 1.8, 1.2, sin(a + 0.6) * 1.8), 0.08, bark)
+	var rope := _mat(Color(0.7, 0.62, 0.45))
+	var paper_strip := _mat(Color(0.95, 0.94, 0.9))
+	for i in 10:
+		var a0 := TAU * i / 10.0
+		var a1 := TAU * (i + 1) / 10.0
+		var p0 := Vector3(30 + cos(a0) * 0.98, 1.5, 96 + sin(a0) * 0.98)
+		var p1 := Vector3(30 + cos(a1) * 0.98, 1.5, 96 + sin(a1) * 0.98)
+		_strand(entrance, owner_node, "Geumjul%d" % i, p0, p1, 0.05, rope)
+		_solid(entrance, owner_node, "GeumjulPaper%d" % i, p0 + Vector3(-0.04, -0.3, -0.04), p0 + Vector3(0.04, 0, 0.04), paper_strip, false)
+	# 정자
+	_solid(entrance, owner_node, "PavilionFloor", Vector3(32, 0, 100), Vector3(36.5, 0.55, 104.5), wood)
+	for cx in [32.2, 36.3]:
+		for cz in [100.2, 104.3]:
+			_cylinder(entrance, owner_node, "PavilionPost%s%s" % [cx, cz], Vector3(cx, 0.55, cz), 0.12, 2.3, wood, -1.0, true)
+	_roof(entrance, owner_node, "PavilionRoof", Vector2(31.3, 99.3), Vector2(37.2, 105.2), 2.85, 1.3, _tmat("roof_tile", Color(0.85, 0.85, 0.88), 3.0), true)
+	# 버스 정류장 (하루 몇 번 다니는 군내버스)
+	_solid(entrance, owner_node, "BusStopBack", Vector3(13.4, 0, 103.8), Vector3(16.6, 2.3, 104.0), concrete)
+	_solid(entrance, owner_node, "BusStopRoof", Vector3(13.2, 2.3, 102.6), Vector3(16.8, 2.42, 104.1), _tmat("tin_roof_blue", Color(0.9, 0.9, 0.9), 2.0), false)
+	_solid(entrance, owner_node, "BusStopBench", Vector3(13.8, 0.4, 103.2), Vector3(16.2, 0.48, 103.7), wood)
+	_cylinder(entrance, owner_node, "BusSignPole", Vector3(17.2, 0, 102.6), 0.04, 2.4, _mat(Color(0.6, 0.6, 0.6)))
+	_solid(entrance, owner_node, "BusSign", Vector3(16.95, 2.0, 102.58), Vector3(17.45, 2.5, 102.62), _mat(Color(0.2, 0.35, 0.7)), false)
+
+	# 산 입구: 마을 끝 빈집 옆으로 뒷산 오르는 길, 금줄로 막혀 있다 (원안: 3일차 아저씨와 접촉)
+	var mountain_gate := Node3D.new()
+	mountain_gate.name = "MountainEntrance"
+	_add(village, mountain_gate, owner_node)
+	_cylinder(mountain_gate, owner_node, "RopePostW", Vector3(-40.6, 0, 2), 0.1, 1.8, bark, -1.0, true)
+	_cylinder(mountain_gate, owner_node, "RopePostE", Vector3(-36.4, 0, 2), 0.1, 1.8, bark, -1.0, true)
+	_strand(mountain_gate, owner_node, "Rope", Vector3(-40.6, 1.45, 2), Vector3(-36.4, 1.5, 2), 0.05, rope)
+	for i in 6:
+		var px := -40.2 + i * 0.75
+		_solid(mountain_gate, owner_node, "RopePaper%d" % i, Vector3(px - 0.05, 1.12, 1.98), Vector3(px + 0.05, 1.45, 2.02), paper_strip, false)
+	_invisible_wall(mountain_gate, owner_node, "RopeBlock", Vector3(-41, 0, 1.4), Vector3(-36, 3, 1.8))
+	# 뒷산 당집 (멀리 보이는 실루엣, 아직 갈 수 없다)
+	var shrine := Node3D.new()
+	shrine.name = "Shrine"
+	_add(village, shrine, owner_node)
+	_solid(shrine, owner_node, "ShrineBody", Vector3(-33, 9, -44), Vector3(-29, 11.2, -41), _mat(Color(0.25, 0.2, 0.18)), false)
+	_roof(shrine, owner_node, "ShrineRoof", Vector2(-33.6, -44.6), Vector2(-28.4, -40.4), 11.2, 1.0, _tmat("roof_tile", Color(0.6, 0.6, 0.62), 3.0), true)
+
+	# 논 (눈 덮인 그루터기, 논둑) — 개울 북쪽 한 줄, 남쪽 세 줄
+	var paddy := _tmat("paddy", Color(0.95, 0.95, 0.97), 3.0)
+	var bank := _tmat("snow", Color(0.85, 0.86, 0.9), 3.0)
+	for row in [[58.5, 65.0], [72.0, 79.5], [80.5, 88.0], [89.0, 96.0]]:
+		for x in range(-54, 72, 12):
+			if x + 12 > 16 and x < 24:
+				continue   # 입구 길 자리
+			_solid(village, owner_node, "Paddy%d_%d" % [x, int(row[0])], Vector3(x + 0.3, -0.08, row[0]), Vector3(x + 11.7, 0.0, row[1]), paddy, false)
+			_solid(village, owner_node, "Bank%d_%d" % [x, int(row[0])], Vector3(x, 0, row[1]), Vector3(x + 12, 0.28, row[1] + 0.45), bank, false)
+	# 비닐하우스 두 동
+	var vinyl := StandardMaterial3D.new()
+	vinyl.albedo_color = Color(0.85, 0.88, 0.9, 0.55)
+	vinyl.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	vinyl.roughness = 0.3
+	for i in 2:
+		var gh := MeshInstance3D.new()
+		gh.name = "Greenhouse%d" % i
+		var half := CylinderMesh.new()
+		half.top_radius = 2.6
+		half.bottom_radius = 2.6
+		half.height = 14.0
+		half.radial_segments = 14
+		gh.mesh = half
+		gh.position = Vector3(48 + i * 7, 0.0, 81)
+		gh.rotation_degrees = Vector3(90, 0, 0)
+		gh.material_override = vinyl
+		_add(village, gh, owner_node)
+		_collider(gh, owner_node, Vector3(5.2, 14, 5.2))
+
+	# 전봇대와 전깃줄: 안길 남쪽 가장자리, 입구 길 동쪽 가장자리
+	var wire := _mat(Color(0.05, 0.05, 0.05))
+	var tops: Array[Vector3] = []
+	for x in range(-48, 70, 14):
+		tops.append(_pole(village, owner_node, "PoleLane%d" % x, Vector3(x, 0, 44.6)))
+	for i in range(tops.size() - 1):
+		_strand(village, owner_node, "WireLane%d" % i, tops[i], tops[i + 1], 0.025, wire)
+	var road_tops: Array[Vector3] = []
+	for z in range(50, 110, 14):
+		road_tops.append(_pole(village, owner_node, "PoleRoad%d" % z, Vector3(22.8, 0, z)))
+	for i in range(road_tops.size() - 1):
+		_strand(village, owner_node, "WireRoad%d" % i, road_tops[i], road_tops[i + 1], 0.025, wire)
+	# 보안등 갓 (불빛은 _build_village_lights)
+	for p in [Vector3(-20, 0, 44.6), Vector3(22, 0, 44.6), Vector3(22.8, 0, 92), Vector3(-48, 0, 44.6)]:
+		_solid(village, owner_node, "LampHead%d" % int(p.x * 10 + p.z), p + Vector3(-0.5, 5.6, -0.18), p + Vector3(0.0, 5.75, 0.18), _mat(Color(0.3, 0.3, 0.3)), false)
+
+	# 나무: 뒷산 소나무, 마을 사이 감나무·잡목
+	for i in 70:
+		var px := rng.randf_range(-58, 72)
+		var pz := rng.randf_range(-33, -8)
+		if px > -6 and px < 20 and pz > -8:
+			continue
+		_pine(village, owner_node, "Pine%d" % i, Vector3(px, 0, pz), rng.randf_range(5, 9))
+	for p in [Vector3(-14, 0, 22), Vector3(-29, 0, 23), Vector3(13, 0, 22), Vector3(46, 0, 21), Vector3(-46, 0, 21),
+			Vector3(2, 0, 60), Vector3(-30, 0, 60), Vector3(38, 0, 61), Vector3(60, 0, 50), Vector3(-50, 0, 50), Vector3(25, 0, 22)]:
+		_bare_tree(village, owner_node, "Tree%d" % int(p.x * 100 + p.z), p, rng.randf_range(4, 6.5), rng)
+
+	# 둘레 산 (안개 너머 실루엣)
+	var hill := _tmat("snow", Color(0.32, 0.35, 0.42), 14.0)
+	_roof(village, owner_node, "RidgeNorth", Vector2(-110, -100), Vector2(130, -34), 0, 42, hill, true)
+	_roof(village, owner_node, "RidgeWest", Vector2(-130, -40), Vector2(-62, 130), 0, 30, hill, false)
+	_roof(village, owner_node, "RidgeEast", Vector2(76, -40), Vector2(140, 130), 0, 34, hill, false)
+	_roof(village, owner_node, "RidgeSouth", Vector2(-110, 114), Vector2(130, 170), 0, 22, hill, true)
+	# 봉우리들: 산 능선이 한 줄로 보이지 않게
+	for i in 14:
+		var cx := rng.randf_range(-100, 120)
+		var cz := rng.randf_range(-90, -45)
+		var w := rng.randf_range(30, 60)
+		var peak := _roof(village, owner_node, "Peak%d" % i, Vector2(cx - w * 0.5, cz - w * 0.4), Vector2(cx + w * 0.5, cz + w * 0.4), 0, rng.randf_range(35, 60), hill, rng.randf() > 0.5)
+		peak.rotation_degrees.y += rng.randf_range(-25, 25)
+	for i in 8:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var cx := 100.0 * side + rng.randf_range(-10, 10)
+		var cz := rng.randf_range(-20, 120)
+		_roof(village, owner_node, "SidePeak%d" % i, Vector2(cx - 25, cz - 20), Vector2(cx + 25, cz + 20), 0, rng.randf_range(28, 45), hill, false)
+	# 산 아래 솔숲 (언덕 위)
+	for i in 16:
+		var px := rng.randf_range(31, 44)
+		var pz := rng.randf_range(8, 24)
+		_pine(village, owner_node, "FootPine%d" % i, Vector3(px, (1.0 - absf(px - 37.0) / 9.0) * 8.0 - 0.5, pz), rng.randf_range(4, 7))
+
+	# 마을 경계 (보이지 않는 벽)
+	_invisible_wall(village, owner_node, "BoundW", Vector3(-58.5, 0, -34), Vector3(-58, 4, 114))
+	_invisible_wall(village, owner_node, "BoundE", Vector3(72, 0, -34), Vector3(72.5, 4, 114))
+	_invisible_wall(village, owner_node, "BoundN", Vector3(-58, 0, -12), Vector3(72, 4, -11.5))
+	_invisible_wall(village, owner_node, "BoundS", Vector3(-58, 0, 110), Vector3(72, 4, 110.5))
+
+
+func _build_village_lights(lights: Node3D, owner_node: Node) -> void:
+	# 나트륨 보안등 (주황빛). 마을 끝 빈집 쪽 하나는 깜빡인다.
+	var sodium := Color(1.0, 0.6, 0.28)
+	for p in [Vector3(-20, 5.5, 44.6), Vector3(22, 5.5, 44.6), Vector3(22.8, 5.5, 92)]:
+		var l := _omni(lights, owner_node, "StreetLamp%d" % int(p.x * 10 + p.z), p + Vector3(-0.25, 0, 0), sodium, 1.3, 11.0, false)
+		l.shadow_enabled = false
+	var flicker := _omni(lights, owner_node, "StreetLampFlicker", Vector3(-48.25, 5.5, 44.6), sodium, 1.1, 10.0, false)
+	flicker.shadow_enabled = false
+	flicker.set_script(load("res://spaces/flicker_light.gd"))
+	var hall := _omni(lights, owner_node, "HallLight", Vector3(30, 2.4, 45.6), Color(0.8, 0.9, 1.0), 0.9, 6.0, false)
+	hall.shadow_enabled = false

@@ -616,7 +616,9 @@ func test_graphics_styles() -> void:
 	scene.get_node("Director").next_scene = ""
 	var house: Node = scene.get_node("House")
 	var env: Environment = house.get_node("WorldEnvironment").environment
-	var wall: CSGBox3D = house.get_node("Geometry/AnchaeBack")
+	var wall: CSGCylinder3D = house.get_node("Props/DinnerTable")   # 텍스처 없는 단색 재질
+	var plaster: CSGBox3D = house.get_node("Geometry/AnchaeBack")   # 흙벽 텍스처
+	check(plaster.material.albedo_texture != null, "벽에 흙벽 텍스처")
 	var base_fog := env.fog_density
 	var base_tonemap := env.tonemap_mode
 	await process_frame
@@ -625,7 +627,8 @@ func test_graphics_styles() -> void:
 	check(gs.set_style("cinematic"), "영화 스타일 적용")
 	check(env.glow_enabled and env.tonemap_mode == Environment.TONE_MAPPER_ACES, "영화: 빛 번짐 + ACES")
 	check(is_equal_approx(env.fog_density, base_fog * 1.3), "영화: 안개 배율")
-	check(wall.material.albedo_texture != null and wall.material.normal_enabled, "영화: 벽에 결")
+	check(wall.material.albedo_texture != null and wall.material.normal_enabled, "영화: 단색 재질에 결")
+	check(not plaster.material.has_meta("gs_detail"), "영화: 원래 텍스처는 그대로")
 	check(house.get_node("Lights/DaecheongLamp").shadow_blur > 2.0, "영화: 부드러운 그림자")
 	await process_frame
 	check(gs.overlay_active() and float(gs.screen_param("vignette")) > 0.0, "영화: 후처리 켜짐")

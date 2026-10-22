@@ -1,11 +1,14 @@
-# 공통 인물. 로우폴리 회색 상자 단계라 몸통·머리는 기본 도형이고 옷 색만 바꾼다.
-# 앞쪽은 -Z 방향이다. 자식: Body(MeshInstance3D), Head(Node3D, 그 아래 HeadMesh), Hitbox(StaticBody3D)
+# 공통 인물. 로우폴리 단계라 몸통·머리는 기본 도형이고 옷·피부·머리 색과 머리 모양만 바꾼다.
+# 앞쪽은 -Z 방향이다. 자식: Body(MeshInstance3D, 그 아래 ArmL·ArmR), Head(Node3D, 그 아래 HeadMesh·Face), Hitbox(StaticBody3D)
 # (노션 「프로젝트 구조 v2」 family_member.tscn, 「개발 로드맵 v2」 인물 단순화)
 class_name Person
 extends Node3D
 
 @export var speaker_id := ""
 @export var outfit_color := Color(0.45, 0.45, 0.5)
+@export var skin_color := Color(0.8, 0.66, 0.55)
+@export var hair_color := Color(0.08, 0.07, 0.07)
+@export_enum("short", "long", "bun", "cap", "none") var hair_style := "short"
 @export var seated := false: set = set_seated
 @export var lying := false: set = set_lying
 
@@ -24,8 +27,76 @@ func _ready() -> void:
 		hitbox.set_meta("speaker_id", speaker_id)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = outfit_color
+	material.roughness = 0.95
 	body.material_override = material
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = skin_color
+	skin.roughness = 0.7
+	for arm_name in ["ArmL", "ArmR"]:
+		var arm := body.get_node_or_null(arm_name) as MeshInstance3D
+		if arm:
+			arm.material_override = material
+			(arm.get_node("Hand") as MeshInstance3D).material_override = skin
+	var head_mesh := head.get_node_or_null("HeadMesh") as MeshInstance3D
+	if head_mesh:
+		head_mesh.material_override = skin
+	var neck := head.get_node_or_null("Neck") as MeshInstance3D
+	if neck:
+		neck.material_override = skin
+	var face := head.get_node_or_null("Face")
+	if face:
+		for part in face.get_children():
+			if part.has_meta("skin"):
+				(part as MeshInstance3D).material_override = skin
+	_build_hair()
 	_apply_pose()
+
+
+func _build_hair() -> void:
+	if hair_style == "none" or head.has_node("Hair"):
+		return
+	var hair_mat := StandardMaterial3D.new()
+	hair_mat.albedo_color = hair_color
+	hair_mat.roughness = 0.85
+	var hair := Node3D.new()
+	hair.name = "Hair"
+	head.add_child(hair)
+	var top := MeshInstance3D.new()
+	var cap := SphereMesh.new()
+	cap.radius = 0.145
+	cap.height = 0.24
+	cap.is_hemisphere = true
+	top.mesh = cap
+	top.position = Vector3(0, 0.03, 0.012)
+	top.material_override = hair_mat
+	hair.add_child(top)
+	var back := MeshInstance3D.new()
+	var back_mesh := BoxMesh.new()
+	back.mesh = back_mesh
+	back.material_override = hair_mat
+	match hair_style:
+		"short":
+			back_mesh.size = Vector3(0.25, 0.12, 0.06)
+			back.position = Vector3(0, -0.01, 0.11)
+		"long":
+			back_mesh.size = Vector3(0.27, 0.34, 0.07)
+			back.position = Vector3(0, -0.1, 0.11)
+		"bun":
+			back_mesh.size = Vector3(0.24, 0.1, 0.06)
+			back.position = Vector3(0, 0.0, 0.11)
+			var bun := MeshInstance3D.new()
+			var bun_mesh := SphereMesh.new()
+			bun_mesh.radius = 0.065
+			bun_mesh.height = 0.12
+			bun.mesh = bun_mesh
+			bun.position = Vector3(0, 0.03, 0.16)
+			bun.material_override = hair_mat
+			hair.add_child(bun)
+		"cap":
+			# 털모자 (시골 어르신)
+			back_mesh.size = Vector3(0.27, 0.1, 0.27)
+			back.position = Vector3(0, 0.05, 0.0)
+	hair.add_child(back)
 
 
 func set_seated(value: bool) -> void:
@@ -109,12 +180,18 @@ func point_at(target: Vector3) -> void:
 	arm.global_position = shoulder.lerp(target, 0.3 / maxf(shoulder.distance_to(target), 0.31))
 	arm.look_at(target, Vector3.UP)
 	arm.visible = true
+	var hanging := body.get_node_or_null("ArmR") as Node3D
+	if hanging:
+		hanging.visible = false
 
 
 func stop_pointing() -> void:
 	var arm := get_node_or_null("Arm")
 	if arm:
 		arm.visible = false
+	var hanging := body.get_node_or_null("ArmR") as Node3D
+	if hanging:
+		hanging.visible = true
 
 
 # 직선으로 걸어간다
