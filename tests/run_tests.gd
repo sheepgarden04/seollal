@@ -565,12 +565,13 @@ func test_day1_car_flow() -> void:
 	await _wait(0.5)
 	check(not is_equal_approx(tree.position.z, z0), "바깥 풍경이 흘러간다")
 	scene.get_node("Player/Camera3D/GazeTalk").looked_long.emit("friend")
-	check(await _wait_until(func() -> bool: return d.step == d.Step.GATE, 90.0), "마을 입구에 멈춘다")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.GATE, 150.0), "마을 입구에 멈춘다")
 	check(await _wait_until(func() -> bool: return car.speed == 0.0 and car.get_node("Gate").visible, 10.0), "장승 앞에 멈춘다")
 	check(chief.visible, "멈춘 뒤 이장이 창밖에 서 있다")
 	check(await _wait_until(func() -> bool: return nb.has_entry("rule_chief_after_dark"), 90.0), "이장의 규칙이 수첩에 적힌다")
 	for id in ["rule_chief_shrine", "rule_chief_empty_house", "rule_chief_after_dark"]:
 		check(nb.get_entry(id).get("source", "") == "이장", "%s 출처는 이장" % id)
+	check(nb.has_entry("heard_chief_alone"), "「혼자? …잘 데려왔네」가 들은 말로 적힌다 (친구는 혼자 산다)")
 	var done := [false]
 	d.finished.connect(func() -> void: done[0] = true)
 	check(await _wait_until(func() -> bool: return done[0], 60.0), "차가 다시 출발하고 장면이 끝난다")
@@ -594,6 +595,7 @@ func test_day1_arrival_flow() -> void:
 	check(d.step == d.Step.GREET, "인사가 끝나기 전에는 들어가지 않는다")
 	check(await _wait_until(func() -> bool: return d.step == d.Step.ENTER, 90.0), "인사가 끝나면 들어갈 수 있다")
 	check(not player.move_locked, "이제 걸을 수 있다")
+	check(root.get_node("Notebook").has_entry("heard_grandma_alone"), "「…그래. 혼자구나.」가 들은 말로 적힌다")
 	await _wait(6.0)
 	check(grandpa.global_position.distance_to(scene.get_node("House/Markers/Yard_Walk_E").global_position) < 0.1, "할아버지도 따라 들어간다")
 	var done := [false]

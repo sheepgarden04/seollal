@@ -4,7 +4,7 @@
 		{
 			"id": "rule_chief_shrine",
 			"kind": "규칙",
-			"text": "뒷산 당집 쪽으로는 절대 올라가지 마라. 꼭 지켜야 한다.",
+			"text": "뒷산 당집 있는 데는 올라가지 마라. 꼭 지켜야 한다.",
 			"source": "이장",
 			"when": "1일차 오후",
 			"conflicts_with": []
@@ -12,7 +12,7 @@
 		{
 			"id": "rule_chief_empty_house",
 			"kind": "규칙",
-			"text": "마을 끝 빈집에 들어가지 마라.",
+			"text": "마을 끝 빈집에 들어가지 마라. 문이 열려 있어도.",
 			"source": "이장",
 			"when": "1일차 오후",
 			"conflicts_with": []
@@ -20,9 +20,25 @@
 		{
 			"id": "rule_chief_after_dark",
 			"kind": "규칙",
-			"text": "해 떨어지면 밖에 돌아다니지 마라.",
+			"text": "해 지면 밖에 돌아다니지 마라.",
 			"source": "이장",
 			"when": "1일차 오후",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_chief_alone",
+			"kind": "들은 말",
+			"text": "혼자? …그래, 잘 데려왔네.",
+			"source": "이장",
+			"when": "1일차 오후",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_grandma_alone",
+			"kind": "들은 말",
+			"text": "…그래. 혼자구나.",
+			"source": "할머니",
+			"when": "1일차 해 질 녘",
 			"conflicts_with": []
 		},
 		{
@@ -36,7 +52,7 @@
 		{
 			"id": "rule_empty_house",
 			"kind": "규칙",
-			"text": "마을 끝 빈집에는 들어가지 마라.",
+			"text": "마을 끝 빈집에는 가지 마라. 문 열려 있어도.",
 			"source": "할머니",
 			"when": "1일차 저녁",
 			"conflicts_with": []
@@ -44,7 +60,7 @@
 		{
 			"id": "rule_bell_dont_look",
 			"kind": "규칙",
-			"text": "방울 소리가 들려도 괜히 가 보지 마라.",
+			"text": "방울 소리가 들려도 내다보지 마라. 남의 집 일이다.",
 			"source": "할머니",
 			"when": "1일차 저녁",
 			"conflicts_with": [
@@ -54,7 +70,7 @@
 		{
 			"id": "rule_no_such_person",
 			"kind": "규칙",
-			"text": "산에서 혼자 사는 남자는 우리 마을에 없다. 보면 조심해라.",
+			"text": "산에 혼자 사는 남자는 이 마을에 없다. 보거든 피해라.",
 			"source": "할머니",
 			"when": "1일차 저녁",
 			"conflicts_with": []

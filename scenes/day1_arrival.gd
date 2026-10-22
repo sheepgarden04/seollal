@@ -112,8 +112,23 @@ func _run_greet(token: int) -> void:
 	await hud.subtitles.finished
 	if not _alive(token): return
 	friend.turn_head_to(grandma.global_position + Vector3(0, 1.5, 0), 0.3)
+	grandma.turn_head_to(friend.global_position + Vector3(0, 1.5, 0), 0.4)
 	hud.say("friend_greet")
 	hud.say("grandma_to_friend")
+	hud.say("mom_cut_in")
+	hud.say("friend_alone")
+	await hud.subtitles.finished
+	if not _alive(token): return
+	# 🟡 할머니가 친구를 한참 본다. 웃지도 않는다. (원안 추가 2026-10-22: 친구는 혼자 산다)
+	await _wait(1.8)
+	if not _alive(token): return
+	hud.say("grandma_alone")
+	Notebook.add("heard_grandma_alone")
+	await hud.subtitles.finished
+	if not _alive(token): return
+	await _wait(0.8)
+	if not _alive(token): return
+	grandma.turn_head_to(player.camera.global_position, 0.3)
 	hud.say("grandma_inside")
 	await hud.subtitles.finished
 	if not _alive(token): return
@@ -157,6 +172,7 @@ func debug_skip() -> void:
 		return
 	match step:
 		Step.GREET:
+			Notebook.add("heard_grandma_alone")
 			hud.subtitles.clear_queue()
 			hud.fade_from_black(0.01)
 			_advance(Step.ENTER)

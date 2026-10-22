@@ -172,9 +172,10 @@ func _wait_then_advance(seconds: float, expected: Step, next_step: Step) -> void
 func _enter(s: Step) -> void:
 	match s:
 		Step.DINNER:
-			hud.say("dinner_auto_1")
-			hud.say("dinner_auto_2")
-			hud.say("dinner_auto_3")
+			var i := 1
+			while Lines.has_line("dinner_auto_%d" % i):
+				hud.say("dinner_auto_%d" % i)
+				i += 1
 			_wait_then_advance(DINNER_SECONDS, Step.DINNER, Step.KITCHEN)
 		Step.KITCHEN:
 			hud.say("dinner_end")

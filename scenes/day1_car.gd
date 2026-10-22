@@ -9,7 +9,7 @@ enum Step { RIDE, GATE, LEAVE }
 signal step_changed(step: int)
 signal finished
 
-const RIDE_SECONDS := 45.0   # 차 안 (임시값)
+const TALK_GAP := 2.5       # 차 안 대화 사이 쉬는 시간 (임시값)
 const LOOK_LINES := {
 	"friend": "look_car_friend",
 	"mom": "look_car_mom",
@@ -91,12 +91,19 @@ func _run_ride(token: int) -> void:
 	hud.hide_title()
 	await hud.fade_from_black(1.5).finished
 	if not _alive(token): return
-	await _wait(4.0)
+	await _wait(3.0)
 	if not _alive(token): return
-	# 신호가 안 잡힌다 — 데모 엔딩에서 문자가 아침에야 도착하는 이유
-	hud.say("car_friend_signal")
-	hud.say("car_mom_signal")
-	await _wait(RIDE_SECONDS - 10.0)
+	# 차 안의 평범한 대화. 신호가 안 잡힌다(데모 엔딩에서 문자가 아침에야 도착하는 이유),
+	# 친구는 혼자 산다(원안 추가 2026-10-22), 할머니가 손님을 유난히 반긴다.
+	var i := 1
+	while Lines.has_line("car_talk_%d" % i):
+		hud.say("car_talk_%d" % i)
+		await hud.subtitles.finished
+		if not _alive(token): return
+		await _wait(TALK_GAP)
+		if not _alive(token): return
+		i += 1
+	await _wait(3.0)
 	if not _alive(token): return
 	hud.say("car_dad_almost")
 	await _wait(4.0)
@@ -132,6 +139,14 @@ func _run_gate(token: int) -> void:
 	if not _alive(token): return
 	hud.say("chief_friend")
 	hud.say("chief_dad_friend")
+	hud.say("chief_alone")
+	await hud.subtitles.finished
+	if not _alive(token): return
+	# 🟡 대답이 한 박자 늦다. 다정한 말인데 확인하는 말처럼 들린다.
+	await _wait(1.6)
+	if not _alive(token): return
+	hud.say("chief_alone_2")
+	Notebook.add("heard_chief_alone")
 	await hud.subtitles.finished
 	if not _alive(token): return
 	chief.turn_head_to(player.camera.global_position, 0.4)
@@ -180,7 +195,7 @@ func debug_skip() -> void:
 			hud.fade_from_black(0.01)
 			_advance(Step.GATE)
 		Step.GATE:
-			for id in ["rule_chief_shrine", "rule_chief_empty_house", "rule_chief_after_dark"]:
+			for id in ["heard_chief_alone", "rule_chief_shrine", "rule_chief_empty_house", "rule_chief_after_dark"]:
 				Notebook.add(id)
 			hud.subtitles.clear_queue()
 			_advance(Step.LEAVE)
