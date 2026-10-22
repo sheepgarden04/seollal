@@ -15,6 +15,9 @@ var notebook_ui: NotebookUI
 var _prompt: Label
 var _objective: Label
 var _interact_button: Button
+var _crosshair: ColorRect
+var _bar: HBoxContainer
+var _stick: Control
 var _toast: Label
 var _toast_token := 0
 var _choices: VBoxContainer
@@ -30,18 +33,26 @@ var phone: PhoneUI
 
 func _ready() -> void:
 	layer = 10
+	add_to_group("hud")
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	var crosshair := ColorRect.new()
-	crosshair.color = Color(1, 1, 1, 0.6)
-	crosshair.size = Vector2(4, 4)
-	crosshair.set_anchors_preset(Control.PRESET_CENTER)
-	crosshair.position -= Vector2(2, 2)
-	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(crosshair)
+	_crosshair = ColorRect.new()
+	_crosshair.color = Color(1, 1, 1, 0.45)
+	_crosshair.size = Vector2(6, 6)
+	_crosshair.set_anchors_preset(Control.PRESET_CENTER)
+	_crosshair.position -= Vector2(3, 3)
+	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_crosshair)
+
+	# 터치 이동 조이스틱 (손가락을 댄 자리에 나타난다)
+	_stick = Control.new()
+	_stick.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_stick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stick.draw.connect(_draw_stick)
+	root.add_child(_stick)
 
 	_prompt = _make_label(root, 26, Control.PRESET_CENTER)
 	_prompt.position += Vector2(-200, 28)
@@ -163,6 +174,39 @@ func set_prompt(label: String) -> void:
 	if _interact_button:
 		_interact_button.text = label if label != "" else Lines.ui("button_interact")
 		_interact_button.modulate = Color(1.0, 0.85, 0.35) if label != "" else Color(1, 1, 1, 0.7)
+	# 조사할 수 있는 것을 보고 있으면 가운데 점이 커지고 노래진다
+	var focused := label != ""
+	_crosshair.color = Color(1.0, 0.85, 0.4, 0.9) if focused else Color(1, 1, 1, 0.45)
+	_crosshair.size = Vector2(10, 10) if focused else Vector2(6, 6)
+	_crosshair.position = _crosshair.get_parent_area_size() * 0.5 - _crosshair.size * 0.5
+
+
+# 버튼·선택지·휴대폰·수첩 위에서 시작한 터치는 시점·이동으로 쓰지 않는다 (player.gd가 묻는다)
+func blocks_touch(pos: Vector2) -> bool:
+	if _bar and _bar.visible and _bar.get_global_rect().grow(8).has_point(pos):
+		return true
+	for panel in [_choices, _end_panel]:
+		if panel.visible and panel.get_global_rect().has_point(pos):
+			return true
+	return notebook_ui.visible or phone.visible
+
+
+func _process(_delta: float) -> void:
+	_stick.queue_redraw()
+
+
+func _draw_stick() -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null or not player.has_method("move_stick"):
+		return
+	var s: Dictionary = player.move_stick()
+	if not s["active"]:
+		return
+	var origin: Vector2 = s["origin"]
+	var radius: float = s["radius"]
+	var knob: Vector2 = origin + (s["pos"] - origin).limit_length(radius)
+	_stick.draw_arc(origin, radius, 0.0, TAU, 48, Color(1, 1, 1, 0.25), 3.0, true)
+	_stick.draw_circle(knob, 26.0, Color(1, 1, 1, 0.3))
 
 
 func prompt_text() -> String:
@@ -294,6 +338,7 @@ func _add_touch_buttons(root: Control) -> void:
 	bar.offset_right = -24
 	bar.offset_bottom = -24
 	bar.alignment = BoxContainer.ALIGNMENT_END
+	_bar = bar
 	bar.add_theme_constant_override("separation", 12)
 	root.add_child(bar)
 	if OS.is_debug_build():

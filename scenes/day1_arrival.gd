@@ -34,7 +34,7 @@ func _ready() -> void:
 	interact.controller = self
 	interact.focus_changed.connect(hud.set_prompt)
 	hud.interact_pressed.connect(interact.try_interact)
-	hud.ui_lock_changed.connect(func(locked: bool) -> void: player.input_locked = locked)
+	hud.ui_lock_changed.connect(func(locked: bool) -> void: player.ui_locked = locked)
 	hud.debug_pressed.connect(debug_skip)
 	for zone in house.zones():
 		zone.controller = self
@@ -148,7 +148,7 @@ func _walk(person: Person, marker_name: String, seconds: float) -> void:
 
 
 func _end_sequence() -> void:
-	player.input_locked = true
+	player.story_locked = true
 	await hud.fade_to_black(1.5).finished
 	if not is_inside_tree():
 		return

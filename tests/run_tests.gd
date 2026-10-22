@@ -30,6 +30,8 @@ func _initialize() -> void:
 		"test_photo_degrade",
 		"test_day1_night_flow",
 		"test_graphics_styles",
+		"test_player_controls",
+		"test_village",
 	]
 	for t in tests:
 		_current = t
@@ -511,7 +513,7 @@ func test_day1_night_flow() -> void:
 	Engine.time_scale = 12.0
 
 	check(d.step == d.Step.SLEEP, "밤으로 시작")
-	check(player.move_locked and player.camera.position.y < 0.5, "누워 있다")
+	check(player.move_locked and await _wait_until(func() -> bool: return player.camera.position.y < 0.5, 2.0), "누워 있다")
 	check(friend.lying, "친구도 누워 있다")
 	d.on_zone_entered("yard")
 	check(d.step == d.Step.SLEEP, "밤에는 마당 구역이 아무 일도 하지 않는다")
@@ -656,4 +658,88 @@ func test_graphics_styles() -> void:
 	check(not gs.set_style("nope", false), "없는 스타일은 거부")
 	check(gs.current == "retro", "거부해도 그대로")
 	gs.set_style("basic", false)
+	await _finish_scene(scene)
+
+
+# ---------- 조작감 ----------
+
+func test_player_controls() -> void:
+	var scene: Node = await _start_day1()
+	var d: Node = scene.get_node("Director")
+	d.next_scene = ""
+	var player: Node3D = scene.get_node("Player")
+	var hud: Node = scene.get_node("HUD")
+	d.debug_skip()   # 부엌 단계: 일어서서 걸을 수 있다
+	await _wait(0.5)
+	check(not player.move_locked, "부엌에서는 걸을 수 있다")
+
+	# 장면이 잠그면 수첩을 열었다 닫아도 풀리지 않는다
+	player.story_locked = true
+	hud.notebook_ui.toggle()
+	await process_frame
+	hud.notebook_ui.close_notebook()
+	await process_frame
+	check(player.input_locked, "장면 잠금은 수첩을 닫아도 그대로")
+	player.story_locked = false
+	check(not player.input_locked, "장면 잠금을 풀면 움직인다")
+
+	# 선택지 위에서 시작한 터치는 시점·이동으로 쓰지 않는다
+	hud.show_choices(["가", "나"])
+	await process_frame
+	var panel: Control = hud._choices
+	check(hud.blocks_touch(panel.get_global_rect().get_center()), "선택지 위 터치는 막는다")
+	hud._on_choice(0)
+
+	# 걸으면 서서히 빨라지고 발소리 신호가 난다
+	var steps := [0]
+	player.footstep.connect(func() -> void: steps[0] += 1)
+	player.place(Vector3(7.0, 0, 4.0), 180.0)
+	Input.action_press("move_forward")
+	await _wait(0.05)
+	var early := Vector2(player.velocity.x, player.velocity.z).length()
+	await _wait(1.5)
+	var later := Vector2(player.velocity.x, player.velocity.z).length()
+	Input.action_release("move_forward")
+	check(early < later and later > 1.8, "가속해서 걷는다 (%.2f → %.2f)" % [early, later])
+	check(steps[0] >= 2, "발소리 신호 (%d)" % steps[0])
+	await _wait(0.6)
+	check(Vector2(player.velocity.x, player.velocity.z).length() < 0.05, "손을 떼면 멈춘다")
+
+	# 물동이를 살짝 빗겨 봐도 잡힌다 (조준 보정)
+	var jar: Node3D = scene.get_node("House/Props/WaterJar")
+	player.place(Vector3(3.2, 0, 2.6), 180.0)
+	_face(player, jar.global_position, true)
+	player.rotation.y += 0.05
+	check(await _wait_until(func() -> bool: return hud.prompt_text() == _ui("prompt_water"), 3.0), "조금 빗나가도 「물 뜨기」")
+	await _finish_scene(scene)
+
+
+# ---------- 마을 ----------
+
+func test_village() -> void:
+	var scene: Node = await _start_day1()
+	scene.get_node("Director").next_scene = ""
+	var house: Node = scene.get_node("House")
+	for path in ["Geometry/Village/VillageHall", "Geometry/Village/EmptyHouse", "Geometry/Village/Entrance/DangsanTrunk",
+			"Geometry/Village/MountainEntrance/Rope", "Geometry/Village/Bridge", "Lights/StreetLampFlicker", "Audio/Wind", "Audio/AmbientEvents"]:
+		check(house.has_node(path), "마을: %s" % path)
+	var zone_ids: Array = []
+	for z in house.zones():
+		zone_ids.append(z.zone_id)
+	for id in ["village_hall", "empty_house", "mountain_rope", "village_entrance"]:
+		check(id in zone_ids, "마을 구역 %s" % id)
+	# 마을 사람: 가까이 가면 고개를 돌려 본다
+	var villager: Node3D = scene.get_node("Characters/VillagerAlleyEnd")
+	var player: Node3D = scene.get_node("Player")
+	check(villager.has_node("Watcher"), "골목 끝 마을 사람")
+	var head: Node3D = villager.get_node("Head")
+	player.place(villager.global_position + Vector3(4.0, 0, -3.0), 0.0)   # 옆에 서서 다른 곳을 본다
+	_face(player, villager.global_position + Vector3(10, 1.5, -10))
+	var before := head.rotation.y
+	await _wait(1.5)
+	check(absf(head.rotation.y - before) > 0.3, "마을 사람이 고개를 돌려 플레이어를 본다")
+	# 플레이어가 똑바로 쳐다보면 고개를 돌린다
+	_face(player, head.global_position)
+	await _wait(2.2)
+	check(not villager.get_node("Watcher").is_watching(), "쳐다보면 고개를 돌린다")
 	await _finish_scene(scene)

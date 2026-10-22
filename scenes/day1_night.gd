@@ -43,7 +43,7 @@ func _ready() -> void:
 	interact.controller = self
 	interact.focus_changed.connect(hud.set_prompt)
 	hud.interact_pressed.connect(interact.try_interact)
-	hud.ui_lock_changed.connect(func(locked: bool) -> void: player.input_locked = locked)
+	hud.ui_lock_changed.connect(func(locked: bool) -> void: player.ui_locked = locked)
 	hud.debug_pressed.connect(debug_skip)
 	hud.restart_pressed.connect(_on_restart)
 	for zone in house.zones():
@@ -207,7 +207,7 @@ func _run_texts(token: int) -> void:
 
 
 func _end_sequence() -> void:
-	player.input_locked = true
+	player.story_locked = true
 	await hud.fade_to_black(2.0).finished
 	if not is_inside_tree():
 		return

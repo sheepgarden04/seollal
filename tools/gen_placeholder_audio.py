@@ -81,8 +81,77 @@ def bell(rng):
     return out
 
 
+def _lowpass(x, a):
+    import numpy as np
+    y = np.zeros_like(x)
+    acc = 0.0
+    for i in range(len(x)):
+        acc += a * (x[i] - acc)
+        y[i] = acc
+    return y
+
+
+def step_snow(seed):
+    # 눈 밟는 소리: 짧게 뽀드득 — 잘게 부서지는 소리 여러 개 + 낮은 눌림
+    import numpy as np
+    r = np.random.default_rng(seed)
+    n = int(RATE * 0.32)
+    t = np.arange(n) / RATE
+    out = np.zeros(n)
+    for _ in range(int(r.integers(18, 30))):
+        start = int(r.uniform(0.0, 0.2) * RATE)
+        length = int(r.uniform(0.004, 0.02) * RATE)
+        seg = r.uniform(-1, 1, length) * np.exp(-np.arange(length) / (length * 0.3))
+        out[start:start + length] += seg[: max(0, min(length, n - start))] * r.uniform(0.3, 1.0)
+    thump = _lowpass(r.uniform(-1, 1, n), 0.05) * np.exp(-t * 18) * 3.0
+    out = _lowpass(out, 0.45) + thump
+    out *= np.minimum(1.0, t * 200)   # 딸깍 소리 없이 시작
+    return list(out)
+
+
+def wind_loop(rng):
+    # 바깥 겨울바람: 낮게 깔리고 가끔 휘익 (12초 반복)
+    import numpy as np
+    r = np.random.default_rng(77)
+    n = RATE * 12
+    noise = r.uniform(-1, 1, n + RATE)
+    low = _lowpass(noise, 0.02)
+    mid = _lowpass(noise, 0.12) - _lowpass(noise, 0.03)
+    t = np.arange(n + RATE) / RATE
+    gust = 0.45 + 0.35 * np.sin(2 * np.pi * t / 6.0) + 0.2 * np.sin(2 * np.pi * t / 2.3 + 1.0)
+    out = low * 2.5 + mid * gust * 1.6
+    return crossfade_loop(list(out), RATE)
+
+
+def dog_bark(rng):
+    # 멀리서 개 짖는 소리 (두 번 컹컹). 멀리 들리게 높은 소리를 깎는다.
+    import numpy as np
+    r = np.random.default_rng(5)
+    n = int(RATE * 1.4)
+    out = np.zeros(n)
+    for start_s in (0.05, 0.42):
+        length = int(0.17 * RATE)
+        tt = np.arange(length) / RATE
+        f0 = 520 - 900 * tt
+        phase = 2 * np.pi * np.cumsum(f0) / RATE
+        tone = sum(np.sin(phase * h) / h for h in range(1, 7))
+        env = np.minimum(1.0, tt * 120) * np.exp(-tt * 14)
+        seg = (tone + r.uniform(-0.6, 0.6, length)) * env
+        s0 = int(start_s * RATE)
+        out[s0:s0 + length] += seg
+    out = _lowpass(out, 0.12)
+    # 아주 약한 메아리
+    d = int(0.11 * RATE)
+    out[d:] += out[:-d] * 0.25
+    return list(out)
+
+
 if __name__ == "__main__":
     rng = random.Random(2004)
     write("room_tone_loop.wav", room_tone(rng))
     write("fire_crackle_loop.wav", fire_crackle(rng))
     write("bell.wav", bell(rng))
+    for i in range(3):
+        write("step_snow_%d.wav" % i, step_snow(10 + i))
+    write("wind_loop.wav", wind_loop(rng))
+    write("dog_bark.wav", dog_bark(rng))

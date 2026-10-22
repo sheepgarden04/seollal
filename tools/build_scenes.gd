@@ -51,6 +51,7 @@ func _setup_project() -> void:
 	ps.set_setting("display/window/size/viewport_width", 1280)
 	ps.set_setting("display/window/size/viewport_height", 720)
 	ps.set_setting("display/window/stretch/mode", "canvas_items")
+	ps.set_setting("display/window/stretch/aspect", "expand")   # iPad 4:3에서 검은 띠 없이
 	ps.set_setting("autoload/Lines", "*res://autoload/lines.gd")
 	ps.set_setting("autoload/Notebook", "*res://autoload/notebook.gd")
 	ps.set_setting("autoload/GameProgress", "*res://autoload/game_progress.gd")
@@ -196,6 +197,8 @@ func _build_person(script_path: String) -> Node3D:
 
 	var hitbox := StaticBody3D.new()
 	hitbox.name = "Hitbox"
+	hitbox.collision_layer = 2   # 사람: 플레이어는 지나간다(골목에서 친구에게 막히지 않게), 광선은 맞는다
+	hitbox.collision_mask = 0
 	_add(root, hitbox, root)
 	var shape := CollisionShape3D.new()
 	shape.name = "Shape"
@@ -398,12 +401,26 @@ func _build_house() -> Node3D:
 	bell.position = Vector3(3.5, 1.5, 24.0)
 	bell.unit_size = 6.0
 	_add(audio, bell, root)
+	var wind := AudioStreamPlayer.new()
+	wind.name = "Wind"
+	wind.stream = load("res://audio/placeholder/wind_loop.wav")
+	wind.bus = "Ambience"
+	wind.volume_db = -18
+	wind.autoplay = true
+	_add(audio, wind, root)
 	# 자리만 잡아 둔 소리: 실제 에셋이 정해지면 stream을 넣는다
 	for placeholder in ["TVLaughter", "DogBark", "WallClock"]:
 		var p := AudioStreamPlayer.new()
 		p.name = placeholder
 		p.bus = "Ambience"
+		if placeholder == "DogBark":
+			p.stream = load("res://audio/placeholder/dog_bark.wav")
+			p.volume_db = -20
 		_add(audio, p, root)
+	var events := Node.new()
+	events.name = "AmbientEvents"
+	events.set_script(load("res://spaces/ambient_events.gd"))
+	_add(audio, events, root)
 	return root
 
 

@@ -38,7 +38,7 @@ var _token := 0
 func _ready() -> void:
 	var gaze: GazeTalk = player.get_node("Camera3D/GazeTalk")
 	gaze.looked_long.connect(_on_looked_long)
-	hud.ui_lock_changed.connect(func(locked: bool) -> void: player.input_locked = locked)
+	hud.ui_lock_changed.connect(func(locked: bool) -> void: player.ui_locked = locked)
 	hud.debug_pressed.connect(debug_skip)
 	player.place(car.marker("Seat_Player").global_position, car.marker("Seat_Player").global_rotation_degrees.y)
 	player.sit(true)

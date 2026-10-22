@@ -79,7 +79,7 @@ func _ready() -> void:
 	_interact.focus_changed.connect(hud.set_prompt)
 	_gaze.looked_long.connect(_on_looked_long)
 	hud.interact_pressed.connect(_interact.try_interact)
-	hud.ui_lock_changed.connect(func(locked: bool) -> void: player.input_locked = locked)
+	hud.ui_lock_changed.connect(func(locked: bool) -> void: player.ui_locked = locked)
 	hud.choice_made.connect(_on_choice)
 	hud.debug_pressed.connect(debug_skip)
 	hud.restart_pressed.connect(_on_restart)
@@ -237,21 +237,22 @@ func _on_looked_long(speaker_id: String) -> void:
 # ---------- 장면 2: 부엌 ----------
 
 func _kitchen_moment() -> void:
+	var token := _token
 	hud.say("kitchen_call")
 	# 부르는 순간 아궁이 불 소리만 남기고 나머지는 끊는다
 	house.set_ambience_muted(true)
 	grandpa.snap_look_at(player.camera.global_position)
 	await get_tree().create_timer(STARE_SECONDS + 0.2).timeout
-	if not is_inside_tree():
+	if not is_inside_tree() or token != _token:
 		return
 	hud.say("kitchen_ask")
 	await get_tree().create_timer(Subtitles.duration_for(Lines.text("kitchen_ask"))).timeout
-	if not is_inside_tree():
+	if not is_inside_tree() or token != _token:
 		return
 	# 대답 없이 돌아서 뒷문으로 나간다. 발소리가 나지 않는다.
 	grandpa.reset_head(0.3)
 	await grandpa.walk_out(house.marker("Kitchen_BackDoor_Out").global_position, GRANDPA_WALK_SECONDS)
-	if not is_inside_tree():
+	if not is_inside_tree() or token != _token:
 		return
 	house.set_ambience_muted(false)
 	_advance(Step.GRANDMA_RULES)
@@ -343,8 +344,9 @@ func _alley_result(followed: bool) -> void:
 		# 담장 틈으로 무당집 마당. 이장이 내 뒤의 친구를 가리킨다. 눈이 마주치자 웃는다.
 		chief.turn_head_to(friend.global_position + Vector3(0, 1.4, 0), 0.5)
 		chief.point_at(friend.global_position + Vector3(0, 1.2, 0))
+		var token := _token
 		await get_tree().create_timer(1.5).timeout
-		if not is_inside_tree():
+		if not is_inside_tree() or token != _token:
 			return
 		chief.stop_pointing()
 		chief.turn_head_to(player.camera.global_position, 0.3)
@@ -362,6 +364,10 @@ func _open_return_after_delay() -> void:
 	await get_tree().create_timer(RETURN_DELAY).timeout
 	if is_inside_tree() and token == _token and step == Step.ALLEY:
 		returning = true
+		# 이미 돌아오는 길 구역 안에 서 있으면 들어오는 신호가 다시 오지 않는다
+		for zone in house.zones():
+			if zone.zone_id == "return" and (zone as Area3D).overlaps_body(player):
+				on_zone_entered("return")
 
 
 # 돌아오는 길. 산 아래 어둠 속에 누군가 서 있다. 1초 뒤 사라진다. 친구는 못 봤다.
@@ -388,7 +394,7 @@ func _end_sequence() -> void:
 	var follow := friend.get_node_or_null("Follow")
 	if follow:
 		follow.active = false
-	player.input_locked = true
+	player.story_locked = true
 	await hud.fade_to_black(2.0).finished
 	if not is_inside_tree():
 		return

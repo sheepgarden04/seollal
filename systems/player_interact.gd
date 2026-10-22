@@ -7,7 +7,8 @@ extends RayCast3D
 signal focus_changed(label: String)
 
 @export var controller: Node
-@export var reach := 2.2
+@export var reach := 2.6
+@export var assist_angle := 0.07   # 조준을 조금 빗나가도 잡아 준다 (라디안, 터치용)
 
 var _focus_label := ""
 
@@ -35,8 +36,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		try_interact()
 
 
+func _locked() -> bool:
+	var player := get_parent().get_parent() as Player
+	return player != null and player.input_locked
+
+
 # iPad 화면 버튼의 pressed 신호를 여기에 연결한다
 func try_interact() -> void:
+	if _locked():
+		return
 	var hit := _target()
 	if hit == null:
 		return
@@ -50,9 +58,28 @@ func try_interact() -> void:
 
 
 func _target() -> Object:
-	if not is_colliding():
+	if is_colliding():
+		var hit := get_collider()
+		if hit and hit.has_meta("interact_id"):
+			return hit
+	# 가운데에서 살짝 벗어난 광선 네 개로 한 번 더 본다
+	if not is_inside_tree():
 		return null
-	var hit := get_collider()
-	if hit and hit.has_meta("interact_id"):
-		return hit
+	var space := get_world_3d().direct_space_state
+	var from := global_position
+	for offset in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+		var dir := (global_basis * Basis.from_euler(Vector3(offset.y * assist_angle, offset.x * assist_angle, 0)) * Vector3(0, 0, -1)).normalized()
+		var q := PhysicsRayQueryParameters3D.create(from, from + dir * reach, collision_mask)
+		q.exclude = _exclusions()
+		var r := space.intersect_ray(q)
+		if not r.is_empty() and r["collider"].has_meta("interact_id"):
+			return r["collider"]
 	return null
+
+
+func _exclusions() -> Array[RID]:
+	var out: Array[RID] = []
+	var player := get_parent().get_parent() as CollisionObject3D
+	if player:
+		out.append(player.get_rid())
+	return out
