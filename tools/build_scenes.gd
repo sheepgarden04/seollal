@@ -1648,11 +1648,27 @@ func _build_village(geo: Node3D, owner_node: Node) -> void:
 		var pz := rng.randf_range(8, 24)
 		_pine(village, owner_node, "FootPine%d" % i, Vector3(px, (1.0 - absf(px - 37.0) / 9.0) * 8.0 - 0.5, pz), rng.randf_range(4, 7))
 
+	# iPad 성능: 작은 물건은 멀리서 그리지 않고, 아주 작은 것은 그림자도 만들지 않는다
+	_cull_small(village)
+
 	# 마을 경계 (보이지 않는 벽)
 	_invisible_wall(village, owner_node, "BoundW", Vector3(-58.5, 0, -34), Vector3(-58, 4, 114))
 	_invisible_wall(village, owner_node, "BoundE", Vector3(72, 0, -34), Vector3(72.5, 4, 114))
 	_invisible_wall(village, owner_node, "BoundN", Vector3(-58, 0, -12), Vector3(72, 4, -11.5))
 	_invisible_wall(village, owner_node, "BoundS", Vector3(-58, 0, 110), Vector3(72, 4, 110.5))
+
+
+func _cull_small(node: Node) -> void:
+	for child in node.get_children():
+		if child is MeshInstance3D and (child as MeshInstance3D).mesh:
+			var mi := child as MeshInstance3D
+			var size := mi.mesh.get_aabb().size.length()
+			if size < 1.2:
+				mi.visibility_range_end = 40.0
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif size < 5.0:
+				mi.visibility_range_end = 90.0
+		_cull_small(child)
 
 
 func _build_village_lights(lights: Node3D, owner_node: Node) -> void:
