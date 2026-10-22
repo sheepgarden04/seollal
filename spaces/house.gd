@@ -86,6 +86,12 @@ func gate_is_open() -> bool:
 	return not prop("Gate").visible
 
 
+func play_broadcast() -> void:
+	var chime := get_node_or_null("Audio/Broadcast") as AudioStreamPlayer3D
+	if chime and chime.stream:
+		chime.play()
+
+
 func play_bell() -> void:
 	var bell: AudioStreamPlayer3D = $Audio/Bell
 	if bell.stream:

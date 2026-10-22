@@ -5,6 +5,7 @@ extends SceneTree
 
 const TEST_SAVE := "user://test_save.json"
 const TEST_SETTINGS := "user://test_settings.cfg"
+const MIN_CHECKS := 500   # 검사를 늘리면 같이 올린다
 
 var _failures: Array[String] = []
 var _checks := 0
@@ -39,6 +40,9 @@ func _initialize() -> void:
 		await call(t)
 	Engine.time_scale = 1.0
 	_cleanup_files()
+	# 스크립트 오류로 테스트 함수가 중간에 멈추면 검사 수가 줄어든다 — 그것도 실패로 본다
+	if _checks < MIN_CHECKS:
+		_failures.append("검사가 %d개뿐이다 (최소 %d). 스크립트 오류로 테스트가 중간에 멈췄을 수 있다." % [_checks, MIN_CHECKS])
 	print("\n%d checks, %d failures" % [_checks, _failures.size()])
 	for f in _failures:
 		print("  FAIL ", f)
@@ -416,6 +420,7 @@ func test_day1_flow_follow_bell() -> void:
 	check(scene.get_node("House").gate_is_open(), "대문이 열린다")
 	d.on_zone_entered("alley_enter")
 	check(d.step == d.Step.ALLEY, "골목 단계")
+	check(await _wait_until(func() -> bool: return d.broadcast_heard, 15.0), "해 질 녘 마을 방송")
 
 	# 장면 4: 골목
 	var conflicts: Array = []

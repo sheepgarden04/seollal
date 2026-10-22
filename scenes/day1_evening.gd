@@ -20,6 +20,7 @@ const RETURN_DELAY := 4.0            # 골목 선택 결과 뒤 돌아오는 길
 const FIGURE_SECONDS := 1.0          # 산 아래 사람은 보이고 1초 뒤 사라진다
 const FIGURE_TIMEOUT := 8.0          # 끝내 보지 않아도 이 시간이 지나면 사라진다
 const CONFLICT_TOAST_DELAY := 3.2
+const BROADCAST_DELAY := 3.0         # 골목에 나선 뒤 마을 방송이 나오기까지
 
 const NEXT := {
 	Step.DINNER: Step.KITCHEN,
@@ -65,6 +66,7 @@ var bell_heard := false
 var alley_choice_made := false
 var returning := false
 var figure_shown := false
+var broadcast_heard := false
 
 var _token := 0
 var _awaiting_rules_choice := false
@@ -199,6 +201,7 @@ func _enter(s: Step) -> void:
 				follow.target = player
 				follow.active = true
 			hud.say("alley_friend_store")
+			_broadcast(_token)
 		Step.END:
 			_end_sequence()
 
@@ -322,6 +325,20 @@ func _finish_rules() -> void:
 
 
 # ---------- 장면 4: 골목 ----------
+
+# 🟡 해 질 녘 마을 방송. 평범한 안내인데 「손님」을 콕 집는다.
+func _broadcast(token: int) -> void:
+	await get_tree().create_timer(BROADCAST_DELAY).timeout
+	if not is_inside_tree() or token != _token or bell_heard:
+		return
+	house.play_broadcast()
+	await get_tree().create_timer(1.6).timeout
+	if not is_inside_tree() or token != _token or bell_heard:
+		return
+	broadcast_heard = true
+	for id in ["broadcast_1", "broadcast_2", "broadcast_3", "alley_friend_broadcast"]:
+		hud.say(id)
+
 
 func _bell_moment() -> void:
 	bell_heard = true

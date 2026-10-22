@@ -401,6 +401,14 @@ func _build_house() -> Node3D:
 	bell.position = Vector3(3.5, 1.5, 24.0)
 	bell.unit_size = 6.0
 	_add(audio, bell, root)
+	var broadcast := AudioStreamPlayer3D.new()
+	broadcast.name = "Broadcast"   # 마을회관 스피커 기둥
+	broadcast.stream = load("res://audio/placeholder/broadcast_chime.wav")
+	broadcast.bus = "SFX"
+	broadcast.position = Vector3(23.2, 6.8, 45.6)
+	broadcast.unit_size = 30.0
+	broadcast.max_distance = 200.0
+	_add(audio, broadcast, root)
 	var wind := AudioStreamPlayer.new()
 	wind.name = "Wind"
 	wind.stream = load("res://audio/placeholder/wind_loop.wav")

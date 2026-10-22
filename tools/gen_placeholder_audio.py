@@ -146,6 +146,23 @@ def dog_bark(rng):
     return list(out)
 
 
+def broadcast_chime(rng):
+    # 마을 방송 스피커: 딩-동 (먼 확성기라 찌그러지고, 지직거린다)
+    import numpy as np
+    r = np.random.default_rng(9)
+    n = int(RATE * 2.2)
+    t = np.arange(n) / RATE
+    out = np.zeros(n)
+    for start, f in ((0.15, 784.0), (0.75, 622.0)):
+        tt = np.clip(t - start, 0, None)
+        on = (t >= start)
+        out += on * np.sin(2 * np.pi * f * tt) * np.exp(-tt * 2.2) * (1 + 0.4 * np.sin(2 * np.pi * f * 2 * tt))
+    out = np.tanh(out * 2.5)   # 낡은 확성기
+    out += r.uniform(-1, 1, n) * 0.06 * (t < 2.1)
+    out = _lowpass(out, 0.35)
+    return list(out)
+
+
 if __name__ == "__main__":
     rng = random.Random(2004)
     write("room_tone_loop.wav", room_tone(rng))
@@ -155,3 +172,4 @@ if __name__ == "__main__":
         write("step_snow_%d.wav" % i, step_snow(10 + i))
     write("wind_loop.wav", wind_loop(rng))
     write("dog_bark.wav", dog_bark(rng))
+    write("broadcast_chime.wav", broadcast_chime(rng))
