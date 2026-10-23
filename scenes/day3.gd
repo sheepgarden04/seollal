@@ -66,6 +66,16 @@ func on_interact(id: String) -> void:
 			_toast_entry("seen_friend_phone")
 			house.deactivate_prop("FriendPhone")
 			house.prop("FriendPhone").visible = false
+		"mom_d3":
+			mom.set_interaction("")
+			mom.turn_head_to(player.camera.global_position, 0.3)
+			hud.say("d3_mom_tent_1")
+			hud.say("d3_mom_tent_2")
+		"dad_d3":
+			dad.set_interaction("")
+			dad.turn_head_to(player.camera.global_position, 0.5)
+			hud.say("d3_dad_tent")
+			grandma.turn_head_to(player.camera.global_position, 0.0)   # 할머니는 말없이 고개만
 		"grandpa_d3":
 			if step == Step.DUSK:
 				_grandpa_dusk(_token)
@@ -105,8 +115,13 @@ func _enter(s: Step) -> void:
 		Step.EXPLORE:
 			player.sit(false)
 			player.place(house.marker("Day2_Start").global_position, house.marker("Day2_Start").global_rotation_degrees.y)
-			for person in [mom, dad, grandma]:
-				person.visible = false
+			# 엄마·아빠·할머니는 마을회관 앞에서 잔치 준비를 돕는다
+			for pair in [[mom, "Tent_Mom"], [dad, "Tent_Dad"], [grandma, "Tent_Grandma"]]:
+				var person: Person = pair[0]
+				person.seated = false
+				_place(person, pair[1])
+			mom.set_interaction("mom_d3", Lines.ui("prompt_talk"))
+			dad.set_interaction("dad_d3", Lines.ui("prompt_talk"))
 			grandpa.visible = false
 			house.open_gate()
 			house.set_rope_open(true)

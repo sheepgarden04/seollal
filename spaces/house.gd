@@ -105,6 +105,10 @@ func apply_preset_blend(a: String, b: String, t: float) -> bool:
 # 그날 쓰는 조사 대상을 켠다 (2일차 물건은 1일차에 조사 안내가 뜨지 않게 꺼 두었다)
 func activate_day(day: Variant) -> void:
 	var tag := str(day)
+	# 날짜에만 있는 풍경 (예: 3일차 잔치 준비). only_day는 "3,4"처럼 여러 날을 쓸 수 있다.
+	for node in get_tree().get_nodes_in_group("day_scenery"):
+		if is_ancestor_of(node):
+			_set_scenery_visible(node, tag in str(node.get_meta("only_day", "")).split(","))
 	for body in $Props.get_children():
 		if not body.has_meta("day_interact_id"):
 			continue
@@ -122,6 +126,12 @@ func activate_day(day: Variant) -> void:
 			for child in body.get_children():
 				if child is CollisionShape3D:
 					child.set_deferred("disabled", not body.visible)
+
+
+func _set_scenery_visible(node: Node3D, on: bool) -> void:
+	node.visible = on
+	for shape in node.find_children("*", "CollisionShape3D", true, false):
+		shape.set_deferred("disabled", not on)
 
 
 # 조사한 물건을 다시 조사하지 못하게 한다

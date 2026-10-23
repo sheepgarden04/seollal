@@ -824,6 +824,8 @@ func test_day2_flow() -> void:
 	Engine.time_scale = 12.0
 	check(d.step == d.Step.BREAKFAST and player.move_locked, "설날 아침 밥상으로 시작")
 	check(house.prop("DrinkPack").visible and house.prop("DrinkPack").has_meta("interact_id"), "2일차 물건이 켜진다")
+	var prep: Node3D = house.get_node("Geometry/Village/FeastPrep")
+	check(not prep.visible and prep.find_children("*", "CollisionShape3D", true, false).all(func(c: Node) -> bool: return c.disabled), "2일차에는 잔치 준비가 없다 (안 보이고 막히지도 않는다)")
 	scene.get_node("Player/Camera3D/GazeTalk").looked_long.emit("grandpa")
 	check(nb.has_entry("heard_grandpa_bus"), "할아버지 혼잣말: 첫차는 아홉 시")
 	d.on_interact("friend_bowl")
@@ -1018,6 +1020,14 @@ func test_day3_follow_flow() -> void:
 	Engine.time_scale = 12.0
 	check(await _wait_until(func() -> bool: return d.step == d.Step.EXPLORE, 60.0), "3일차 아침 뒤 마을로")
 	check(not house.get_node("Geometry/Village/MountainEntrance/Rope").visible, "금줄이 풀려 있다")
+	var prep: Node3D = house.get_node("Geometry/Village/FeastPrep")
+	check(prep.visible, "마을회관 앞에 잔치 준비")
+	var mom: Node3D = scene.get_node("Characters/Mom")
+	check(mom.visible and mom.global_position.distance_to(house.marker("Tent_Mom").global_position) < 0.1, "엄마는 천막 아래")
+	check(mom.get_node("Hitbox").get_meta("interact_id", "") == "mom_d3", "엄마에게 말을 걸 수 있다")
+	d.on_interact("mom_d3")
+	check(mom.get_node("Hitbox").get_meta("interact_id", "") == "", "엄마는 한 번만 말한다")
+	hud.subtitles.clear_queue()
 	d.on_zone_entered("forest_path")
 	check(d.step == d.Step.MEET and ajussi.visible, "숲길에서 아저씨를 만난다")
 	check(await _wait_until(func() -> bool: return hud.is_choosing(), 40.0), "따라갈지 고른다")

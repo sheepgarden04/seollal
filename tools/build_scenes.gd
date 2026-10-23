@@ -378,10 +378,16 @@ func _build_house() -> Node3D:
 		["Entrance_Player", Vector3(20.5, 0, 92.0), Vector3(19.5, 0, 96.0)],
 		["Yard_Ajussi", Vector3(6.5, 0, 4.5), Vector3(2.0, 0, -1.0)],
 		["Last_Player", Vector3(7.0, 0, -0.6), Vector3(9.0, 0, 10.0)],
+		# 3일차: 마을회관 앞 잔치 준비 (엄마·아빠·할머니도 거기 있다)
+		["Tent_Mom", Vector3(33.4, 0, 45.9), Vector3(33.4, 0, 42.0)],
+		["Tent_Grandma", Vector3(35.0, 0, 45.7), Vector3(34.0, 0, 42.0)],
+		["Tent_Dad", Vector3(24.6, 0, 43.9), Vector3(26.0, 0, 45.2)],
 		# 🟡 말없이 쳐다보는 마을 사람들 (골목 끝 안길, 옆집 담 너머, 마을회관 앞)
 		["Watch_AlleyEnd", Vector3(8.6, 0, 42.2), Vector3(9.0, 0, 20.0)],
 		["Watch_Wall", Vector3(19.0, 0, 37.6), Vector3(9.0, 0, 42.0)],
 		["Watch_Hall", Vector3(31.2, 0, 46.0), Vector3(20.0, 0, 42.0)],
+		["Watch_Pot", Vector3(26.9, 0, 44.2), Vector3(26.0, 0, 45.2)],
+		["Watch_Tent", Vector3(32.6, 0, 46.2), Vector3(33.4, 0, 45.0)],
 	]:
 		var marker := Marker3D.new()
 		marker.name = m[0]
@@ -1172,7 +1178,7 @@ func _build_day3() -> Node3D:
 	var director: Node = made[2]
 	for key in ["Mom", "Dad", "Grandma", "Ajussi"]:
 		director.set(key.to_lower(), people[key])
-	_add_watchers(made[0], ["Watch_AlleyEnd", "Watch_Hall"])
+	_add_watchers(made[0], ["Watch_AlleyEnd", "Watch_Hall", "Watch_Pot", "Watch_Tent"])
 	return made[0]
 
 
@@ -1256,6 +1262,9 @@ const WATCHERS := {
 	"Watch_AlleyEnd": [Vector3(8.6, 0, 42.2), Vector3(9.0, 0, 20.0), Color(0.3, 0.28, 0.26), "Villager"],
 	"Watch_Wall": [Vector3(19.0, 0, 37.6), Vector3(9.0, 0, 42.0), Color(0.42, 0.36, 0.4), "VillagerW"],
 	"Watch_Hall": [Vector3(31.2, 0, 46.0), Vector3(20.0, 0, 42.0), Color(0.24, 0.26, 0.3), "Villager"],
+	# 3일차 잔치 준비: 솥 옆, 천막 아래 (일하다가 손을 멈추고 쳐다본다)
+	"Watch_Pot": [Vector3(26.9, 0, 44.2), Vector3(26.0, 0, 45.2), Color(0.3, 0.24, 0.2), "VillagerW"],
+	"Watch_Tent": [Vector3(32.6, 0, 46.2), Vector3(33.4, 0, 45.0), Color(0.28, 0.3, 0.27), "VillagerW"],
 }
 
 
@@ -1963,6 +1972,8 @@ func _build_village(geo: Node3D, owner_node: Node) -> void:
 		var horn := _cylinder(hall, owner_node, "Horn%d" % k, speaker_top + Vector3(0, -0.6, 0), 0.32, 0.6, _mat(Color(0.72, 0.72, 0.7)), 0.06)
 		horn.rotation_degrees = Vector3(90, 0, 90.0 + k * 180.0)
 
+	_build_feast_prep(village, owner_node)
+
 	# 공동 우물 (안길 남쪽 공터): 돌 테두리, 나무 뚜껑, 두레박
 	var well := Node3D.new()
 	well.name = "Well"
@@ -2137,6 +2148,63 @@ func _build_village(geo: Node3D, owner_node: Node) -> void:
 
 
 # 금줄 너머: 숲길(x -40~-37) → 왼쪽 움막(아저씨) / 끝에 당집 공터. 소나무가 빽빽하다.
+# 3일차·마지막 밤: 마을회관 앞 잔치 준비 (흰 천막, 가마솥 두 개, 전 부치는 상, 장작).
+# 원안: 「오늘은 다들 마을 일 도와야 돼」. 날짜 태그 "3,4" — house.activate_day가 보이고 숨긴다.
+func _build_feast_prep(village: Node, owner_node: Node) -> void:
+	var prep := Node3D.new()
+	prep.name = "FeastPrep"
+	prep.set_meta("only_day", "3,4")
+	prep.add_to_group("day_scenery", true)
+	prep.visible = false
+	_add(village, prep, owner_node)
+	var canvas := _mat(Color(0.9, 0.9, 0.88))
+	var metal := _mat(Color(0.5, 0.5, 0.52))
+	# 천막
+	for k in 4:
+		var px := 32.2 + (k % 2) * 4.0
+		var pz := 43.9 + floorf(k / 2.0) * 2.8
+		_cylinder(prep, owner_node, "TentPole%d" % k, Vector3(px, 0, pz), 0.03, 2.3, metal)
+	_solid(prep, owner_node, "TentTop", Vector3(32.0, 2.3, 43.7), Vector3(36.4, 2.38, 46.9), canvas, false)
+	_roof(prep, owner_node, "TentPeak", Vector2(32.0, 43.7), Vector2(36.4, 46.9), 2.38, 0.35, canvas, true)
+	# 상 위에 전 부친 쟁반
+	var table := _mat(Color(0.55, 0.42, 0.3))
+	_solid(prep, owner_node, "Table", Vector3(32.6, 0.7, 44.6), Vector3(35.8, 0.75, 45.4), table)
+	_solid(prep, owner_node, "TableLegs", Vector3(32.7, 0, 44.7), Vector3(35.7, 0.7, 45.3), _mat(Color(0.3, 0.3, 0.32)), false)
+	for k in 4:
+		var tx := 33.0 + k * 0.75
+		_cylinder(prep, owner_node, "Tray%d" % k, Vector3(tx, 0.75, 45.0), 0.3, 0.03, _mat(Color(0.75, 0.75, 0.78)))
+		for j in 5:
+			var a := j * TAU / 5.0
+			_cylinder(prep, owner_node, "Jeon%d_%d" % [k, j], Vector3(tx + cos(a) * 0.15, 0.78, 45.0 + sin(a) * 0.15), 0.07, 0.015, _mat(Color(0.85, 0.65, 0.25)))
+	_cylinder(prep, owner_node, "Griddle", Vector3(35.3, 0, 46.2), 0.35, 0.55, _mat(Color(0.15, 0.15, 0.16)), 0.4)
+	_cylinder(prep, owner_node, "Basin", Vector3(32.7, 0, 46.3), 0.4, 0.3, _mat(Color(0.62, 0.12, 0.1)), 0.46)
+	# 가마솥 두 개: 시멘트 블록 아궁이 위, 불빛
+	var block := _tmat("concrete", Color(0.7, 0.7, 0.68), 1.0)
+	var iron := _mat(Color(0.08, 0.08, 0.08))
+	var ember := _mat(Color(1.0, 0.45, 0.15))
+	ember.emission_enabled = true
+	ember.emission = Color(1.0, 0.45, 0.15)
+	ember.emission_energy_multiplier = 2.0
+	for k in 2:
+		var cx := 25.2 + k * 1.8
+		_solid(prep, owner_node, "Stove%d" % k, Vector3(cx - 0.55, 0, 44.9), Vector3(cx + 0.55, 0.55, 45.9), block)
+		_solid(prep, owner_node, "Ember%d" % k, Vector3(cx - 0.25, 0.05, 44.88), Vector3(cx + 0.25, 0.3, 44.9), ember, false)
+		_cylinder(prep, owner_node, "Cauldron%d" % k, Vector3(cx, 0.5, 45.4), 0.45, 0.45, iron, 0.6)
+		_cylinder(prep, owner_node, "CauldronLid%d" % k, Vector3(cx, 0.95, 45.4), 0.55, 0.06, _mat(Color(0.45, 0.32, 0.2)), 0.5)
+	_solid(prep, owner_node, "Firewood", Vector3(24.2, 0, 46.2), Vector3(28.0, 0.5, 46.8), _tmat("wood", Color(0.7, 0.62, 0.55), 1.0))
+	var glow := OmniLight3D.new()
+	glow.name = "StoveGlow"
+	glow.position = Vector3(26.1, 0.6, 44.6)
+	glow.light_color = Color(1.0, 0.55, 0.25)
+	glow.light_energy = 0.8
+	glow.omni_range = 4.0
+	glow.set_script(load("res://spaces/fire_light.gd"))
+	_add(prep, glow, owner_node)
+	# 다른 날에는 보이지도 막히지도 않는다
+	for shape in prep.find_children("*", "CollisionShape3D", true, false):
+		shape.disabled = true
+
+
 func _build_forest(village: Node, owner_node: Node, rope: Material, paper_strip: Material) -> void:
 	var forest := Node3D.new()
 	forest.name = "Forest"
