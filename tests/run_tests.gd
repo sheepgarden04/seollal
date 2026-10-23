@@ -37,6 +37,7 @@ func _initialize() -> void:
 		"test_day_props_hidden_on_day1",
 		"test_title_continue",
 		"test_settings_and_pause",
+		"test_font_covers_text",
 	]
 	for t in tests:
 		_current = t
@@ -887,3 +888,19 @@ func test_settings_and_pause() -> void:
 	check(lamp.shadow_enabled and is_equal_approx(root.scaling_3d_scale, 1.0), "품질 높음: 원래대로")
 	check(scene.get_node("House/Lights/Flashlight").shadow_enabled, "손전등 그림자는 품질과 상관없이 켜져 있다")
 	await _finish_scene(scene)
+
+
+# 대사·화면 문구에 쓰인 글자가 모두 글꼴에 있어야 한다 (없으면 iPad에서 네모로 나온다)
+func test_font_covers_text() -> void:
+	var path: String = ProjectSettings.get_setting("gui/theme/custom_font", "")
+	check(path != "" and ResourceLoader.exists(path), "한글 글꼴이 지정돼 있다")
+	if path == "":
+		return
+	var font: Font = load(path)
+	var text := FileAccess.get_file_as_string("res://data/lines_ko.json") + FileAccess.get_file_as_string("res://data/notebook_entries.json")
+	var missing := {}
+	for i in text.length():
+		var c := text.unicode_at(i)
+		if c >= 0xAC00 and c <= 0xD7A3 and not font.has_char(c):
+			missing[String.chr(c)] = true
+	check(missing.is_empty(), "글꼴에 없는 글자: %s (tools/subset_font.py 다시 실행)" % "".join(missing.keys()))

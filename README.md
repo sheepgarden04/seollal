@@ -86,7 +86,7 @@ godot --headless -s tests/run_tests.gd
 
 ## 한글 글꼴
 
-지금은 글꼴 파일을 넣지 않았고 Godot의 시스템 글꼴 대체 기능으로 한글을 그린다(Windows·macOS·iOS 기본 글꼴). 출시 전에는 노션 「에셋 목록」의 Noto Sans KR(OFL) 등을 넣어 고정해야 한다.
+Noto Sans KR(SIL OFL 1.1, `art/fonts/OFL.txt`)을 굵기 500으로, KS X 1001 한글 2350자 + 게임에 쓰인 글자만 남겨 넣었다(약 0.5MB, `art/fonts/NotoSansKR-Medium.ttf`). 프로젝트 기본 글꼴로 지정돼 있어 기기마다 글꼴이 달라지지 않는다. 대사에 흔하지 않은 글자가 들어가면 자동 테스트가 알려 주고, `tools/subset_font.py`로 다시 만든다.
 
 ## 협업
 

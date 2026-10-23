@@ -35,6 +35,10 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom_font="res://art/fonts/NotoSansKR-Medium.ttf"
+
 [input]
 
 move_forward={

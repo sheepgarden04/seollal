@@ -52,7 +52,9 @@ func _setup_project() -> void:
 	ps.set_setting("display/window/size/viewport_width", 1280)
 	ps.set_setting("display/window/size/viewport_height", 720)
 	ps.set_setting("display/window/stretch/mode", "canvas_items")
-	ps.set_setting("display/window/stretch/aspect", "expand")   # iPad 4:3에서 검은 띠 없이
+	ps.set_setting("display/window/stretch/aspect", "expand")
+	# 한글 글꼴을 고정한다 (기기마다 다른 시스템 글꼴 대신). tools/subset_font.py로 만든다.
+	ps.set_setting("gui/theme/custom_font", "res://art/fonts/NotoSansKR-Medium.ttf")   # iPad 4:3에서 검은 띠 없이
 	ps.set_setting("autoload/Lines", "*res://autoload/lines.gd")
 	ps.set_setting("autoload/Notebook", "*res://autoload/notebook.gd")
 	ps.set_setting("autoload/GameProgress", "*res://autoload/game_progress.gd")
