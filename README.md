@@ -76,7 +76,10 @@ archive/      데이터센터 콘셉트 자료, Grok의 설날 초안 데이터 
 ## 개발 도구
 
 ```sh
-# 씬 다시 만들기 (배치를 바꿀 때 tools/build_scenes.gd를 고치고 실행)
+# 씬 다시 만들기 — 권장: unique_id만 바뀐 파일은 원래대로 돌려 준다 (Working Copy에 가짜 변경이 안 뜬다)
+GODOT=godot sh tools/rebuild.sh
+
+# 직접 실행할 때 (배치를 바꿀 때 tools/build_scenes.gd를 고치고 실행)
 godot --headless -s tools/build_scenes.gd     # 처음 한 번은 설정만 저장하고 끝난다. 한 번 더 실행.
 godot --headless --import
 
