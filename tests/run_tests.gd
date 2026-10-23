@@ -898,7 +898,9 @@ func test_settings_and_pause() -> void:
 	hud.open_pause()
 	check(paused and player.input_locked, "일시정지: 게임이 멈추고 조작이 막힌다")
 	hud._open_settings()
-	check(hud.settings_panel.visible, "일시정지에서 설정 열기")
+	check(hud.settings_panel.visible and not hud._pause.visible, "일시정지에서 설정 열기 (메뉴는 가린다)")
+	hud.settings_panel.close_panel()
+	check(hud._pause.visible and paused, "설정을 닫으면 일시정지 메뉴로")
 	hud.resume()
 	check(not paused and not player.input_locked and not hud.settings_panel.visible, "계속하기")
 	# 품질: 낮음이면 점광원 그림자를 끈다

@@ -135,7 +135,7 @@ func _ready() -> void:
 	_build_pause_menu(root)
 	settings_panel = SettingsPanel.new()
 	root.add_child(settings_panel)
-	settings_panel.closed.connect(_update_lock)
+	settings_panel.closed.connect(_on_settings_closed)
 	_fps = _make_label(root, 14, Control.PRESET_TOP_RIGHT)
 	_fps.offset_left = -120
 	_fps.offset_right = -12
@@ -384,6 +384,7 @@ func _build_pause_menu(root: Control) -> void:
 func open_pause() -> void:
 	_pause.visible = true
 	get_tree().paused = true
+	subtitles.modulate.a = 0.0   # 메뉴 뒤로 자막이 비치지 않게
 	_update_lock()
 
 
@@ -391,6 +392,7 @@ func resume() -> void:
 	settings_panel.close_panel()
 	_pause.visible = false
 	get_tree().paused = false
+	subtitles.modulate.a = 1.0
 	_update_lock()
 
 
@@ -399,7 +401,14 @@ func is_paused() -> bool:
 
 
 func _open_settings() -> void:
+	_pause.visible = false
 	settings_panel.open_panel()
+	_update_lock()
+
+
+func _on_settings_closed() -> void:
+	if get_tree().paused:
+		_pause.visible = true   # 일시정지 메뉴로 돌아간다
 	_update_lock()
 
 
