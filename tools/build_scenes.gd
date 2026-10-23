@@ -17,7 +17,7 @@ var _materials := {}
 
 func _initialize() -> void:
 	# 자동 로드가 project.godot에 없으면 스크립트를 읽을 수 없으므로, 설정만 저장하고 한 번 더 실행하게 한다
-	var first_run := not ProjectSettings.has_setting("autoload/GameProgress") or not ProjectSettings.has_setting("autoload/GraphicsStyle")
+	var first_run := not ProjectSettings.has_setting("autoload/GameProgress") or not ProjectSettings.has_setting("autoload/GraphicsStyle") or not ProjectSettings.has_setting("autoload/Settings")
 	_setup_project()
 	if first_run:
 		print("build_scenes: project.godot 설정을 저장했습니다. 같은 명령을 한 번 더 실행하세요.")
@@ -57,6 +57,7 @@ func _setup_project() -> void:
 	ps.set_setting("autoload/Notebook", "*res://autoload/notebook.gd")
 	ps.set_setting("autoload/GameProgress", "*res://autoload/game_progress.gd")
 	ps.set_setting("autoload/GraphicsStyle", "*res://autoload/graphics_style.gd")
+	ps.set_setting("autoload/Settings", "*res://autoload/settings.gd")
 	var actions := {
 		"move_forward": [KEY_W, KEY_UP],
 		"move_back": [KEY_S, KEY_DOWN],
@@ -66,6 +67,7 @@ func _setup_project() -> void:
 		"notebook": [KEY_TAB],
 		"debug_next": [KEY_F1],
 		"graphics_style": [KEY_G],
+		"pause": [KEY_ESCAPE, KEY_P],
 	}
 	for action in actions:
 		var events: Array = []

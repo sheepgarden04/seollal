@@ -154,7 +154,7 @@ func _advance(next_step: Step) -> void:
 
 func _wait_then_advance(seconds: float, expected: Step, next_step: Step) -> void:
 	var token := _token
-	await get_tree().create_timer(seconds).timeout
+	await get_tree().create_timer(seconds, false).timeout
 	if not is_inside_tree() or token != _token or step != expected:
 		return
 	_advance(next_step)
@@ -234,11 +234,11 @@ func _kitchen_moment() -> void:
 	# 부르는 순간 아궁이 불 소리만 남기고 나머지는 끊는다
 	house.set_ambience_muted(true)
 	grandpa.snap_look_at(player.camera.global_position)
-	await get_tree().create_timer(STARE_SECONDS + 0.2).timeout
+	await get_tree().create_timer(STARE_SECONDS + 0.2, false).timeout
 	if not is_inside_tree() or token != _token:
 		return
 	hud.say("kitchen_ask")
-	await get_tree().create_timer(Subtitles.duration_for(Lines.text("kitchen_ask"))).timeout
+	await get_tree().create_timer(Subtitles.duration_for(Lines.text("kitchen_ask")), false).timeout
 	if not is_inside_tree() or token != _token:
 		return
 	# 대답 없이 돌아서 뒷문으로 나간다. 발소리가 나지 않는다.
@@ -256,7 +256,7 @@ func _grandma_glance() -> void:
 
 func _glance_at_seat(person: Person, seconds: float) -> void:
 	person.turn_head_to(house.marker("Seat_Grandpa").global_position + Vector3(0, 1.0, 0), 0.4)
-	await get_tree().create_timer(seconds).timeout
+	await get_tree().create_timer(seconds, false).timeout
 	if is_inside_tree():
 		person.reset_head(0.4)
 
@@ -317,11 +317,11 @@ func _finish_rules() -> void:
 
 # 🟡 해 질 녘 마을 방송. 평범한 안내인데 「손님」을 콕 집는다.
 func _broadcast(token: int) -> void:
-	await get_tree().create_timer(BROADCAST_DELAY).timeout
+	await get_tree().create_timer(BROADCAST_DELAY, false).timeout
 	if not is_inside_tree() or token != _token or bell_heard:
 		return
 	house.play_broadcast()
-	await get_tree().create_timer(1.6).timeout
+	await get_tree().create_timer(1.6, false).timeout
 	if not is_inside_tree() or token != _token or bell_heard:
 		return
 	broadcast_heard = true
@@ -351,7 +351,7 @@ func _alley_result(followed: bool) -> void:
 		chief.turn_head_to(friend.global_position + Vector3(0, 1.4, 0), 0.5)
 		chief.point_at(friend.global_position + Vector3(0, 1.2, 0))
 		var token := _token
-		await get_tree().create_timer(1.5).timeout
+		await get_tree().create_timer(1.5, false).timeout
 		if not is_inside_tree() or token != _token:
 			return
 		chief.stop_pointing()
@@ -367,7 +367,7 @@ func _alley_result(followed: bool) -> void:
 
 func _open_return_after_delay() -> void:
 	var token := _token
-	await get_tree().create_timer(RETURN_DELAY).timeout
+	await get_tree().create_timer(RETURN_DELAY, false).timeout
 	if is_inside_tree() and token == _token and step == Step.ALLEY:
 		returning = true
 		# 이미 돌아오는 길 구역 안에 서 있으면 들어오는 신호가 다시 오지 않는다
@@ -386,7 +386,7 @@ func _show_figure() -> void:
 		if not is_inside_tree() or token != _token:
 			return
 		waited += get_process_delta_time()
-	await get_tree().create_timer(FIGURE_SECONDS).timeout
+	await get_tree().create_timer(FIGURE_SECONDS, false).timeout
 	if not is_inside_tree() or token != _token:
 		return
 	figure.visible = false
@@ -404,7 +404,7 @@ func _end_sequence() -> void:
 	if not is_inside_tree():
 		return
 	hud.show_title(Lines.text("title_day1_night"))
-	await get_tree().create_timer(3.0).timeout
+	await get_tree().create_timer(3.0, false).timeout
 	if not is_inside_tree():
 		return
 	finished.emit()
@@ -419,7 +419,7 @@ func _end_sequence() -> void:
 
 func _on_conflict_found(_a: String, _b: String) -> void:
 	# 규칙이 화면 구석에 뜬 뒤에 「수첩에 뭔가 걸린다」를 띄운다
-	await get_tree().create_timer(CONFLICT_TOAST_DELAY).timeout
+	await get_tree().create_timer(CONFLICT_TOAST_DELAY, false).timeout
 	if is_inside_tree():
 		hud.show_toast(Lines.ui("toast_conflict"), 2.0)
 

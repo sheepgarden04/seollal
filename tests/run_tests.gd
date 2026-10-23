@@ -36,6 +36,7 @@ func _initialize() -> void:
 		"test_day2_flow",
 		"test_day_props_hidden_on_day1",
 		"test_title_continue",
+		"test_settings_and_pause",
 	]
 	for t in tests:
 		_current = t
@@ -68,6 +69,12 @@ func _reset_state() -> void:
 	var gs := root.get_node("GraphicsStyle")
 	gs.settings_path = TEST_SETTINGS
 	gs.set_style("basic", false)
+	gs.set_quality("high", false)
+	var st := root.get_node("Settings")
+	st.settings_path = TEST_SETTINGS
+	if FileAccess.file_exists(TEST_SETTINGS):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	st.load_settings()
 
 
 func _cleanup_files() -> void:
@@ -621,7 +628,7 @@ func test_day1_arrival_flow() -> void:
 
 func test_graphics_styles() -> void:
 	var gs := root.get_node("GraphicsStyle")
-	check(gs.style_ids() == ["basic", "retro", "camcorder", "cinematic"], "스타일 네 가지")
+	check(gs.style_ids() == ["basic", "retro", "camcorder", "cinematic", "lofi"], "스타일 다섯 가지")
 	for id in gs.style_ids():
 		check(gs.display_name(id) != "" and not gs.display_name(id).begins_with("style_"), "스타일 이름 %s" % id)
 	var scene: Node = await _start_day1()
@@ -848,3 +855,35 @@ func test_title_continue() -> void:
 	check(cont != null and cont.text.contains("2"), "2일차 저장이 있으면 「이어하기 (2일차)」")
 	t.queue_free()
 	await process_frame
+
+
+func test_settings_and_pause() -> void:
+	var st := root.get_node("Settings")
+	var gs := root.get_node("GraphicsStyle")
+	var scene: Node = await _start_day1()
+	scene.get_node("Director").next_scene = ""
+	var player: Node3D = scene.get_node("Player")
+	var hud: Node = scene.get_node("HUD")
+	st.set_value("camera_sensitivity", 2.0)
+	check(is_equal_approx(player._look_scale, 2.0), "시점 감도가 바로 적용된다")
+	st.set_value("subtitle_size", 2)
+	check(hud.subtitles.get_theme_font_size("font_size") == 34, "자막 크게")
+	st.set_value("head_bob", false)
+	check(player.head_bob == 0.0, "화면 흔들림 끄기")
+	var cfg := ConfigFile.new()
+	check(cfg.load(TEST_SETTINGS) == OK and cfg.get_value("settings", "subtitle_size") == 2, "설정이 저장된다")
+	# 일시정지
+	hud.open_pause()
+	check(paused and player.input_locked, "일시정지: 게임이 멈추고 조작이 막힌다")
+	hud._open_settings()
+	check(hud.settings_panel.visible, "일시정지에서 설정 열기")
+	hud.resume()
+	check(not paused and not player.input_locked and not hud.settings_panel.visible, "계속하기")
+	# 품질: 낮음이면 점광원 그림자를 끈다
+	var lamp: OmniLight3D = scene.get_node("House/Lights/DaecheongLamp")
+	gs.set_quality("low", false)
+	check(not lamp.shadow_enabled and is_equal_approx(root.scaling_3d_scale, 0.75), "품질 낮음: 그림자 끄고 해상도 75%")
+	gs.set_quality("high", false)
+	check(lamp.shadow_enabled and is_equal_approx(root.scaling_3d_scale, 1.0), "품질 높음: 원래대로")
+	check(scene.get_node("House/Lights/Flashlight").shadow_enabled, "손전등 그림자는 품질과 상관없이 켜져 있다")
+	await _finish_scene(scene)

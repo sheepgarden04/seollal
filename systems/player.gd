@@ -14,7 +14,7 @@ signal footstep
 @export var acceleration := 12.0
 @export var deceleration := 16.0
 @export var mouse_sensitivity := 0.002
-@export var touch_look_sensitivity := 0.0038
+@export var touch_camera_sensitivity := 0.0038
 @export var touch_look_smoothing := 18.0  # 클수록 손가락을 바로 따라온다
 @export var touch_move_radius := 90.0     # 이 거리만큼 끌면 최고 속도
 @export var touch_dead_zone := 0.15
@@ -59,8 +59,20 @@ func _ready() -> void:
 	_eye_height = camera.position.y
 	_sync_look_target()
 	_setup_footsteps()
+	Settings.changed.connect(_apply_settings)
+	_apply_settings()
 	if not _is_touch_device() and not _is_headless():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+var _look_scale := 1.0
+var _invert := 1.0
+
+
+func _apply_settings() -> void:
+	_look_scale = float(Settings.get_value("camera_sensitivity"))
+	_invert = -1.0 if Settings.get_value("invert_y") else 1.0
+	head_bob = 0.03 if Settings.get_value("head_bob") else 0.0
 
 
 func sit(seated: bool) -> void:
@@ -122,7 +134,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_smooth_look = false
-		look(event.relative * mouse_sensitivity)
+		look(Vector2(event.relative.x, event.relative.y * _invert) * mouse_sensitivity * _look_scale)
 	elif event is InputEventMouseButton and event.pressed and not _is_touch_device():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("ui_cancel"):
@@ -179,8 +191,8 @@ func _on_drag(event: InputEventScreenDrag) -> void:
 		_move_vector = Vector2.ZERO if amount <= 0.0 else v.normalized() * pow(clampf(amount, 0.0, 1.0), 1.3)
 	elif event.index == _look_touch:
 		_smooth_look = true
-		_look_yaw -= event.relative.x * touch_look_sensitivity
-		_look_pitch = _clamp_pitch(_look_pitch - event.relative.y * touch_look_sensitivity)
+		_look_yaw -= event.relative.x * touch_camera_sensitivity * _look_scale
+		_look_pitch = _clamp_pitch(_look_pitch - event.relative.y * touch_camera_sensitivity * _look_scale * _invert)
 		_look_yaw = _clamp_yaw(_look_yaw)
 
 

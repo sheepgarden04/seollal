@@ -73,6 +73,15 @@ func _ready() -> void:
 		b.pressed.connect(GraphicsStyle.set_style.bind(id))
 		row.add_child(b)
 
+	var settings := Button.new()
+	settings.name = "Settings"
+	settings.text = Lines.ui("title_settings")
+	settings.custom_minimum_size = Vector2(0, 48)
+	box.add_child(settings)
+	var panel := SettingsPanel.new()
+	add_child(panel)
+	settings.pressed.connect(panel.open_panel)
+
 	var quit := Button.new()
 	quit.text = Lines.ui("title_quit")
 	quit.custom_minimum_size = Vector2(0, 48)

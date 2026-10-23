@@ -14,6 +14,7 @@ var _busy := false
 
 func _ready() -> void:
 	text = ""
+	visible = false
 
 
 # speaker가 빈 문자열이면 이름 없이 보여 준다 (혼잣말·내레이션)
@@ -39,10 +40,12 @@ func _show_next() -> void:
 	if _queue.is_empty():
 		_busy = false
 		text = ""
+		visible = false   # 빈 자막의 배경 띠가 남지 않게
 		finished.emit()
 		return
 	_busy = true
 	var line: String = _queue.pop_front()
 	text = line
-	await get_tree().create_timer(duration_for(line)).timeout
+	visible = true
+	await get_tree().create_timer(duration_for(line), false).timeout
 	_show_next()

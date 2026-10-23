@@ -19,6 +19,6 @@ func _process(delta: float) -> void:
 	dog.pitch_scale = randf_range(0.9, 1.08)
 	dog.play()
 	if randf() < 0.3:
-		await get_tree().create_timer(0.3).timeout
+		await get_tree().create_timer(0.3, false).timeout
 		if is_inside_tree():
 			dog.stop()

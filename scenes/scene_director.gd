@@ -50,7 +50,7 @@ func _alive(token: int) -> bool:
 
 
 func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
+	await get_tree().create_timer(seconds, false).timeout
 
 
 # 다음 장면으로. next_scene이 비어 있으면 끝 화면.

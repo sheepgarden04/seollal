@@ -67,7 +67,7 @@ func show_messages(messages: Array, photo: Texture2D) -> void:
 	opened.emit()
 	for i in messages.size():
 		var m: Dictionary = messages[i]
-		await get_tree().create_timer(float(m.get("delay", 1.5))).timeout
+		await get_tree().create_timer(float(m.get("delay", 1.5)), false).timeout
 		if not is_inside_tree() or token != _token:
 			return
 		_list.add_child(_message_row(m, photo))

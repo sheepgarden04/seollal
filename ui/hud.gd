@@ -18,6 +18,9 @@ var _interact_button: Button
 var _crosshair: ColorRect
 var _bar: HBoxContainer
 var _stick: Control
+var _pause: VBoxContainer
+var _fps: Label
+var settings_panel: SettingsPanel
 var _toast: Label
 var _toast_token := 0
 var _choices: VBoxContainer
@@ -34,6 +37,7 @@ var phone: PhoneUI
 func _ready() -> void:
 	layer = 10
 	add_to_group("hud")
+	process_mode = Node.PROCESS_MODE_ALWAYS   # 일시정지 중에도 메뉴는 움직인다
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -128,6 +132,19 @@ func _ready() -> void:
 	root.add_child(_fade)
 	root.move_child(_title, -1)
 
+	_build_pause_menu(root)
+	settings_panel = SettingsPanel.new()
+	root.add_child(settings_panel)
+	settings_panel.closed.connect(_update_lock)
+	_fps = _make_label(root, 14, Control.PRESET_TOP_RIGHT)
+	_fps.offset_left = -120
+	_fps.offset_right = -12
+	_fps.offset_top = 4
+	_fps.offset_bottom = 24
+	_fps.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	Settings.changed.connect(_apply_settings)
+	_apply_settings()
+
 	_end_panel = VBoxContainer.new()
 	_end_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_end_panel.position += Vector2(-200, 40)
@@ -142,6 +159,20 @@ func _ready() -> void:
 	_end_button.custom_minimum_size = Vector2(0, 56)
 	_end_button.pressed.connect(func() -> void: restart_pressed.emit())
 	_end_panel.add_child(_end_button)
+
+
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed("pause"):
+		return
+	get_viewport().set_input_as_handled()
+	if settings_panel.visible:
+		settings_panel.close_panel()
+	elif notebook_ui.visible:
+		notebook_ui.close_notebook()
+	elif _pause.visible:
+		resume()
+	elif not _end_panel.visible:
+		open_pause()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -193,6 +224,8 @@ func blocks_touch(pos: Vector2) -> bool:
 
 func _process(_delta: float) -> void:
 	_stick.queue_redraw()
+	if _fps.visible:
+		_fps.text = "%d FPS" % Engine.get_frames_per_second()
 
 
 func _draw_stick() -> void:
@@ -321,7 +354,71 @@ func root_move_to_top(node: Control) -> void:
 
 
 func is_ui_locked() -> bool:
-	return notebook_ui.visible or _choices.visible or _end_panel.visible or phone.visible
+	return notebook_ui.visible or _choices.visible or _end_panel.visible or phone.visible or _pause.visible or settings_panel.visible
+
+
+# ---------- 일시정지 ----------
+
+func _build_pause_menu(root: Control) -> void:
+	_pause = VBoxContainer.new()
+	_pause.name = "Pause"
+	_pause.set_anchors_preset(Control.PRESET_CENTER)
+	_pause.position += Vector2(-180, -120)
+	_pause.custom_minimum_size = Vector2(360, 0)
+	_pause.add_theme_constant_override("separation", 12)
+	_pause.visible = false
+	root.add_child(_pause)
+	var title := Label.new()
+	title.text = Lines.ui("pause_title")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 30)
+	_pause.add_child(title)
+	for pair in [["pause_resume", resume], ["pause_settings", _open_settings], ["pause_title_screen", _to_title]]:
+		var b := Button.new()
+		b.text = Lines.ui(pair[0])
+		b.custom_minimum_size = Vector2(0, 56)
+		b.pressed.connect(pair[1])
+		_pause.add_child(b)
+
+
+func open_pause() -> void:
+	_pause.visible = true
+	get_tree().paused = true
+	_update_lock()
+
+
+func resume() -> void:
+	settings_panel.close_panel()
+	_pause.visible = false
+	get_tree().paused = false
+	_update_lock()
+
+
+func is_paused() -> bool:
+	return _pause.visible
+
+
+func _open_settings() -> void:
+	settings_panel.open_panel()
+	_update_lock()
+
+
+func _to_title() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://ui/title_menu.tscn")
+
+
+func _apply_settings() -> void:
+	subtitles.add_theme_font_size_override("font_size", Settings.subtitle_font_size())
+	if Settings.get_value("subtitle_backdrop"):
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0, 0, 0, 0.45)
+		box.set_content_margin_all(10)
+		box.set_corner_radius_all(4)
+		subtitles.add_theme_stylebox_override("normal", box)
+	else:
+		subtitles.remove_theme_stylebox_override("normal")
+	_fps.visible = bool(Settings.get_value("show_fps"))
 
 
 func _update_lock() -> void:
@@ -333,7 +430,7 @@ func _update_lock() -> void:
 func _add_touch_buttons(root: Control) -> void:
 	var bar := HBoxContainer.new()
 	bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	bar.offset_left = -640
+	bar.offset_left = -760
 	bar.offset_top = -100
 	bar.offset_right = -24
 	bar.offset_bottom = -24
@@ -343,6 +440,7 @@ func _add_touch_buttons(root: Control) -> void:
 	root.add_child(bar)
 	if OS.is_debug_build():
 		bar.add_child(_touch_button(Lines.ui("button_skip"), func() -> void: debug_pressed.emit()))
+	bar.add_child(_touch_button(Lines.ui("button_menu"), open_pause))
 	bar.add_child(_touch_button(Lines.ui("button_style"), _on_style_button))
 	bar.add_child(_touch_button(Lines.ui("button_notebook"), _on_notebook_button))
 	_interact_button = _touch_button(Lines.ui("button_interact"), func() -> void: interact_pressed.emit())

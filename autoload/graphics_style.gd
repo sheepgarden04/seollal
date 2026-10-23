@@ -9,7 +9,8 @@ extends Node
 
 signal style_changed(style_id: String)
 
-const ORDER := ["basic", "retro", "camcorder", "cinematic"]
+const ORDER := ["basic", "retro", "camcorder", "cinematic", "lofi"]
+const QUALITIES := ["high", "low"]
 const DEFAULT := "basic"
 
 const STYLES := {
@@ -32,6 +33,15 @@ const STYLES := {
 		"detail": "fine",
 		"soft_shadows": false,
 	},
+	# 저화질 공포: 레퍼런스(Chilla's Art, 결정 로그 2026-10-16)처럼 낮은 해상도 + 거친 노이즈 + 짙은 가장자리.
+	# 레트로보다 색은 많이 남기고, 캠코더보다 어둡다.
+	"lofi": {
+		"env": {"fog_mult": 1.5, "saturation": 0.7, "contrast": 1.18, "exposure": 0.92},
+		"screen": {"pixel_height": 360.0, "grain": 0.07, "vignette": 0.75, "aberration": 0.0, "black_lift": 0.02,
+			"tint": Vector3(0.98, 1.0, 1.02)},
+		"detail": "fine",
+		"soft_shadows": false,
+	},
 	"cinematic": {
 		"env": {"fog_mult": 1.3, "saturation": 0.9, "contrast": 1.12, "glow": 0.8, "exposure": 1.1,
 			"tonemap": Environment.TONE_MAPPER_ACES},
@@ -48,6 +58,7 @@ const SCREEN_DEFAULTS := {
 }
 
 var current := DEFAULT
+var quality := "high"   # low: 실내등 그림자 끄기 + 3D 해상도 75% (iPad가 느릴 때)
 var settings_path := "user://settings.cfg"   # 테스트는 다른 파일을 쓴다
 
 var _layer: CanvasLayer
@@ -75,7 +86,11 @@ func _ready() -> void:
 		var saved := str(cfg.get_value("graphics", "style", DEFAULT))
 		if STYLES.has(saved):
 			current = saved
+		var q := str(cfg.get_value("graphics", "quality", "high"))
+		if q in QUALITIES:
+			quality = q
 	_apply_screen()
+	_apply_quality_viewport()
 
 
 func overlay_active() -> bool:
@@ -115,6 +130,25 @@ func set_style(style_id: String, save := true) -> bool:
 		cfg.save(settings_path)
 	style_changed.emit(style_id)
 	return true
+
+
+func set_quality(q: String, save := true) -> bool:
+	if not q in QUALITIES:
+		return false
+	quality = q
+	_apply_quality_viewport()
+	_apply_tree(get_tree().root)
+	if save:
+		var cfg := ConfigFile.new()
+		cfg.load(settings_path)
+		cfg.set_value("graphics", "quality", q)
+		cfg.save(settings_path)
+	style_changed.emit(current)
+	return true
+
+
+func _apply_quality_viewport() -> void:
+	get_viewport().scaling_3d_scale = 1.0 if quality == "high" else 0.75
 
 
 func cycle() -> String:
@@ -183,6 +217,11 @@ func _apply_tree(node: Node) -> void:
 		if not light.has_meta("gs_blur"):
 			light.set_meta("gs_blur", light.shadow_blur)
 		light.shadow_blur = 2.5 if STYLES[current]["soft_shadows"] else float(light.get_meta("gs_blur"))
+		# 낮은 품질: 점광원 그림자를 끈다 (손전등처럼 벽을 막아야 하는 스포트라이트는 그대로)
+		if node is OmniLight3D:
+			if not light.has_meta("gs_shadow"):
+				light.set_meta("gs_shadow", light.shadow_enabled)
+			light.shadow_enabled = bool(light.get_meta("gs_shadow")) and quality == "high"
 	if node is GeometryInstance3D:
 		for m in _materials_of(node):
 			_apply_detail(m)
