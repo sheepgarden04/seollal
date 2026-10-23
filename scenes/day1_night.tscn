@@ -9,32 +9,32 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="7_2xf5h"]
 [ext_resource type="Script" path="res://scenes/day1_night.gd" id="8_eghty"]
 
-[node name="Day1Night" type="Node3D" unique_id=810932051]
+[node name="Day1Night" type="Node3D" unique_id=1064887418]
 
-[node name="House" type="Node3D" parent="." unique_id=1186747352 instance=ExtResource("1_xtj71")]
+[node name="House" type="Node3D" parent="." unique_id=226503050 instance=ExtResource("1_xtj71")]
 script = ExtResource("2_8snsh")
 
-[node name="Characters" type="Node3D" parent="." unique_id=370088430]
+[node name="Characters" type="Node3D" parent="." unique_id=639133707]
 
-[node name="Friend" type="Node3D" parent="Characters" unique_id=960139776 instance=ExtResource("3_h5qrk")]
+[node name="Friend" type="Node3D" parent="Characters" unique_id=1911819507 instance=ExtResource("3_h5qrk")]
 script = ExtResource("4_4g0ay")
 speaker_id = "friend"
 outfit_color = Color(0.3, 0.45, 0.32, 1)
 hair_color = Color(0.09, 0.07, 0.06, 1)
 
-[node name="Man" type="Node3D" parent="Characters" unique_id=1818999407 instance=ExtResource("3_h5qrk")]
+[node name="Man" type="Node3D" parent="Characters" unique_id=1765658277 instance=ExtResource("3_h5qrk")]
 script = ExtResource("4_4g0ay")
 outfit_color = Color(0.03, 0.03, 0.03, 1)
 skin_color = Color(0.12, 0.1, 0.09, 1)
 hair_color = Color(0.02, 0.02, 0.02, 1)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=2065295846 instance=ExtResource("5_a2a7p")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=804706712 instance=ExtResource("5_a2a7p")]
 script = ExtResource("6_g8cvr")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1962661881]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=863413693]
 script = ExtResource("7_2xf5h")
 
-[node name="Director" type="Node" parent="." unique_id=173395772 node_paths=PackedStringArray("house", "friend", "man", "player", "hud")]
+[node name="Director" type="Node" parent="." unique_id=818049874 node_paths=PackedStringArray("house", "friend", "man", "player", "hud")]
 script = ExtResource("8_eghty")
 house = NodePath("../House")
 friend = NodePath("../Characters/Friend")

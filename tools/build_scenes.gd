@@ -982,6 +982,11 @@ func _build_day2_village() -> Node3D:
 	director.set("store_owner", people["StoreOwner"])
 	director.set("man", people["Figure"])
 	_add_watchers(root, ["Watch_AlleyEnd", "Watch_Wall", "Watch_Hall"])
+	var snow := CPUParticles3D.new()
+	snow.name = "Snowfall"
+	snow.set_script(load("res://systems/snowfall.gd"))
+	_add(root, snow, root)
+	director.set("snowfall", snow)
 	return root
 
 

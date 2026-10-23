@@ -33,6 +33,7 @@ const MAN_SECONDS := 1.2
 @export var shaman: Person
 @export var store_owner: Person
 @export var man: Person
+@export var snowfall: Snowfall
 
 var step: Step = Step.BREAKFAST
 var slots_left := SLOTS
@@ -177,6 +178,8 @@ func _enter(s: Step) -> void:
 			grandpa.set_gaze_enabled(false)
 			grandpa.set_interaction("grandpa_jangdok", Lines.ui("prompt_look"))
 			house.open_gate()
+			if snowfall:
+				snowfall.set_intensity(0.35)   # 🟡 설날 오후, 눈이 조금씩 내린다
 			_update_objective()
 		Step.SUNSET:
 			hud.show_toast(Lines.ui("toast_sunset"), 3.0)
@@ -237,6 +240,8 @@ func _spend(place: String) -> bool:
 	slots_left -= 1
 	GameProgress.set_flag("day2_visited_" + place, true)
 	house.apply_preset_blend("day_snow", "dusk", float(SLOTS - slots_left) / SLOTS * 0.8)
+	if snowfall:
+		snowfall.set_intensity(0.35 + 0.15 * (SLOTS - slots_left))   # 해가 기울수록 굵어진다
 	_update_objective()
 	if slots_left == 0 and step == Step.EXPLORE:
 		_advance(Step.SUNSET)

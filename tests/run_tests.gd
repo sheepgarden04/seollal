@@ -8,11 +8,27 @@ const TEST_SETTINGS := "user://test_settings.cfg"
 const MIN_CHECKS := 680   # 검사를 늘리면 같이 올린다
 
 var _failures: Array[String] = []
+var _script_errors: Array[String] = []
+
+
+# 스크립트 실행 오류(SCRIPT ERROR)를 모은다. 검사는 통과해도 중간에 오류가 났으면 실패로 본다.
+class ErrorCatcher extends Logger:
+	var sink: Array[String]
+
+	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_SCRIPT:
+			sink.append("%s:%d %s" % [file, line, rationale if rationale != "" else code])
+
+	func _log_message(_message: String, _error: bool) -> void:
+		pass
 var _checks := 0
 var _current := ""
 
 
 func _initialize() -> void:
+	var catcher := ErrorCatcher.new()
+	catcher.sink = _script_errors
+	OS.add_logger(catcher)
 	await process_frame
 	var tests := [
 		"test_lines_and_catalog",
@@ -46,6 +62,8 @@ func _initialize() -> void:
 	Engine.time_scale = 1.0
 	_cleanup_files()
 	# 스크립트 오류로 테스트 함수가 중간에 멈추면 검사 수가 줄어든다 — 그것도 실패로 본다
+	for e in _script_errors:
+		_failures.append("스크립트 오류: " + e)
 	if _checks < MIN_CHECKS:
 		_failures.append("검사가 %d개뿐이다 (최소 %d). 스크립트 오류로 테스트가 중간에 멈췄을 수 있다." % [_checks, MIN_CHECKS])
 	print("\n%d checks, %d failures" % [_checks, _failures.size()])
