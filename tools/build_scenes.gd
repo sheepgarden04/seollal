@@ -13,6 +13,7 @@ const FENCE_H := 2.4
 const T := 0.15   # 벽 두께
 
 var _materials := {}
+var _pines: Array = []   # 모아 두었다가 _flush_pines로 한 번에 그린다
 
 
 func _initialize() -> void:
@@ -1516,15 +1517,29 @@ func _village_house(geo: Node, owner_node: Node, house_name: String, x0: float, 
 		_cylinder(node, owner_node, "Briquette%d" % k, Vector3(gx + 1.3 + k * 0.32, 0, gate_z + (0.45 if gate_south else -0.45)), 0.075, 0.15 * (1 + k % 2), ash)
 
 
-func _pine(parent: Node, owner_node: Node, tree_name: String, pos: Vector3, h: float) -> void:
-	var bark := _tmat("bark", Color(0.8, 0.8, 0.8), 1.0)
-	var needles := _mat(Color(0.1, 0.16, 0.12))
-	var snowy := _mat(Color(0.72, 0.76, 0.8))
-	_cylinder(parent, owner_node, tree_name + "Trunk", pos, 0.14 * h / 6.0 + 0.06, h * 0.45, bark)
-	for i in 3:
-		var y := h * (0.3 + i * 0.2)
-		var r := h * (0.28 - i * 0.07)
-		_cylinder(parent, owner_node, "%sCone%d" % [tree_name, i], pos + Vector3(0, y, 0), r, h * 0.32, needles if i % 2 == 0 else snowy, 0.0)
+func _pine(_parent: Node, _owner_node: Node, _tree_name: String, pos: Vector3, h: float) -> void:
+	# 소나무는 한꺼번에 MultiMesh로 그린다 (iPad: 그리기 호출 수백 개 → 4개). _flush_pines가 만든다.
+	_pines.append([pos, h])
+
+
+func _flush_pines(parent: Node, owner_node: Node) -> void:
+	if _pines.is_empty():
+		return
+	var forest := Node3D.new()
+	forest.name = "PineForest"
+	forest.set_script(load("res://spaces/pine_forest.gd"))
+	var positions := PackedVector3Array()
+	var heights := PackedFloat32Array()
+	for p in _pines:
+		positions.append(p[0])
+		heights.append(p[1])
+	forest.set("positions", positions)
+	forest.set("heights", heights)
+	forest.set("bark", _tmat("bark", Color(0.8, 0.8, 0.8), 1.0))
+	forest.set("needles", _mat(Color(0.1, 0.16, 0.12)))
+	forest.set("snowy", _mat(Color(0.72, 0.76, 0.8)))
+	_add(parent, forest, owner_node)
+	_pines.clear()
 
 
 func _bare_tree(parent: Node, owner_node: Node, tree_name: String, pos: Vector3, h: float, rng: RandomNumberGenerator) -> void:
@@ -1771,6 +1786,7 @@ func _build_village(geo: Node3D, owner_node: Node) -> void:
 		var pz := rng.randf_range(8, 24)
 		_pine(village, owner_node, "FootPine%d" % i, Vector3(px, (1.0 - absf(px - 37.0) / 9.0) * 8.0 - 0.5, pz), rng.randf_range(4, 7))
 
+	_flush_pines(village, owner_node)
 	# iPad 성능: 작은 물건은 멀리서 그리지 않고, 아주 작은 것은 그림자도 만들지 않는다
 	_cull_small(village)
 
