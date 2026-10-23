@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/title_menu.gd" id="1_stmkx"]
 
-[node name="TitleMenu" type="Control" unique_id=1096384245]
+[node name="TitleMenu" type="Control" unique_id=1436421613]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0

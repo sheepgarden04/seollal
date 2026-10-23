@@ -67,7 +67,7 @@ func _build_hair() -> void:
 	cap.height = 0.24
 	cap.is_hemisphere = true
 	top.mesh = cap
-	top.position = Vector3(0, 0.03, 0.012)
+	top.position = Vector3(0, 0.072, 0.02)   # 아래 테두리가 눈썹 위 이마에 오게
 	top.material_override = hair_mat
 	hair.add_child(top)
 	var back := MeshInstance3D.new()
