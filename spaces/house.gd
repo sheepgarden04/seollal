@@ -32,6 +32,30 @@ const AMBIENCE_BUS := "Ambience"
 
 var current_preset := ""
 
+# 발소리용 마루 바닥 (x0, z0, x1, z1)
+const WOOD_FLOORS := [Rect2(0, -4, 14, 5), Rect2(14, 6, 4, 4)]
+
+
+func _ready() -> void:
+	add_to_group("house")
+
+
+func floor_kind(pos: Vector3) -> String:
+	for r in WOOD_FLOORS:
+		if (r as Rect2).has_point(Vector2(pos.x, pos.z)):
+			return "wood"
+	return "snow"
+
+
+# 건넛방 TV (밤에는 끈다)
+func set_tv(on: bool) -> void:
+	var tv := get_node_or_null("Audio/TV") as AudioStreamPlayer3D
+	if tv:
+		if on and not tv.playing:
+			tv.play()
+		elif not on:
+			tv.stop()
+
 
 func apply_preset(preset_name: String) -> bool:
 	if not PRESETS.has(preset_name):

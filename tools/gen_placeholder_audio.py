@@ -163,6 +163,65 @@ def broadcast_chime(rng):
     return list(out)
 
 
+def clock_tick_loop(rng):
+    # 대청 벽시계: 똑-딱 (2초에 네 번, 1초 반복이 아니라 4초 반복으로 약간 고르지 않게)
+    import numpy as np
+    n = RATE * 4
+    out = np.zeros(n)
+    r = np.random.default_rng(31)
+    for k in range(8):
+        start = int((k * 0.5 + r.uniform(-0.004, 0.004)) * RATE)
+        length = int(0.03 * RATE)
+        t = np.arange(length) / RATE
+        f = 2400 if k % 2 == 0 else 1900
+        click = np.sin(2 * np.pi * f * t) * np.exp(-t * 260) + r.uniform(-0.3, 0.3, length) * np.exp(-t * 500)
+        out[start:start + length] += click * (1.0 if k % 2 == 0 else 0.8)
+    return list(_lowpass(out, 0.6))
+
+
+def tv_murmur_loop(rng):
+    # 건넛방 TV: 벽 너머로 웅얼거리는 말소리와 가끔 웃음 (알아들을 수 없게 낮게 깎는다)
+    import numpy as np
+    r = np.random.default_rng(41)
+    n = RATE * 10
+    t = np.arange(n) / RATE
+    out = np.zeros(n)
+    pos = 0.0
+    while pos < 9.5:
+        dur = r.uniform(0.12, 0.3)
+        s0 = int(pos * RATE); length = int(dur * RATE)
+        tt = np.arange(length) / RATE
+        f0 = r.uniform(110, 210)
+        syl = sum(np.sin(2 * np.pi * f0 * h * tt) / h for h in range(1, 5))
+        env = np.sin(np.pi * tt / dur) ** 1.5
+        out[s0:s0 + length] += (syl * env)[: max(0, min(length, n - s0))]
+        pos += dur + (r.uniform(0.02, 0.08) if r.random() > 0.15 else r.uniform(0.3, 0.7))
+    for lt in (3.2, 7.6):   # 방청객 웃음 비슷한 잡음 덩어리
+        s0 = int(lt * RATE); length = int(0.9 * RATE)
+        tt = np.arange(length) / RATE
+        out[s0:s0 + length] += r.uniform(-1, 1, length) * np.sin(np.pi * tt / 0.9) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * tt))
+    out = _lowpass(_lowpass(out, 0.08), 0.1)   # 벽 너머
+    return crossfade_loop(list(out), RATE // 2)
+
+
+def step_wood(seed):
+    # 마루 밟는 소리: 낮은 쿵 + 짧은 삐걱
+    import numpy as np
+    r = np.random.default_rng(seed)
+    n = int(RATE * 0.35)
+    t = np.arange(n) / RATE
+    thump = _lowpass(r.uniform(-1, 1, n), 0.04) * np.exp(-t * 30) * 4.0
+    creak = np.zeros(n)
+    if r.random() > 0.4:
+        s0 = int(r.uniform(0.04, 0.1) * RATE); length = int(r.uniform(0.08, 0.16) * RATE)
+        tt = np.arange(length) / RATE
+        f = r.uniform(380, 620) + 120 * tt / tt[-1]
+        creak[s0:s0 + length] = np.sign(np.sin(2 * np.pi * np.cumsum(f) / RATE)) * np.sin(np.pi * tt / tt[-1]) * 0.25
+    out = thump + _lowpass(creak, 0.3)
+    out *= np.minimum(1.0, t * 300)
+    return list(out)
+
+
 if __name__ == "__main__":
     rng = random.Random(2004)
     write("room_tone_loop.wav", room_tone(rng))
@@ -173,3 +232,7 @@ if __name__ == "__main__":
     write("wind_loop.wav", wind_loop(rng))
     write("dog_bark.wav", dog_bark(rng))
     write("broadcast_chime.wav", broadcast_chime(rng))
+    write("clock_tick_loop.wav", clock_tick_loop(rng))
+    write("tv_murmur_loop.wav", tv_murmur_loop(rng))
+    for i in range(3):
+        write("step_wood_%d.wav" % i, step_wood(20 + i))

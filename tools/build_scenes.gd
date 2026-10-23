@@ -426,8 +426,28 @@ func _build_house() -> Node3D:
 	wind.volume_db = -18
 	wind.autoplay = true
 	_add(audio, wind, root)
+	# 대청 벽시계 (Ambience 버스: 할아버지가 돌아보는 순간 같이 멈춘다)
+	var clock := AudioStreamPlayer3D.new()
+	clock.name = "WallClock"
+	clock.stream = load("res://audio/placeholder/clock_tick_loop.wav")
+	clock.bus = "Ambience"
+	clock.position = Vector3(7.0, 2.0, -3.8)
+	clock.unit_size = 3.0
+	clock.volume_db = -10
+	clock.autoplay = true
+	_add(audio, clock, root)
+	# 건넛방 TV: 설 특집 방송이 벽 너머로 웅얼거린다
+	var tv := AudioStreamPlayer3D.new()
+	tv.name = "TV"
+	tv.stream = load("res://audio/placeholder/tv_murmur_loop.wav")
+	tv.bus = "Ambience"
+	tv.position = Vector3(12.0, 1.0, -2.6)
+	tv.unit_size = 3.5
+	tv.volume_db = -12
+	tv.autoplay = true
+	_add(audio, tv, root)
 	# 자리만 잡아 둔 소리: 실제 에셋이 정해지면 stream을 넣는다
-	for placeholder in ["TVLaughter", "DogBark", "WallClock"]:
+	for placeholder in ["DogBark"]:
 		var p := AudioStreamPlayer.new()
 		p.name = placeholder
 		p.bus = "Ambience"
@@ -572,6 +592,22 @@ func _build_props(props: Node3D, owner_node: Node) -> void:
 	cup.position = center.lerp(Vector3(7.0, 0.35, -3.2), 0.6)
 	cup.material = _mat(Color(0.85, 0.85, 0.8))
 	_add(props, cup, owner_node)
+
+	# 대청 벽시계 (뒷벽)
+	var clock_face := MeshInstance3D.new()
+	clock_face.name = "WallClockFace"
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.17
+	disc.bottom_radius = 0.17
+	disc.height = 0.04
+	clock_face.mesh = disc
+	clock_face.position = Vector3(7.0, 2.0, -3.9)
+	clock_face.rotation_degrees.x = 90.0
+	clock_face.material_override = _mat(Color(0.88, 0.85, 0.78))
+	_add(props, clock_face, owner_node)
+	_solid(props, owner_node, "WallClockBox", Vector3(6.78, 1.4, -3.93), Vector3(7.22, 2.22, -3.86), _tmat("wood", Color(0.55, 0.45, 0.38), 0.6), false)
+	_solid(props, owner_node, "WallClockHandH", Vector3(6.99, 2.0, -3.86), Vector3(7.01, 2.1, -3.85), _mat(Color(0.05, 0.05, 0.05)), false)
+	_solid(props, owner_node, "WallClockHandM", Vector3(7.0, 1.995, -3.86), Vector3(7.13, 2.005, -3.85), _mat(Color(0.05, 0.05, 0.05)), false)
 
 	# 사랑채 이불 두 채
 	_box(props, owner_node, "BeddingPlayer", Vector3(15.9, 0, 6.75), Vector3(17.8, 0.08, 7.65), Color(0.55, 0.2, 0.22), false)

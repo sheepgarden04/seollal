@@ -549,6 +549,7 @@ func test_day1_night_flow() -> void:
 	Engine.time_scale = 12.0
 
 	check(d.step == d.Step.SLEEP, "밤으로 시작")
+	check(not scene.get_node("House/Audio/TV").playing, "밤에는 건넛방 TV가 꺼져 있다")
 	check(player.move_locked and await _wait_until(func() -> bool: return player.camera.position.y < 0.5, 2.0), "누워 있다")
 	check(friend.lying, "친구도 누워 있다")
 	d.on_zone_entered("yard")
@@ -756,6 +757,8 @@ func test_village() -> void:
 	var scene: Node = await _start_day1()
 	scene.get_node("Director").next_scene = ""
 	var house: Node = scene.get_node("House")
+	check(house.floor_kind(Vector3(7, 0, -2)) == "wood" and house.floor_kind(Vector3(9, 0, 20)) == "snow", "대청은 마루, 골목은 눈")
+	check(house.get_node("Audio/WallClock").bus == "Ambience", "벽시계는 배경 소리 (할아버지가 돌아보면 같이 멈춘다)")
 	for path in ["Geometry/Village/VillageHall", "Geometry/Village/EmptyHouse", "Geometry/Village/Entrance/DangsanTrunk",
 			"Geometry/Village/MountainEntrance/Rope", "Geometry/Village/Bridge", "Lights/StreetLampFlicker", "Audio/Wind", "Audio/AmbientEvents"]:
 		check(house.has_node(path), "마을: %s" % path)

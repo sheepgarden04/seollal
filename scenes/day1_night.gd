@@ -39,6 +39,7 @@ func _init() -> void:
 func _ready() -> void:
 	wire(house)
 	house.apply_preset("night")
+	house.set_tv(false)   # 다들 잠들었다. 벽시계 소리만 남는다.
 	house.set_light("SarangLamp", false)
 	house.close_gate()
 	man.visible = false

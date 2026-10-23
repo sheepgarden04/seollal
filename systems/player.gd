@@ -277,7 +277,10 @@ func _update_bob(delta: float) -> void:
 		_last_step_side = side
 		if side < 0:
 			footstep.emit()
-			if _steps and _steps.stream:
+			if _steps:
+				var kind := step_surface()
+				if _step_sets.has(kind):
+					_steps.stream = _step_sets[kind]
 				_steps.play()
 
 
@@ -288,22 +291,36 @@ func _settle_bob(delta: float) -> void:
 	camera.position.x = move_toward(camera.position.x, 0.0, delta * 0.5)
 
 
+var _step_sets := {}   # 바닥 종류 → AudioStreamRandomizer
+
+
 func _setup_footsteps() -> void:
-	var random := AudioStreamRandomizer.new()
-	random.random_pitch = 1.12
-	random.random_volume_offset_db = 2.0
-	for i in 3:
-		var path := "res://audio/placeholder/step_snow_%d.wav" % i
-		if ResourceLoader.exists(path):
-			random.add_stream(-1, load(path))
-	if random.streams_count == 0:
+	for kind in ["snow", "wood"]:
+		var random := AudioStreamRandomizer.new()
+		random.random_pitch = 1.12
+		random.random_volume_offset_db = 2.0
+		for i in 3:
+			var path := "res://audio/placeholder/step_%s_%d.wav" % [kind, i]
+			if ResourceLoader.exists(path):
+				random.add_stream(-1, load(path))
+		if random.streams_count > 0:
+			_step_sets[kind] = random
+	if _step_sets.is_empty():
 		return
 	_steps = AudioStreamPlayer.new()
 	_steps.name = "Footsteps"
-	_steps.stream = random
+	_steps.stream = _step_sets.values()[0]
 	_steps.volume_db = -8.0
 	_steps.bus = "SFX"
 	add_child(_steps)
+
+
+# 마루 위에서는 마루 소리, 바깥은 눈 밟는 소리
+func step_surface() -> String:
+	var house := get_tree().get_first_node_in_group("house")
+	if house and house.has_method("floor_kind"):
+		return house.floor_kind(global_position)
+	return "snow"
 
 
 func _is_touch_device() -> bool:
