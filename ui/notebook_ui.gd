@@ -9,13 +9,14 @@ signal closed
 
 var _rules_box: VBoxContainer
 var _heard_box: VBoxContainer
+var _seen_box: VBoxContainer
 
 
 func _ready() -> void:
 	visible = false
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	offset_left = 80
-	offset_right = -80
+	offset_left = 40
+	offset_right = -40
 	offset_top = 50
 	offset_bottom = -50
 	var style := StyleBoxFlat.new()
@@ -44,6 +45,7 @@ func _ready() -> void:
 	root.add_child(pages)
 	_rules_box = _page(pages, Lines.ui("notebook_rules"))
 	_heard_box = _page(pages, Lines.ui("notebook_heard"))
+	_seen_box = _page(pages, Lines.ui("notebook_seen"))
 	Notebook.changed.connect(_on_notebook_changed)
 
 
@@ -68,14 +70,19 @@ func close_notebook() -> void:
 
 
 func refresh() -> void:
-	for box in [_rules_box, _heard_box]:
+	for box in [_rules_box, _heard_box, _seen_box]:
 		for c in box.get_children():
 			c.queue_free()
 	if Notebook.entries.is_empty():
 		_rules_box.add_child(_label(Lines.ui("notebook_empty"), 16, Color(0.4, 0.4, 0.4)))
 		return
 	for e in Notebook.entries:
-		var box := _rules_box if e.get("kind", "") == "규칙" else _heard_box
+		var box: VBoxContainer = _heard_box
+		match e.get("kind", ""):
+			"규칙":
+				box = _rules_box
+			"본 것":
+				box = _seen_box
 		box.add_child(_entry_row(e))
 
 

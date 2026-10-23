@@ -5,7 +5,7 @@ extends SceneTree
 
 const TEST_SAVE := "user://test_save.json"
 const TEST_SETTINGS := "user://test_settings.cfg"
-const MIN_CHECKS := 500   # 검사를 늘리면 같이 올린다
+const MIN_CHECKS := 680   # 검사를 늘리면 같이 올린다
 
 var _failures: Array[String] = []
 var _checks := 0
@@ -33,6 +33,8 @@ func _initialize() -> void:
 		"test_graphics_styles",
 		"test_player_controls",
 		"test_village",
+		"test_day2_flow",
+		"test_day_props_hidden_on_day1",
 	]
 	for t in tests:
 		_current = t
@@ -109,7 +111,7 @@ func test_lines_and_catalog() -> void:
 	for e in catalog["entries"]:
 		check(not ids.has(e["id"]), "수첩 항목 id 중복: %s" % e["id"])
 		ids[e["id"]] = e
-		check(e["kind"] in ["규칙", "들은 말"], "%s의 kind가 규칙/들은 말이 아니다" % e["id"])
+		check(e["kind"] in ["규칙", "들은 말", "본 것"], "%s의 kind가 규칙/들은 말/본 것이 아니다" % e["id"])
 		for key in ["text", "source", "when"]:
 			check(typeof(e.get(key)) == TYPE_STRING and e[key] != "", "%s에 %s가 없다" % [e["id"], key])
 	for id in ids:
@@ -747,4 +749,78 @@ func test_village() -> void:
 	_face(player, head.global_position)
 	await _wait(2.2)
 	check(not villager.get_node("Watcher").is_watching(), "쳐다보면 고개를 돌린다")
+	await _finish_scene(scene)
+
+
+# ---------- 2일차 ----------
+
+func test_day2_flow() -> void:
+	var gp := root.get_node("GameProgress")
+	var nb := root.get_node("Notebook")
+	var scene: Node = load("res://scenes/day2_village.tscn").instantiate()
+	root.add_child(scene)
+	await process_frame
+	var d: Node = scene.get_node("Director")
+	var player: Node3D = scene.get_node("Player")
+	var house: Node = scene.get_node("House")
+	var grandpa: Node3D = scene.get_node("Characters/Grandpa")
+	d.next_scene = ""
+	Engine.time_scale = 12.0
+	check(d.step == d.Step.BREAKFAST and player.move_locked, "설날 아침 밥상으로 시작")
+	check(house.prop("DrinkPack").visible and house.prop("DrinkPack").has_meta("interact_id"), "2일차 물건이 켜진다")
+	scene.get_node("Player/Camera3D/GazeTalk").looked_long.emit("grandpa")
+	check(nb.has_entry("heard_grandpa_bus"), "할아버지 혼잣말: 첫차는 아홉 시")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.EXPLORE, 90.0), "밥을 먹고 나면 마을로")
+	check(nb.has_entry("heard_mom_seoul"), "엄마: 친구는 서울 갔다")
+	check(nb.conflicts_of("heard_mom_seoul").size() >= 1, "엄마 말과 할아버지 혼잣말이 부딪힌다")
+	check(not player.move_locked, "걸을 수 있다")
+	check(grandpa.global_position.distance_to(house.marker("Jangdok_Grandpa").global_position) < 0.1, "할아버지는 장독대 옆에 서 있다")
+	check(scene.get_node("HUD").objective_text().contains("■■■■"), "남은 시간 네 칸")
+
+	# 시간을 쓰지 않는 단서
+	d.on_interact("friend_shoes")
+	check(nb.has_entry("seen_friend_shoes") and d.slots_left == 4, "사랑채 앞 운동화 (시간 안 씀)")
+	# 구멍가게
+	d.on_interact("store_owner")
+	check(d.slots_left == 3 and nb.has_entry("heard_store_never") and nb.has_entry("rule_store_yard"), "가게 주인: 못 봤다 + 마을 사람 규칙")
+	d.on_interact("drink_pack")
+	check(nb.has_entry("seen_drink_pack") and nb.conflicts_of("seen_drink_pack").has("heard_store_never"), "음료수 팩과 가게 주인 말이 부딪힌다")
+	d.on_interact("store_owner")
+	check(d.slots_left == 3, "같은 장소는 다시 시간을 쓰지 않는다")
+	# 마을 끝 빈집 (규칙 위반)
+	d.on_zone_entered("empty_house")
+	check(gp.get_flag("entered_empty_house") == true, "빈집에 들어갔다 (규칙 위반 기록)")
+	d.on_interact("empty_photo")
+	d.on_interact("empty_marks")
+	check(d.slots_left == 2 and nb.has_entry("seen_empty_photo") and nb.has_entry("seen_empty_marks"), "빈집 안은 한 칸으로 여러 개를 본다")
+	d.on_zone_exited("empty_house")
+	check(await _wait_until(func() -> bool: return nb.has_entry("heard_chief_seoul"), 20.0), "빈집에서 나오면 이장: 친구는 서울 갔다며?")
+	# 산 입구
+	d.on_interact("rope")
+	check(d.slots_left == 1 and nb.has_entry("seen_rope_footprints"), "금줄 앞 발자국")
+	check(scene.get_node("Characters/Figure").visible, "금줄 너머에 그 남자가 잠깐 서 있다")
+	# 마지막 칸: 마을회관 → 해가 진다
+	d.on_interact("hall_door")
+	check(d.step == d.Step.SUNSET and d.slots_left == 0, "시간을 다 쓰면 해가 진다")
+	check(nb.has_entry("seen_hall_shoes"), "마을회관 앞 신발")
+	d.on_interact("wall_gap")
+	check(not nb.has_entry("heard_shaman_grandson") and not d.visited.has("shaman"), "해가 지면 더 볼 수 없다")
+	# 집으로
+	var done := [false]
+	d.finished.connect(func() -> void: done[0] = true)
+	player.place(Vector3(-20, 0, 42), 0.0)
+	d.on_zone_entered("yard")
+	check(await _wait_until(func() -> bool: return done[0], 40.0), "마당에 들어오면 2일차 끝")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	check(int(saved["day"]) == 3, "저장된 일차는 3")
+	check(saved["flags"].get("entered_empty_house") == true and saved["flags"].get("day2_visited_store") == true, "2일차 플래그 저장")
+	await _finish_scene(scene)
+
+
+func test_day_props_hidden_on_day1() -> void:
+	var scene: Node = await _start_day1()
+	scene.get_node("Director").next_scene = ""
+	var house: Node = scene.get_node("House")
+	check(not house.prop("DrinkPack").visible, "1일차에는 음료수 팩이 없다")
+	check(not house.prop("HallDoor").has_meta("interact_id"), "1일차에는 마을회관 문을 두드릴 수 없다")
 	await _finish_scene(scene)

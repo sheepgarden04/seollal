@@ -34,6 +34,7 @@ func _initialize() -> void:
 	_save(_build_day1_arrival(), "res://scenes/day1_arrival.tscn")
 	_save(_build_day1_evening(), "res://scenes/day1_evening.tscn")
 	_save(_build_day1_night(), "res://scenes/day1_night.tscn")
+	_save(_build_day2_village(), "res://scenes/day2_village.tscn")
 	print("build_scenes: 완료")
 	quit()
 
@@ -347,6 +348,11 @@ func _build_house() -> Node3D:
 		["Yard_Walk_C", Vector3(8.4, 0, 2.0), Vector3(8.4, 0, -1.0)],
 		["Yard_Walk_D", Vector3(12.8, 0, 7.6), Vector3(14.0, 0, 8.0)],
 		["Yard_Walk_E", Vector3(5.4, 0, 1.4), Vector3(5.4, 0, -1.0)],
+		# 2일차 (🟡 노션 「2일차 마을 탐색 구조」)
+		["Jangdok_Grandpa", Vector3(-1.9, 0, 6.6), Vector3(-30.0, 0, 6.6)],   # 뒷마당 장독대 옆, 빈집 쪽(서쪽)을 본다
+		["Lane_Chief", Vector3(-38.0, 0, 42.0), Vector3(-47.5, 0, 38.0)],      # 빈집에서 나오는 길목
+		["Mountain_Man", Vector3(-38.5, 0, -5.0), Vector3(-38.5, 0, 10.0)],    # 금줄 너머 산길 위
+		["Day2_Start", Vector3(9.0, 0, 3.0), Vector3(9.0, 0, 10.0)],
 		# 🟡 말없이 쳐다보는 마을 사람들 (골목 끝 안길, 옆집 담 너머, 마을회관 앞)
 		["Watch_AlleyEnd", Vector3(8.6, 0, 42.2), Vector3(9.0, 0, 20.0)],
 		["Watch_Wall", Vector3(19.0, 0, 37.6), Vector3(9.0, 0, 42.0)],
@@ -588,6 +594,20 @@ func _build_props(props: Node3D, owner_node: Node) -> void:
 	gate_col.size = gate_box.size
 	gate_shape.shape = gate_col
 	_add(gate, gate_shape, owner_node)
+
+	# 2일차에만 쓰는 조사 대상. 평소에는 조사할 수 없고(day_interact_id만 있다) house.activate_day(2)로 켠다.
+	var jang := _mat(Color(0.25, 0.15, 0.1))
+	for k in 3:
+		_cylinder(props, owner_node, "BackJar%d" % k, Vector3(-2.3 + k * 0.45, 0, 7.6 + (k % 2) * 0.35), 0.22 - k * 0.03, 0.5 - k * 0.07, jang, 0.15)
+	_day_interactable(props, owner_node, "FriendShoes", "friend_shoes", "prompt_look", Vector3(13.55, 0.06, 8.0), Vector3(0.3, 0.12, 0.35), Color(0.85, 0.85, 0.88), Vector3(0.9, 0.8, 0.9), 0)
+	_day_interactable(props, owner_node, "DrinkPack", "drink_pack", "prompt_look", Vector3(9.7, 0.06, 33.0), Vector3(0.07, 0.12, 0.05), Color(0.95, 0.85, 0.3), Vector3(0.8, 0.8, 0.8), 2)
+	_day_interactable(props, owner_node, "StoreDoor", "store_owner", "prompt_ask", Vector3(10.35, 1.1, 33.5), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(0.5, 2.2, 1.6), 2)
+	_day_interactable(props, owner_node, "HallDoor", "hall_door", "prompt_knock", Vector3(30.0, 1.1, 46.75), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(1.8, 2.2, 0.5), 2)
+	_day_interactable(props, owner_node, "MountainRope", "rope", "prompt_look", Vector3(-38.5, 1.4, 2.0), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(4.0, 1.4, 0.6), 2)
+	_day_interactable(props, owner_node, "BusSign", "bus_sign", "prompt_look", Vector3(17.2, 2.2, 102.6), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(0.9, 1.0, 0.6), 2)
+	_day_interactable(props, owner_node, "EmptyPhoto", "empty_photo", "prompt_look", Vector3(-49.5, 1.5, 29.3), Vector3(0.5, 0.4, 0.04), Color(0.3, 0.27, 0.22), Vector3(0.9, 0.9, 0.5), 2)
+	_day_interactable(props, owner_node, "EmptyTalisman", "empty_talisman", "prompt_look", Vector3(-47.5, 2.1, 29.3), Vector3(0.12, 0.35, 0.02), Color(0.85, 0.75, 0.35), Vector3(0.7, 0.8, 0.5), 2)
+	_day_interactable(props, owner_node, "EmptyMarks", "empty_marks", "prompt_look", Vector3(-45.2, 1.0, 29.3), Vector3(0.14, 1.3, 0.04), Color(0.4, 0.3, 0.2), Vector3(0.7, 1.6, 0.5), 2)
 
 	# 담장 틈: 지나갈 수는 없고 들여다볼 수만 있다
 	_interactable(props, owner_node, "WallGap", "wall_gap", "prompt_wall_gap", Vector3(7.5, 1.2, 23.82), Vector3(0.2, 2.4, 0.25), Color(0, 0, 0, 0))
@@ -921,6 +941,46 @@ func _build_day1_arrival() -> Node3D:
 	return root
 
 
+# ---------- 장면: 2일차 (🟡) ----------
+
+func _build_day2_village() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Day2Village"
+	var house: Node3D = load("res://spaces/house.tscn").instantiate()
+	house.name = "House"
+	_add(root, house, root)
+	var people := _add_people(root, [
+		["Mom", "mom", Color(0.55, 0.3, 0.32)],
+		["Dad", "dad", Color(0.24, 0.29, 0.4)],
+		["Grandma", "grandma", Color(0.5, 0.44, 0.36)],
+		["Chief", "", Color(0.36, 0.33, 0.25)],
+		["Shaman", "", Color(0.78, 0.77, 0.72)],
+		["StoreOwner", "", Color(0.3, 0.3, 0.3)],
+		["Figure", "", Color(0.03, 0.03, 0.03)],
+	])
+	var grandpa: Node3D = load("res://characters/grandpa.tscn").instantiate()
+	grandpa.name = "Grandpa"
+	grandpa.set("speaker_id", "grandpa")
+	grandpa.set("outfit_color", Color(0.42, 0.4, 0.36))
+	_style_person(grandpa, "Grandpa")
+	_add(root.get_node("Characters"), grandpa, root)
+	var player := _add_player(root)
+	var hud := _add_hud(root)
+	var director := _add_director(root, "res://scenes/day2_village.gd")
+	for key in ["house", "player", "hud"]:
+		director.set(key, {"house": house, "player": player, "hud": hud}[key])
+	director.set("mom", people["Mom"])
+	director.set("dad", people["Dad"])
+	director.set("grandma", people["Grandma"])
+	director.set("grandpa", grandpa)
+	director.set("chief", people["Chief"])
+	director.set("shaman", people["Shaman"])
+	director.set("store_owner", people["StoreOwner"])
+	director.set("man", people["Figure"])
+	_add_watchers(root, ["Watch_AlleyEnd", "Watch_Wall", "Watch_Hall"])
+	return root
+
+
 # 인물 생김새: [피부, 머리 색, 머리 모양]. 🟡 임시 — 2004년 시골 명절 기준
 const LOOKS := {
 	"Mom": [Color(0.84, 0.7, 0.6), Color(0.1, 0.07, 0.06), "long"],
@@ -1173,6 +1233,24 @@ func _interactable(parent: Node, owner_node: Node, node_name: String, interact_i
 	shape.shape = box
 	_add(body, shape, owner_node)
 	return body
+
+
+# day일에만 조사할 수 있는 물건. 평소에는 메타가 day_interact_id로만 있어 조사 안내가 뜨지 않는다.
+# hidden_day가 0이면 늘 보이고, 2면 2일차에만 보인다 (house.activate_day가 켠다).
+func _day_interactable(parent: Node, owner_node: Node, node_name: String, interact_id: String, label_id: String, pos: Vector3, size: Vector3, color: Color, collision_size: Vector3, only_day: int) -> void:
+	var body := _interactable(parent, owner_node, node_name, interact_id, label_id, pos, size, color, collision_size)
+	body.remove_meta("interact_id")
+	body.remove_meta("interact_label_id")
+	body.set_meta("day_interact_id", interact_id)
+	body.set_meta("day_label_id", label_id)
+	body.set_meta("day", 2)
+	if only_day > 0:
+		body.set_meta("only_day", only_day)
+		body.visible = false
+		for child in body.get_children():
+			if child is CollisionShape3D:
+				child.disabled = true
+	body.add_to_group("day_props", true)
 
 
 # -Z(앞쪽)가 target을 향하게 하는 y 회전(도)

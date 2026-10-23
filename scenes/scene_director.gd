@@ -41,6 +41,10 @@ func on_zone_entered(_zone_id: String) -> void:
 	pass
 
 
+func on_zone_exited(_zone_id: String) -> void:
+	pass
+
+
 func _alive(token: int) -> bool:
 	return is_inside_tree() and token == _token
 

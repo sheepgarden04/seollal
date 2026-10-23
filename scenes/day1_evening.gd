@@ -371,9 +371,8 @@ func _open_return_after_delay() -> void:
 	if is_inside_tree() and token == _token and step == Step.ALLEY:
 		returning = true
 		# 이미 돌아오는 길 구역 안에 서 있으면 들어오는 신호가 다시 오지 않는다
-		for zone in house.zones():
-			if zone.zone_id == "return" and (zone as Area3D).overlaps_body(player):
-				on_zone_entered("return")
+		if house.body_in_zone("return", player):
+			on_zone_entered("return")
 
 
 # 돌아오는 길. 산 아래 어둠 속에 누군가 서 있다. 1초 뒤 사라진다. 친구는 못 봤다.

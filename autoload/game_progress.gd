@@ -168,7 +168,7 @@ func normalize_save(candidate: Variant) -> Variant:
 		for key in ["id", "kind", "text", "source", "when"]:
 			if typeof(e.get(key)) != TYPE_STRING:
 				return null
-		if e["kind"] not in ["규칙", "들은 말"] or seen.has(e["id"]):
+		if e["kind"] not in ["규칙", "들은 말", "본 것"] or seen.has(e["id"]):
 			return null
 		var conflicts: Variant = e.get("conflicts_with", [])
 		if typeof(conflicts) != TYPE_ARRAY:

@@ -1,5 +1,5 @@
 {
-	"_note": "수첩 항목 정의. 출처: 노션 「스토리 원안」(이장의 규칙), 「수첩 시스템 설계 (제안)」, 「구현 초안 — 1일차 저녁 프로토타입 코드 (제안)」. 문구는 임시 문안. kind는 \"규칙\" 또는 \"들은 말\". conflicts_with에 적힌 항목이 둘 다 수첩에 있으면 연필 선(부딪힘 표시)이 뜬다.",
+	"_note": "수첩 항목 정의. 출처: 노션 「스토리 원안」(이장의 규칙), 「수첩 시스템 설계 (제안)」, 「구현 초안 — 1일차 저녁 프로토타입 코드 (제안)」. 문구는 임시 문안. kind는 \"규칙\", \"들은 말\", \"본 것\". conflicts_with에 적힌 항목이 둘 다 수첩에 있으면 연필 선(부딪힘 표시)이 뜬다.",
 	"entries": [
 		{
 			"id": "rule_chief_shrine",
@@ -92,6 +92,151 @@
 			"conflicts_with": [
 				"rule_bell_dont_look"
 			]
+		},
+		{
+			"id": "heard_mom_seoul",
+			"kind": "들은 말",
+			"text": "친구는 아침 일찍 서울 올라갔대. 급한 일이 생겼다고.",
+			"source": "엄마",
+			"when": "2일차",
+			"conflicts_with": [
+				"seen_friend_shoes",
+				"heard_grandpa_bus",
+				"seen_bus_timetable"
+			]
+		},
+		{
+			"id": "heard_grandpa_bus",
+			"kind": "들은 말",
+			"text": "…첫차는 아홉 시에 온다.",
+			"source": "할아버지 (혼잣말)",
+			"when": "2일차",
+			"conflicts_with": [
+				"heard_mom_seoul"
+			]
+		},
+		{
+			"id": "seen_friend_shoes",
+			"kind": "본 것",
+			"text": "사랑채 댓돌 위에 친구 운동화가 그대로 있다.",
+			"source": "사랑채 앞",
+			"when": "2일차",
+			"conflicts_with": [
+				"heard_mom_seoul",
+				"heard_chief_seoul"
+			]
+		},
+		{
+			"id": "seen_bus_timetable",
+			"kind": "본 것",
+			"text": "군내버스 시간표. 첫차 09:10. 새벽 차는 없다.",
+			"source": "마을 입구 정류장",
+			"when": "2일차",
+			"conflicts_with": [
+				"heard_mom_seoul"
+			]
+		},
+		{
+			"id": "rule_store_yard",
+			"kind": "규칙",
+			"text": "명절엔 남의 집 마당에 함부로 들어가지 마라.",
+			"source": "가게 주인",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_store_never",
+			"kind": "들은 말",
+			"text": "그런 애 못 봤다.",
+			"source": "가게 주인",
+			"when": "2일차",
+			"conflicts_with": [
+				"seen_drink_pack"
+			]
+		},
+		{
+			"id": "seen_drink_pack",
+			"kind": "본 것",
+			"text": "가게 문 앞 눈 위에 뜯지 않은 음료수 팩. 발자국은 가게 안으로 이어진다.",
+			"source": "구멍가게 앞",
+			"when": "2일차",
+			"conflicts_with": [
+				"heard_store_never"
+			]
+		},
+		{
+			"id": "rule_hall_wander",
+			"kind": "규칙",
+			"text": "명절에 돌아다니지 마라. 복 달아난다.",
+			"source": "마을회관 노인",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_hall_shoes",
+			"kind": "본 것",
+			"text": "설날 아침인데 마을회관 앞에 신발이 스무 켤레가 넘는다.",
+			"source": "마을회관 앞",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_shaman_grandson",
+			"kind": "들은 말",
+			"text": "…그 집 손자구나.",
+			"source": "무당집 사람",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_empty_photo",
+			"kind": "본 것",
+			"text": "먼지 앉은 가족사진. 아버지, 어머니, 어린 아들.",
+			"source": "마을 끝 빈집",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_empty_talisman",
+			"kind": "본 것",
+			"text": "문틀마다 부적. 오래돼서 붉은 글씨가 번졌다.",
+			"source": "마을 끝 빈집",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_empty_marks",
+			"kind": "본 것",
+			"text": "기둥에 칼로 그은 키 눈금. 어느 해에서 멈췄다.",
+			"source": "마을 끝 빈집",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_chief_seoul",
+			"kind": "들은 말",
+			"text": "친구는 서울 갔다며? 그럼 됐다.",
+			"source": "이장",
+			"when": "2일차",
+			"conflicts_with": [
+				"seen_friend_shoes"
+			]
+		},
+		{
+			"id": "seen_rope_footprints",
+			"kind": "본 것",
+			"text": "눈 위 발자국이 금줄 앞에서 끊겼다. 넘어간 자국도, 돌아온 자국도 없다.",
+			"source": "산 입구",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_grandpa_jangdok",
+			"kind": "본 것",
+			"text": "할아버지가 장독대 옆에서 빈집 쪽을 보고 서 있었다. 불러도 돌아보지 않았다.",
+			"source": "할머니 댁 장독대",
+			"when": "2일차",
+			"conflicts_with": []
 		}
 	]
 }

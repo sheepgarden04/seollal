@@ -7,6 +7,7 @@ extends Area3D
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
 
 
 func _on_body_entered(body: Node3D) -> void:
@@ -19,3 +20,9 @@ func _on_body_entered(body: Node3D) -> void:
 		push_warning("trigger_zone: controller에 on_zone_entered()가 없습니다.")
 		return
 	controller.on_zone_entered(zone_id)
+
+
+# 나가는 것은 필요한 장면만 받는다 (on_zone_exited가 있을 때)
+func _on_body_exited(body: Node3D) -> void:
+	if body.is_in_group("player") and controller and controller.has_method("on_zone_exited"):
+		controller.on_zone_exited(zone_id)

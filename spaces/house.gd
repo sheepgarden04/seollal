@@ -54,6 +54,69 @@ func apply_preset(preset_name: String) -> bool:
 	return true
 
 
+# 두 프리셋 사이 (해가 기우는 오후: day_snow → dusk). t = 0이면 a, 1이면 b.
+func apply_preset_blend(a: String, b: String, t: float) -> bool:
+	if not PRESETS.has(a) or not PRESETS.has(b):
+		return false
+	var pa: Dictionary = PRESETS[a]
+	var pb: Dictionary = PRESETS[b]
+	t = clampf(t, 0.0, 1.0)
+	var env: Environment = $WorldEnvironment.environment
+	env.background_color = (pa["background"] as Color).lerp(pb["background"], t)
+	env.ambient_light_color = (pa["ambient"] as Color).lerp(pb["ambient"], t)
+	env.ambient_light_energy = lerpf(pa["ambient_energy"], pb["ambient_energy"], t)
+	env.fog_light_color = (pa["fog_color"] as Color).lerp(pb["fog_color"], t)
+	GraphicsStyle.set_base_fog(env, lerpf(pa["fog_density"], pb["fog_density"], t))
+	var moon: DirectionalLight3D = $Moon
+	moon.light_color = (pa["moon_color"] as Color).lerp(pb["moon_color"], t)
+	moon.light_energy = lerpf(pa["moon_energy"], pb["moon_energy"], t)
+	var lights_on: bool = pb["interior_lights"] if t >= 0.5 else pa["interior_lights"]
+	for light in get_tree().get_nodes_in_group("interior_lights"):
+		if is_ancestor_of(light):
+			light.visible = lights_on
+	current_preset = b if t >= 1.0 else (a if t <= 0.0 else "%s>%s" % [a, b])
+	return true
+
+
+# 그날 쓰는 조사 대상을 켠다 (2일차 물건은 1일차에 조사 안내가 뜨지 않게 꺼 두었다)
+func activate_day(day: int) -> void:
+	for body in $Props.get_children():
+		if not body.has_meta("day_interact_id"):
+			continue
+		var on := int(body.get_meta("day")) == day
+		if on:
+			body.set_meta("interact_id", body.get_meta("day_interact_id"))
+			body.set_meta("interact_label_id", body.get_meta("day_label_id"))
+		else:
+			if body.has_meta("interact_id"):
+				body.remove_meta("interact_id")
+			if body.has_meta("interact_label_id"):
+				body.remove_meta("interact_label_id")
+		if body.has_meta("only_day"):
+			body.visible = int(body.get_meta("only_day")) == day
+			for child in body.get_children():
+				if child is CollisionShape3D:
+					child.set_deferred("disabled", not body.visible)
+
+
+# 조사한 물건을 다시 조사하지 못하게 한다
+func deactivate_prop(prop_name: String) -> void:
+	var body := $Props.get_node_or_null(prop_name)
+	if body:
+		if body.has_meta("interact_id"):
+			body.remove_meta("interact_id")
+		if body.has_meta("interact_label_id"):
+			body.remove_meta("interact_label_id")
+
+
+# 플레이어가 지금 그 구역 안에 서 있나 (구역 안에서 조건이 바뀌면 들어오는 신호가 다시 오지 않는다)
+func body_in_zone(zone_id: String, body: Node3D) -> bool:
+	for zone in zones():
+		if zone.zone_id == zone_id and (zone as Area3D).overlaps_body(body):
+			return true
+	return false
+
+
 func marker(marker_name: String) -> Marker3D:
 	return $Markers.get_node(marker_name) as Marker3D
 

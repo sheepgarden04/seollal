@@ -1,6 +1,6 @@
 # 자동 로드 이름: Notebook
 # 들은 것은 자동으로 적힌다. 플레이어는 쓰지 않고 읽기만 한다. (노션 「수첩 시스템 설계」)
-# - 항목은 「규칙」 / 「들은 말」 두 종류이고, 모두 출처와 시점이 붙는다
+# - 항목은 「규칙」 / 「들은 말」 / 「본 것」 세 종류이고, 모두 출처와 시점이 붙는다
 # - 서로 부딪히는 항목이 둘 다 적히면 conflict_found 를 보낸다. 어느 쪽이 맞는지는 알려주지 않는다
 # - 플레이어가 할 수 있는 유일한 조작은 「의심」 표시 (결말 판정에는 쓰지 않는다)
 extends Node
@@ -10,7 +10,7 @@ signal conflict_found(a_id: String, b_id: String)
 signal changed
 
 const CATALOG_PATH := "res://data/notebook_entries.json"
-const KINDS := ["규칙", "들은 말"]
+const KINDS := ["규칙", "들은 말", "본 것"]
 
 var entries: Array[Dictionary] = []
 var _catalog: Dictionary = {}
