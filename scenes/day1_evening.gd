@@ -18,6 +18,8 @@ const RETURN_DELAY := 4.0            # 골목 선택 결과 뒤 돌아오는 길
 const FIGURE_SECONDS := 1.0          # 산 아래 사람은 보이고 1초 뒤 사라진다
 const FIGURE_TIMEOUT := 8.0          # 끝내 보지 않아도 이 시간이 지나면 사라진다
 const CONFLICT_TOAST_DELAY := 3.2
+const CHAT_FIRST_DELAY := 14.0       # 밥상 배경 대화가 시작되기까지
+const CHAT_GAP := 7.0
 const BROADCAST_DELAY := 3.0         # 골목에 나선 뒤 마을 방송이 나오기까지
 
 const NEXT := {
@@ -167,6 +169,7 @@ func _enter(s: Step) -> void:
 			while Lines.has_line("dinner_auto_%d" % i):
 				hud.say("dinner_auto_%d" % i)
 				i += 1
+			_background_chat(_token, "dinner_chat_%d")
 			_wait_then_advance(DINNER_SECONDS, Step.DINNER, Step.KITCHEN)
 		Step.KITCHEN:
 			hud.say("dinner_end")
@@ -252,6 +255,17 @@ func _kitchen_moment() -> void:
 
 func _grandma_glance() -> void:
 	_glance_at_seat(grandma, 1.2)
+
+
+# 밥상에서 가족끼리 나누는 말. 플레이어가 아무도 안 봐도 대화는 흘러간다 (실제 명절 밥상처럼).
+func _background_chat(token: int, pattern: String) -> void:
+	var i := 1
+	await _wait(CHAT_FIRST_DELAY)
+	while _alive(token) and Lines.has_line(pattern % i):
+		if not hud.subtitles.is_busy():
+			hud.say(pattern % i)
+			i += 1
+		await _wait(CHAT_GAP)
 
 
 func _glance_at_seat(person: Person, seconds: float) -> void:

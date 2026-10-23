@@ -640,6 +640,8 @@ func _build_props(props: Node3D, owner_node: Node) -> void:
 	var jang := _mat(Color(0.25, 0.15, 0.1))
 	for k in 3:
 		_cylinder(props, owner_node, "BackJar%d" % k, Vector3(-2.3 + k * 0.45, 0, 7.6 + (k % 2) * 0.35), 0.22 - k * 0.03, 0.5 - k * 0.07, jang, 0.15)
+	# 2일차 아침: 친구 자리(Seat_Friend 앞)에도 떡국 그릇이 놓여 있다
+	_day_interactable(props, owner_node, "FriendBowl", "friend_bowl", "prompt_look", Vector3(6.43, 0.4, -1.68), Vector3(0.2, 0.08, 0.2), Color(0, 0, 0, 0), Vector3(0.5, 0.4, 0.5), 2)
 	_day_interactable(props, owner_node, "FriendShoes", "friend_shoes", "prompt_look", Vector3(13.55, 0.06, 8.0), Vector3(0.3, 0.12, 0.35), Color(0.85, 0.85, 0.88), Vector3(0.9, 0.8, 0.9), 0)
 	_day_interactable(props, owner_node, "DrinkPack", "drink_pack", "prompt_look", Vector3(9.7, 0.06, 33.0), Vector3(0.07, 0.12, 0.05), Color(0.95, 0.85, 0.3), Vector3(0.8, 0.8, 0.8), 2)
 	_day_interactable(props, owner_node, "StoreDoor", "store_owner", "prompt_ask", Vector3(10.35, 1.1, 33.5), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(0.5, 2.2, 1.6), 2)
@@ -1644,6 +1646,23 @@ func _build_village(geo: Node3D, owner_node: Node) -> void:
 		var horn := _cylinder(hall, owner_node, "Horn%d" % k, speaker_top + Vector3(0, -0.6, 0), 0.32, 0.6, _mat(Color(0.72, 0.72, 0.7)), 0.06)
 		horn.rotation_degrees = Vector3(90, 0, 90.0 + k * 180.0)
 
+	# 공동 우물 (안길 남쪽 공터): 돌 테두리, 나무 뚜껑, 두레박
+	var well := Node3D.new()
+	well.name = "Well"
+	_add(village, well, owner_node)
+	var well_stone := _tmat("stone_wall", Color(0.75, 0.74, 0.72), 1.0)
+	_cylinder(well, owner_node, "Ring", Vector3(12.0, 0, 49.0), 0.85, 0.75, well_stone, -1.0, true)
+	_cylinder(well, owner_node, "Lid", Vector3(12.0, 0.75, 49.0), 0.8, 0.06, _tmat("wood", Color(0.6, 0.52, 0.45), 0.8))
+	for side in [-1.0, 1.0]:
+		_cylinder(well, owner_node, "Post%d" % int(side), Vector3(12.0 + side * 0.95, 0, 49.0), 0.07, 2.0, wood)
+	_strand(well, owner_node, "Beam", Vector3(11.0, 1.95, 49.0), Vector3(13.0, 1.95, 49.0), 0.09, wood)
+	_strand(well, owner_node, "BucketRope", Vector3(12.0, 1.95, 49.0), Vector3(12.0, 1.15, 49.0), 0.015, rope_mat_early())
+	_cylinder(well, owner_node, "Bucket", Vector3(12.0, 0.95, 49.0), 0.13, 0.2, _mat(Color(0.35, 0.3, 0.26)), 0.15)
+	# 빨래터: 개울가 넓적한 돌 (겨울이라 아무도 없다)
+	for k in 5:
+		var bx := -12.0 + k * 1.3
+		_solid(village, owner_node, "LaundryStone%d" % k, Vector3(bx, -0.55, 65.7), Vector3(bx + 1.0, -0.35, 66.5), _tmat("stone_wall", Color(0.6, 0.6, 0.62), 0.8), false)
+
 	# 마을 입구: 장승 한 쌍, 당산나무(금줄), 정자, 버스 정류장
 	var entrance := Node3D.new()
 	entrance.name = "Entrance"
@@ -1808,6 +1827,10 @@ func _cull_small(node: Node) -> void:
 			elif size < 5.0:
 				mi.visibility_range_end = 90.0
 		_cull_small(child)
+
+
+func rope_mat_early() -> StandardMaterial3D:
+	return _mat(Color(0.7, 0.62, 0.45))
 
 
 func _build_village_lights(lights: Node3D, owner_node: Node) -> void:

@@ -71,6 +71,9 @@ func _ready() -> void:
 
 
 func on_interact(id: String) -> void:
+	if id == "friend_bowl":
+		_note_free("FriendBowl", "seen_friend_bowl")
+		return
 	if step != Step.EXPLORE and step != Step.SUNSET:
 		return
 	match id:
@@ -206,8 +209,16 @@ func _run_breakfast(token: int) -> void:
 		i += 1
 	await hud.subtitles.finished
 	if not _alive(token): return
-	# 밥상에 앉은 채 둘러볼 시간 (할아버지의 혼잣말을 들을 수 있다)
-	await _wait(10.0)
+	# 밥상에 앉은 채 둘러볼 시간 (할아버지의 혼잣말, 친구 자리의 떡국)
+	var j := 1
+	while Lines.has_line("breakfast_chat_%d" % j):
+		await _wait(3.0)
+		if not _alive(token): return
+		hud.say("breakfast_chat_%d" % j)
+		j += 1
+	await hud.subtitles.finished
+	if not _alive(token): return
+	await _wait(6.0)
 	if not _alive(token): return
 	await hud.fade_to_black(1.0).finished
 	if not _alive(token): return

@@ -5,7 +5,7 @@ extends SceneTree
 
 const TEST_SAVE := "user://test_save.json"
 const TEST_SETTINGS := "user://test_settings.cfg"
-const MIN_CHECKS := 680   # 검사를 늘리면 같이 올린다
+const MIN_CHECKS := 730   # 검사를 늘리면 같이 올린다
 
 var _failures: Array[String] = []
 var _script_errors: Array[String] = []
@@ -742,6 +742,20 @@ func test_player_controls() -> void:
 	await _wait(0.6)
 	check(Vector2(player.velocity.x, player.velocity.z).length() < 0.05, "손을 떼면 멈춘다")
 
+	# iPad: 오른쪽 화면을 짧게 톡 치면 가운데 점이 가리키는 것을 조사한다
+	var jar0: Node3D = scene.get_node("House/Props/WaterJar")
+	player.place(Vector3(3.2, 0, 2.6), 180.0)
+	_face(player, jar0.global_position, true)
+	await _wait(0.2)
+	var tap := InputEventScreenTouch.new()
+	tap.index = 0
+	tap.position = Vector2(1000, 300)
+	tap.pressed = true
+	player._on_touch(tap)
+	var up := tap.duplicate()
+	up.pressed = false
+	player._on_touch(up)
+	check(scene.get_node("Director").water_done, "톡 쳐서 물을 뜬다")
 	# 물동이를 살짝 빗겨 봐도 잡힌다 (조준 보정)
 	var jar: Node3D = scene.get_node("House/Props/WaterJar")
 	player.place(Vector3(3.2, 0, 2.6), 180.0)
@@ -802,8 +816,11 @@ func test_day2_flow() -> void:
 	check(house.prop("DrinkPack").visible and house.prop("DrinkPack").has_meta("interact_id"), "2일차 물건이 켜진다")
 	scene.get_node("Player/Camera3D/GazeTalk").looked_long.emit("grandpa")
 	check(nb.has_entry("heard_grandpa_bus"), "할아버지 혼잣말: 첫차는 아홉 시")
+	d.on_interact("friend_bowl")
+	check(nb.has_entry("seen_friend_bowl"), "친구 자리의 떡국 (아침 밥상에서 볼 수 있다)")
 	check(await _wait_until(func() -> bool: return d.step == d.Step.EXPLORE, 90.0), "밥을 먹고 나면 마을로")
 	check(nb.has_entry("heard_mom_seoul"), "엄마: 친구는 서울 갔다")
+	check(nb.conflicts_of("seen_friend_bowl").has("heard_mom_seoul"), "친구 자리의 떡국 ↔ 서울 갔다")
 	check(nb.conflicts_of("heard_mom_seoul").size() >= 1, "엄마 말과 할아버지 혼잣말이 부딪힌다")
 	check(not player.move_locked, "걸을 수 있다")
 	check(grandpa.global_position.distance_to(house.marker("Jangdok_Grandpa").global_position) < 0.1, "할아버지는 장독대 옆에 서 있다")

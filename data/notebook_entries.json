@@ -102,7 +102,8 @@
 			"conflicts_with": [
 				"seen_friend_shoes",
 				"heard_grandpa_bus",
-				"seen_bus_timetable"
+				"seen_bus_timetable",
+				"seen_friend_bowl"
 			]
 		},
 		{
@@ -237,6 +238,16 @@
 			"source": "할머니 댁 장독대",
 			"when": "2일차",
 			"conflicts_with": []
+		},
+		{
+			"id": "seen_friend_bowl",
+			"kind": "본 것",
+			"text": "친구 자리에도 떡국이 놓여 있다. 아무도 손대지 않고, 아무도 치우지 않는다.",
+			"source": "설날 아침 밥상",
+			"when": "2일차",
+			"conflicts_with": [
+				"heard_mom_seoul"
+			]
 		}
 	]
 }

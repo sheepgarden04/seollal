@@ -10,6 +10,9 @@ extends CharacterBody3D
 
 signal footstep
 
+const TAP_MS := 250
+const TAP_TRAVEL := 14.0
+
 @export var speed := 2.2                 # 시골집 안팎을 천천히 걷는 속도
 @export var acceleration := 12.0
 @export var deceleration := 16.0
@@ -36,6 +39,8 @@ var _move_origin := Vector2.ZERO
 var _move_pos := Vector2.ZERO
 var _move_vector := Vector2.ZERO
 var _look_touch := -1
+var _look_tap_ms := 0       # 오른쪽을 짧게 톡 치면 조사 (iPad)
+var _look_travel := 0.0
 var _look_yaw := 0.0       # 터치 시점 목표 (부드럽게 따라간다)
 var _look_pitch := 0.0
 var _smooth_look := false
@@ -154,6 +159,11 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 			_move_vector = Vector2.ZERO
 		elif event.index == _look_touch:
 			_look_touch = -1
+			# 끌지 않고 짧게 톡: 가운데 점이 가리키는 것을 조사한다 (조사 버튼까지 손을 옮기지 않아도 된다)
+			if Time.get_ticks_msec() - _look_tap_ms < TAP_MS and _look_travel < TAP_TRAVEL:
+				var interact := camera.get_node_or_null("Interact")
+				if interact and interact.has_method("try_interact"):
+					interact.try_interact()
 
 
 # 새 손가락을 이동 또는 시점에 배정한다. 버튼·선택지 위에서 시작한 손가락은 무시한다.
@@ -169,6 +179,8 @@ func _claim_touch(index: int, pos: Vector2) -> bool:
 		return true
 	if not left_half and _look_touch == -1:
 		_look_touch = index
+		_look_tap_ms = Time.get_ticks_msec()
+		_look_travel = 0.0
 		_sync_look_target()
 		return true
 	return false
@@ -190,6 +202,7 @@ func _on_drag(event: InputEventScreenDrag) -> void:
 		var amount := inverse_lerp(touch_dead_zone, 1.0, v.length())
 		_move_vector = Vector2.ZERO if amount <= 0.0 else v.normalized() * pow(clampf(amount, 0.0, 1.0), 1.3)
 	elif event.index == _look_touch:
+		_look_travel += event.relative.length()
 		_smooth_look = true
 		_look_yaw -= event.relative.x * touch_camera_sensitivity * _look_scale
 		_look_pitch = _clamp_pitch(_look_pitch - event.relative.y * touch_camera_sensitivity * _look_scale * _invert)
