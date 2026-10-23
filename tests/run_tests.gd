@@ -35,6 +35,7 @@ func _initialize() -> void:
 		"test_village",
 		"test_day2_flow",
 		"test_day_props_hidden_on_day1",
+		"test_title_continue",
 	]
 	for t in tests:
 		_current = t
@@ -517,6 +518,8 @@ func test_day1_night_flow() -> void:
 	var hud: Node = scene.get_node("HUD")
 	var player: Node3D = scene.get_node("Player")
 	var friend: Node3D = scene.get_node("Characters/Friend")
+	check(d.next_scene.ends_with("day2_village.tscn"), "1일차 밤 다음은 2일차")
+	d.next_scene = ""   # 이 테스트는 데모 엔딩 끝 화면까지만 본다
 	Engine.time_scale = 12.0
 
 	check(d.step == d.Step.SLEEP, "밤으로 시작")
@@ -824,3 +827,24 @@ func test_day_props_hidden_on_day1() -> void:
 	check(not house.prop("DrinkPack").visible, "1일차에는 음료수 팩이 없다")
 	check(not house.prop("HallDoor").has_meta("interact_id"), "1일차에는 마을회관 문을 두드릴 수 없다")
 	await _finish_scene(scene)
+
+
+func test_title_continue() -> void:
+	var gp := root.get_node("GameProgress")
+	var title_scene: PackedScene = load("res://ui/title_menu.tscn")
+	var t: Node = title_scene.instantiate()
+	root.add_child(t)
+	await process_frame
+	check(t.find_child("Continue", true, false) == null, "저장이 없으면 이어하기가 없다")
+	t.queue_free()
+	await process_frame
+	gp.day = 2
+	gp.save_game()
+	gp.reload()
+	t = title_scene.instantiate()
+	root.add_child(t)
+	await process_frame
+	var cont: Button = t.find_child("Continue", true, false)
+	check(cont != null and cont.text.contains("2"), "2일차 저장이 있으면 「이어하기 (2일차)」")
+	t.queue_free()
+	await process_frame

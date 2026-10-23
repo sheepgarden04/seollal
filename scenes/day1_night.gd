@@ -32,6 +32,10 @@ var photo: Texture2D
 var _photo_taken := false
 
 
+func _init() -> void:
+	next_scene = "res://scenes/day2_village.tscn"   # 비우면 데모 엔딩 끝 화면에서 멈춘다 (데모 빌드)
+
+
 func _ready() -> void:
 	wire(house)
 	house.apply_preset("night")
@@ -190,8 +194,7 @@ func _end_sequence() -> void:
 	hud.phone.close_phone()
 	GameProgress.set_flag("saw_demo_ending", true)
 	GameProgress.end_day(DAY)   # 1일차가 끝나는 곳. 하루가 끝날 때만 저장한다.
-	hud.show_end_panel(Lines.ui("end_demo"), Lines.ui("button_restart"))
-	finished.emit()
+	go_next("end_demo")
 
 
 # ---------- 사진 ----------

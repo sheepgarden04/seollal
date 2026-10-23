@@ -1,8 +1,12 @@
 # 시작 화면. 저장 파일이 손상됐으면 알리고, 플레이어가 시작하기를 눌러야만 새로 시작한다.
-# 지금 만들어진 장면은 1일차뿐이라 「이어하기」는 아직 없다.
+# 「이어하기」는 저장된 일차의 장면이 있을 때만 보인다 (하루가 끝날 때만 저장한다).
 extends Control
 
 const FIRST_SCENE := "res://scenes/day1_car.tscn"   # 차 안 → 마을 입구 → 할머니 댁 도착 → 저녁 → 밤
+# 저장된 일차 → 그날 시작 장면. 아직 만들지 않은 날은 없다.
+const DAY_SCENES := {
+	2: "res://scenes/day2_village.tscn",
+}
 
 
 func _ready() -> void:
@@ -31,6 +35,14 @@ func _ready() -> void:
 		warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		warning.add_theme_color_override("font_color", Color(0.9, 0.6, 0.5))
 		box.add_child(warning)
+
+	if GameProgress.last_load_result == GameProgress.LoadResult.LOADED and DAY_SCENES.has(GameProgress.day):
+		var cont := Button.new()
+		cont.name = "Continue"
+		cont.text = Lines.ui("title_continue") % GameProgress.day
+		cont.custom_minimum_size = Vector2(0, 60)
+		cont.pressed.connect(_on_continue)
+		box.add_child(cont)
 
 	var start := Button.new()
 	start.name = "Start"
@@ -67,6 +79,10 @@ func _ready() -> void:
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	box.add_child(quit)
 	start.grab_focus()
+
+
+func _on_continue() -> void:
+	get_tree().change_scene_to_file(DAY_SCENES[GameProgress.day])
 
 
 func _on_start() -> void:
