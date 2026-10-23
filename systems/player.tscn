@@ -8,19 +8,19 @@
 radius = 0.28
 height = 1.7
 
-[node name="Player" type="CharacterBody3D" unique_id=2121430415]
+[node name="Player" type="CharacterBody3D" unique_id=2120463794]
 script = ExtResource("1_q82wt")
 
-[node name="Shape" type="CollisionShape3D" parent="." unique_id=1085163872]
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=2038334495]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 shape = SubResource("CapsuleShape3D_tgrl2")
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=181175986]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=159280809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 fov = 70.0
 
-[node name="Interact" type="RayCast3D" parent="Camera3D" unique_id=2145433019]
+[node name="Interact" type="RayCast3D" parent="Camera3D" unique_id=650236605]
 script = ExtResource("2_s1uo4")
 
-[node name="GazeTalk" type="RayCast3D" parent="Camera3D" unique_id=447756531]
+[node name="GazeTalk" type="RayCast3D" parent="Camera3D" unique_id=1629619338]
 script = ExtResource("3_oiin1")

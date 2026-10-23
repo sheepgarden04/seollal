@@ -5,12 +5,10 @@
 #   "저게 뭐지?" → 이후 문자 없음 → 암전
 # 🟡 제안 (「데모 긴장 설계」 반영할 세부 사항): 나와 친구가 같은 방(사랑채), 바깥 화장실, 반쯤 뜬 눈 연출,
 #   두 번째 때 문풍지 너머 손전등, 문자는 아침에 마당에서 신호가 잡힐 때 한꺼번에 도착, 어둡고 거친 2004년 폰카 사진
-extends Node
+extends SceneDirector
 
 enum Step { SLEEP, MORNING, TEXTS, END }
 
-signal step_changed(step: int)
-signal finished
 
 const DAY := 1
 const HALF_OPEN := 0.32
@@ -24,30 +22,18 @@ const NEXT := {
 }
 
 @export var house: House
-@export var player: Player
-@export var hud: HUD
 @export var friend: Person
 @export var man: Person    # 대문 너머 「있으면 안 되는 남자」 (1일차 골목 산 아래의 그 사람)
-@export var debug_enabled := OS.is_debug_build()
 
 var step: Step = Step.SLEEP
 var friend_trips := 0
 var photo: Texture2D
 
-var _token := 0
 var _photo_taken := false
 
 
 func _ready() -> void:
-	var interact: PlayerInteract = player.get_node("Camera3D/Interact")
-	interact.controller = self
-	interact.focus_changed.connect(hud.set_prompt)
-	hud.interact_pressed.connect(interact.try_interact)
-	hud.ui_lock_changed.connect(func(locked: bool) -> void: player.ui_locked = locked)
-	hud.debug_pressed.connect(debug_skip)
-	hud.restart_pressed.connect(_on_restart)
-	for zone in house.zones():
-		zone.controller = self
+	wire(house)
 	house.apply_preset("night")
 	house.set_light("SarangLamp", false)
 	house.close_gate()
@@ -60,10 +46,6 @@ func _ready() -> void:
 	player.lie(true)
 	hud.set_eyelids(0.0, 0.0)
 	_enter(step)
-
-
-func on_interact(_id: String) -> void:
-	pass
 
 
 func on_zone_entered(zone_id: String) -> void:
@@ -95,12 +77,6 @@ func _enter(s: Step) -> void:
 			_end_sequence()
 
 
-func _alive(token: int) -> bool:
-	return is_inside_tree() and token == _token
-
-
-func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
 
 
 # ---------- 1일차 밤: 반쯤 잠든 채 본다 ----------
@@ -302,15 +278,8 @@ func _place(person: Person, marker_name: String) -> void:
 	person.place(m.global_position, m.global_rotation_degrees.y)
 
 
-func _on_restart() -> void:
-	get_tree().change_scene_to_file("res://ui/title_menu.tscn")
-
 
 # ---------- 디버그 (테스트 전용) ----------
-
-func _unhandled_input(event: InputEvent) -> void:
-	if debug_enabled and event.is_action_pressed("debug_next"):
-		debug_skip()
 
 
 func debug_skip() -> void:

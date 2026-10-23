@@ -5,12 +5,10 @@
 # - 바로 다음 단계로만 이동한다. 대기는 토큰으로 무효화한다 (데이터센터 때 패턴 재사용)
 # - 대사는 data/lines_ko.json, 수첩 항목은 data/notebook_entries.json 에 있다
 # - 할아버지는 항상 별도 노드다
-extends Node
+extends SceneDirector
 
 enum Step { DINNER, KITCHEN, GRANDMA_RULES, ALLEY, END }
 
-signal step_changed(step: int)
-signal finished
 
 const DAY := 1
 const DINNER_SECONDS := 90.0        # 임시값. 테스트 후 조절 (구현 초안)
@@ -38,8 +36,6 @@ const LOOK_LINES := {
 }
 
 @export var house: House
-@export var player: Player
-@export var hud: HUD
 @export var mom: Person
 @export var dad: Person
 @export var grandma: Person
@@ -49,9 +45,6 @@ const LOOK_LINES := {
 @export var shaman: Person         # 무당집 사람
 @export var store_owner: Person    # 구멍가게 주인
 @export var figure: Person         # 산 아래 어둠 속의 사람
-@export var debug_enabled := OS.is_debug_build()
-# 비워 두면 이 장면만으로 끝난다(하루 끝 저장 + 끝 화면). 데모에서는 1일차 밤으로 이어진다.
-@export_file("*.tscn") var next_scene := "res://scenes/day1_night.tscn"
 
 var step: Step = Step.DINNER
 
@@ -68,26 +61,22 @@ var returning := false
 var figure_shown := false
 var broadcast_heard := false
 
-var _token := 0
 var _awaiting_rules_choice := false
 var _interact: PlayerInteract
 var _gaze: GazeTalk
 
 
+func _init() -> void:
+	next_scene = "res://scenes/day1_night.tscn"
+
+
 func _ready() -> void:
+	wire(house)
 	_interact = player.get_node("Camera3D/Interact")
 	_gaze = player.get_node("Camera3D/GazeTalk")
-	_interact.controller = self
-	_interact.focus_changed.connect(hud.set_prompt)
 	_gaze.looked_long.connect(_on_looked_long)
-	hud.interact_pressed.connect(_interact.try_interact)
-	hud.ui_lock_changed.connect(func(locked: bool) -> void: player.ui_locked = locked)
 	hud.choice_made.connect(_on_choice)
-	hud.debug_pressed.connect(debug_skip)
-	hud.restart_pressed.connect(_on_restart)
 	Notebook.conflict_found.connect(_on_conflict_found)
-	for zone in house.zones():
-		zone.controller = self
 	house.apply_preset("dusk")
 	house.set_ambience_muted(false)
 	_setup_dinner()
@@ -428,9 +417,6 @@ func _end_sequence() -> void:
 	hud.show_end_panel(Lines.ui("end_prototype"), Lines.ui("button_restart"))
 
 
-func _on_restart() -> void:
-	get_tree().change_scene_to_file("res://ui/title_menu.tscn")
-
 
 func _on_conflict_found(_a: String, _b: String) -> void:
 	# 규칙이 화면 구석에 뜬 뒤에 「수첩에 뭔가 걸린다」를 띄운다
@@ -445,10 +431,6 @@ func _place(person: Person, marker_name: String) -> void:
 
 
 # ---------- 디버그 (테스트 전용) ----------
-
-func _unhandled_input(event: InputEvent) -> void:
-	if debug_enabled and event.is_action_pressed("debug_next"):
-		debug_skip()
 
 
 func debug_skip() -> void:

@@ -2,12 +2,10 @@
 # 기준: 노션 「스토리 원안」 — 할머니 댁에서 할아버지와 할머니를 만난다. 할아버지는 나에게만 보이는 존재지만
 #   초반엔 눈치채지 못한다. 할머니·할아버지가 "어서 와" 하면 가족이 "네, 오랜만이에요" 하는 식이라 자연스럽다.
 # 가족은 할아버지에게 직접 말을 걸지 않는다. 대답은 할머니에게 한 말로 들릴 수 있다. (스토리 원안 구조화의 단서 제안)
-extends Node
+extends SceneDirector
 
 enum Step { GREET, ENTER, END }
 
-signal step_changed(step: int)
-signal finished
 
 const NEXT := {
 	Step.GREET: Step.ENTER,
@@ -15,29 +13,21 @@ const NEXT := {
 }
 
 @export var house: House
-@export var player: Player
-@export var hud: HUD
 @export var mom: Person
 @export var dad: Person
 @export var friend: Person
 @export var grandma: Person
 @export var grandpa: Grandpa
-@export var debug_enabled := OS.is_debug_build()
-@export_file("*.tscn") var next_scene := "res://scenes/day1_evening.tscn"
 
 var step: Step = Step.GREET
-var _token := 0
+
+
+func _init() -> void:
+	next_scene = "res://scenes/day1_evening.tscn"
 
 
 func _ready() -> void:
-	var interact: PlayerInteract = player.get_node("Camera3D/Interact")
-	interact.controller = self
-	interact.focus_changed.connect(hud.set_prompt)
-	hud.interact_pressed.connect(interact.try_interact)
-	hud.ui_lock_changed.connect(func(locked: bool) -> void: player.ui_locked = locked)
-	hud.debug_pressed.connect(debug_skip)
-	for zone in house.zones():
-		zone.controller = self
+	wire(house)
 	house.apply_preset("dusk")
 	house.set_light("GateLamp", true)
 	house.open_gate()
@@ -51,10 +41,6 @@ func _ready() -> void:
 	for person in [mom, dad, friend, grandma, grandpa]:
 		person.set_gaze_enabled(false)
 	_enter(step)
-
-
-func on_interact(_id: String) -> void:
-	pass
 
 
 func on_zone_entered(zone_id: String) -> void:
@@ -72,12 +58,6 @@ func _advance(next_step: Step) -> void:
 	_enter(step)
 
 
-func _alive(token: int) -> bool:
-	return is_inside_tree() and token == _token
-
-
-func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
 
 
 func _enter(s: Step) -> void:
@@ -152,19 +132,13 @@ func _end_sequence() -> void:
 	await hud.fade_to_black(1.5).finished
 	if not is_inside_tree():
 		return
-	finished.emit()
-	if next_scene != "":
-		get_tree().change_scene_to_file(next_scene)
+	go_next()
 
 
 func _place(person: Person, marker_name: String) -> void:
 	var m := house.marker(marker_name)
 	person.place(m.global_position, m.global_rotation_degrees.y)
 
-
-func _unhandled_input(event: InputEvent) -> void:
-	if debug_enabled and event.is_action_pressed("debug_next"):
-		debug_skip()
 
 
 func debug_skip() -> void:

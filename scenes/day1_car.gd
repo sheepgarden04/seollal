@@ -2,12 +2,10 @@
 # 기준: 노션 「스토리 원안」(설을 맞아 가족·친구와 할머니 댁에 간다, 마을에 들어갈 때 이장이 규칙을 몇 개 알려준다),
 #   「데모 긴장 설계」 0~4분(밝고 평범한 분위기, 🟡 이장이 친구를 오래 보는 작은 어긋남)
 # 차 안에서는 뒷좌석에 앉아 시점만 돌린다. 누군가를 1.5초 바라보면 그 사람의 대사.
-extends Node
+extends SceneDirector
 
 enum Step { RIDE, GATE, LEAVE }
 
-signal step_changed(step: int)
-signal finished
 
 const TALK_GAP := 2.5       # 차 안 대화 사이 쉬는 시간 (임시값)
 const LOOK_LINES := {
@@ -21,25 +19,22 @@ const NEXT := {
 }
 
 @export var car: Car
-@export var player: Player
-@export var hud: HUD
 @export var mom: Person
 @export var dad: Person
 @export var friend: Person
 @export var chief: Person   # 이장
-@export var debug_enabled := OS.is_debug_build()
-# 비워 두면 이 장면만으로 끝난다 (테스트용)
-@export_file("*.tscn") var next_scene := "res://scenes/day1_arrival.tscn"
 
 var step: Step = Step.RIDE
-var _token := 0
+
+
+func _init() -> void:
+	next_scene = "res://scenes/day1_arrival.tscn"
 
 
 func _ready() -> void:
+	wire()
 	var gaze: GazeTalk = player.get_node("Camera3D/GazeTalk")
 	gaze.looked_long.connect(_on_looked_long)
-	hud.ui_lock_changed.connect(func(locked: bool) -> void: player.ui_locked = locked)
-	hud.debug_pressed.connect(debug_skip)
 	player.place(car.marker("Seat_Player").global_position, car.marker("Seat_Player").global_rotation_degrees.y)
 	player.sit(true)
 	for pair in [[mom, "Seat_Mom"], [dad, "Seat_Dad"], [friend, "Seat_Friend"]]:
@@ -61,12 +56,6 @@ func _advance(next_step: Step) -> void:
 	_enter(step)
 
 
-func _alive(token: int) -> bool:
-	return is_inside_tree() and token == _token
-
-
-func _wait(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
 
 
 func _enter(s: Step) -> void:
@@ -169,9 +158,7 @@ func _run_leave(token: int) -> void:
 	if not _alive(token): return
 	await hud.fade_to_black(1.5).finished
 	if not _alive(token): return
-	finished.emit()
-	if next_scene != "":
-		get_tree().change_scene_to_file(next_scene)
+	go_next()
 
 
 func _place(person: Person, marker_name: String) -> void:
@@ -180,10 +167,6 @@ func _place(person: Person, marker_name: String) -> void:
 
 
 # ---------- 디버그 (테스트 전용) ----------
-
-func _unhandled_input(event: InputEvent) -> void:
-	if debug_enabled and event.is_action_pressed("debug_next"):
-		debug_skip()
 
 
 func debug_skip() -> void:
