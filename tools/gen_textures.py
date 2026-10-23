@@ -3,6 +3,7 @@
 # 결과: art/textures/*.jpg (512x512, 이음매 없이 반복된다)
 # 실제 사진 텍스처(CC0)로 바꾸고 싶으면 같은 이름으로 덮어쓰면 된다.
 import os
+import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -40,7 +41,14 @@ def colorize(v, lo, hi):
     return lo + (hi - lo) * v[..., None]
 
 
+# 생성 이미지(Canva)로 바꾼 텍스처는 덮어쓰지 않는다. 다시 만들려면 --force
+PHOTO = {"roof_tile", "stone_wall"}
+
+
 def save(name, rgb):
+    if name in PHOTO and "--force" not in sys.argv:
+        print("skip (photo texture)", name)
+        return
     os.makedirs(OUT, exist_ok=True)
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
     img.save(os.path.join(OUT, name + ".jpg"), quality=86)

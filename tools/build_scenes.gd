@@ -513,7 +513,7 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 	_wall_z(geo, owner_node, "DaecheongGeonneonA", 10, -4, -2.6, wall_color)
 	_wall_z(geo, owner_node, "DaecheongGeonneonB", 10, -1.6, 0, wall_color)
 	_box(geo, owner_node, "AnchaeRoof", Vector3(-0.3, WALL_H, -4.3), Vector3(14.3, WALL_H + 0.2, 1.3), dark, false)
-	var tile := _tmat("roof_tile", Color(0.85, 0.85, 0.88), 3.0)
+	var tile := _tmat("roof_tile", Color(0.95, 0.95, 0.98), 1.8)
 	_roof(geo, owner_node, "AnchaeRoofTile", Vector2(-1.0, -5.0), Vector2(15.0, 2.0), WALL_H + 0.2, 2.2, tile, true)
 
 	# 부엌 (x 0~4, z 1~5): 마당 쪽 문, 서쪽 뒷문
@@ -675,7 +675,8 @@ func _build_props(props: Node3D, owner_node: Node) -> void:
 	_day_interactable(props, owner_node, "HallDoor", "hall_door", "prompt_knock", Vector3(30.0, 1.1, 46.75), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(1.8, 2.2, 0.5), "2", true)
 	_day_interactable(props, owner_node, "MountainRope", "rope", "prompt_look", Vector3(-38.5, 1.4, 2.0), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(4.0, 1.4, 0.6), "2", true)
 	_day_interactable(props, owner_node, "BusSign", "bus_sign", "prompt_look", Vector3(17.2, 2.2, 102.6), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(0.9, 1.0, 0.6), "2", true)
-	_day_interactable(props, owner_node, "EmptyPhoto", "empty_photo", "prompt_look", Vector3(-49.5, 1.5, 29.3), Vector3(0.5, 0.4, 0.04), Color(0.3, 0.27, 0.22), Vector3(0.9, 0.9, 0.5), "2", true)
+	var empty_photo := _day_interactable(props, owner_node, "EmptyPhoto", "empty_photo", "prompt_look", Vector3(-49.5, 1.5, 29.3), Vector3(0.5, 0.4, 0.04), Color(0.3, 0.27, 0.22), Vector3(0.9, 0.9, 0.5), "2", true)
+	_photo_face(empty_photo, owner_node, "res://art/props/family_photo.png", Vector2(0.46, 0.345), 0.021)
 	_day_interactable(props, owner_node, "EmptyTalisman", "empty_talisman", "prompt_look", Vector3(-47.5, 2.1, 29.3), Vector3(0.12, 0.35, 0.02), Color(0.85, 0.75, 0.35), Vector3(0.7, 0.8, 0.5), "2", true)
 	_day_interactable(props, owner_node, "EmptyMarks", "empty_marks", "prompt_look", Vector3(-45.2, 1.0, 29.3), Vector3(0.14, 1.3, 0.04), Color(0.4, 0.3, 0.2), Vector3(0.7, 1.6, 0.5), "2", true)
 
@@ -1489,6 +1490,23 @@ func _day_interactable(parent: Node, owner_node: Node, node_name: String, intera
 	return body
 
 
+# 액자 앞면에 사진을 붙인다 (+Z 쪽). 사진 파일이 없으면 아무것도 하지 않는다.
+func _photo_face(parent: Node3D, owner_node: Node, path: String, size: Vector2, z: float) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	var photo := MeshInstance3D.new()
+	photo.name = "Photo"
+	var quad := QuadMesh.new()
+	quad.size = size
+	photo.mesh = quad
+	photo.position = Vector3(0, 0, z)
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load(path)
+	m.roughness = 0.6
+	photo.material_override = m
+	_add(parent, photo, owner_node)
+
+
 # -Z(앞쪽)가 target을 향하게 하는 y 회전(도)
 func _yaw_towards(from: Vector3, target: Vector3) -> float:
 	var d := target - from
@@ -1501,7 +1519,7 @@ func _yaw_towards(from: Vector3, target: Vector3) -> float:
 func _texture_for(color: Color) -> Array:
 	var table := [
 		[Color(0.72, 0.68, 0.6), "plaster", Color(0.95, 0.93, 0.9), 2.0],     # 흙벽·회벽
-		[Color(0.5, 0.47, 0.42), "stone_wall", Color(0.78, 0.77, 0.75), 1.3], # 돌담
+		[Color(0.5, 0.47, 0.42), "stone_wall", Color(0.74, 0.73, 0.72), 2.4], # 돌담
 		[Color(0.42, 0.3, 0.2), "wood", Color(0.78, 0.72, 0.66), 1.6],        # 마루
 		[Color(0.55, 0.56, 0.58), "snow", Color(0.9, 0.91, 0.94), 4.0],       # 눈 덮인 땅
 		[Color(0.3, 0.2, 0.12), "wood", Color(0.7, 0.62, 0.55), 1.2],         # 대문
@@ -1631,7 +1649,7 @@ func _village_house(geo: Node, owner_node: Node, house_name: String, x0: float, 
 	var node := Node3D.new()
 	node.name = house_name
 	_add(geo, node, owner_node)
-	var wall_mat := _tmat("stone_wall", Color(0.78, 0.77, 0.75), 1.3) if wall_kind == "stone" else _tmat("concrete", Color(0.82, 0.82, 0.8), 2.0)
+	var wall_mat := _tmat("stone_wall", Color(0.74, 0.73, 0.72), 2.4) if wall_kind == "stone" else _tmat("concrete", Color(0.82, 0.82, 0.8), 2.0)
 	var wh := 1.45 if wall_kind == "stone" else 1.6
 	var gx := (x0 + x1) * 0.5
 	var gate_z := z1 if gate_south else z0
@@ -1682,7 +1700,7 @@ func _village_house(geo: Node, owner_node: Node, house_name: String, x0: float, 
 	var roof_h := 1.7
 	match roof_kind:
 		"tile":
-			roof_mat = _tmat("roof_tile", Color(0.85, 0.85, 0.88), 3.0)
+			roof_mat = _tmat("roof_tile", Color(0.95, 0.95, 0.98), 1.8)
 		"blue":
 			roof_mat = _tmat("tin_roof_blue", Color(0.9, 0.9, 0.9), 2.5)
 			roof_h = 1.1
@@ -1887,7 +1905,7 @@ func _build_village(geo: Node3D, owner_node: Node) -> void:
 	for cx in [32.2, 36.3]:
 		for cz in [100.2, 104.3]:
 			_cylinder(entrance, owner_node, "PavilionPost%s%s" % [cx, cz], Vector3(cx, 0.55, cz), 0.12, 2.3, wood, -1.0, true)
-	_roof(entrance, owner_node, "PavilionRoof", Vector2(31.3, 99.3), Vector2(37.2, 105.2), 2.85, 1.3, _tmat("roof_tile", Color(0.85, 0.85, 0.88), 3.0), true)
+	_roof(entrance, owner_node, "PavilionRoof", Vector2(31.3, 99.3), Vector2(37.2, 105.2), 2.85, 1.3, _tmat("roof_tile", Color(0.95, 0.95, 0.98), 1.8), true)
 	# 버스 정류장 (하루 몇 번 다니는 군내버스)
 	_solid(entrance, owner_node, "BusStopBack", Vector3(13.4, 0, 103.8), Vector3(16.6, 2.3, 104.0), concrete)
 	_solid(entrance, owner_node, "BusStopRoof", Vector3(13.2, 2.3, 102.6), Vector3(16.8, 2.42, 104.1), _tmat("tin_roof_blue", Color(0.9, 0.9, 0.9), 2.0), false)
@@ -2048,7 +2066,7 @@ func _build_forest(village: Node, owner_node: Node, rope: Material, paper_strip:
 	_solid(shrine, owner_node, "Base", Vector3(-33.4, 0, -33.2), Vector3(-28.6, 0.45, -29.8), _tmat("stone_wall", Color(0.6, 0.6, 0.6), 1.0))
 	_solid(shrine, owner_node, "Body", Vector3(-33, 0.45, -33), Vector3(-29, 2.6, -30.2), old_wood)
 	_solid(shrine, owner_node, "Door", Vector3(-31.6, 0.6, -30.18), Vector3(-30.4, 2.3, -30.12), _tmat("paper_door", Color(0.7, 0.65, 0.6), 0.8), false)
-	_roof(shrine, owner_node, "Roof", Vector2(-33.8, -33.8), Vector2(-28.2, -29.4), 2.6, 1.2, _tmat("roof_tile", Color(0.6, 0.6, 0.62), 3.0), true)
+	_roof(shrine, owner_node, "Roof", Vector2(-33.8, -33.8), Vector2(-28.2, -29.4), 2.6, 1.2, _tmat("roof_tile", Color(0.7, 0.7, 0.72), 1.8), true)
 	# 새끼줄과 흰 천 (굿 준비)
 	var corners := [Vector3(-35.5, 0, -29), Vector3(-26.5, 0, -29), Vector3(-26.5, 0, -24.5), Vector3(-35.5, 0, -24.5)]
 	for k in 4:
