@@ -1076,8 +1076,10 @@ func test_last_night_rescue() -> void:
 	check(await _wait_until(func() -> bool: return d.step == d.Step.ESCAPE, 60.0), "가족이 나가면 탈출 시작")
 	check(not house.prop("BackGate").visible, "뒷문이 열려 있다")
 	check(friend.visible and scene.get_node("Characters/Chief").visible, "당집에 친구와 이장")
+	check(house.is_gut_playing(), "굿 소리가 들린다")
 	d.on_zone_entered("shrine")
 	check(await _wait_until(func() -> bool: return friend.get_node("Hitbox").get_meta("interact_id", "") == "take_friend", 30.0), "소동 뒤 친구를 데려갈 수 있다")
+	check(not house.is_gut_playing(), "소동이 나면 굿 소리가 뚝 그친다")
 	d.on_interact("take_friend")
 	check(friend.get_node("Follow").active and gp.get_flag("rescued_friend") == true, "친구가 따라온다")
 	d.on_zone_entered("escape_fork")
@@ -1097,7 +1099,9 @@ func test_last_night_madness() -> void:
 	var d: Node = scene.get_node("Director")
 	Engine.time_scale = 12.0
 	check(d.ending == "madness", "결말: 미침")
+	check(await _wait_until(func() -> bool: return scene.get_node("House").is_gut_playing(), 60.0), "기다리는 밤: 멀리 굿 소리")
 	check(await _wait_until(func() -> bool: return d.step == d.Step.DAWN, 120.0), "기다리는 밤 → 새벽")
+	check(not scene.get_node("House").is_gut_playing(), "새벽에는 굿 소리가 없다")
 	check(scene.get_node("House").prop("BackGate").visible, "뒷문은 닫혀 있다")
 	var done := [false]
 	d.finished.connect(func() -> void: done[0] = true)

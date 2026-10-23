@@ -227,6 +227,22 @@ func play_broadcast() -> void:
 		chime.play()
 
 
+# 굿 소리. 끌 때는 뚝 끊는다 (소리가 그치는 순간이 무섭다).
+func set_gut(on: bool) -> void:
+	var gut := get_node_or_null("Audio/Gut") as AudioStreamPlayer3D
+	if gut == null or gut.stream == null:
+		return
+	if on and not gut.playing:
+		gut.play()
+	elif not on:
+		gut.stop()
+
+
+func is_gut_playing() -> bool:
+	var gut := get_node_or_null("Audio/Gut") as AudioStreamPlayer3D
+	return gut != null and gut.playing
+
+
 func play_bell() -> void:
 	var bell: AudioStreamPlayer3D = $Audio/Bell
 	if bell.stream:

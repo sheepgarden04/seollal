@@ -115,6 +115,7 @@ func _enter(s: Step) -> void:
 			house.activate_day("4")
 			house.set_back_gate(true)
 			house.set_torches(true)
+			house.set_gut(true)
 			_set_ritual(true)
 			hud.set_objective(Lines.ui("objective_backdoor"))
 		Step.DAWN:
@@ -168,7 +169,8 @@ func _ritual(token: int) -> void:
 	house.play_bell()
 	await _wait(NOISE_DELAY)
 	if not _alive(token): return
-	# 아저씨가 반대편에서 소동을 일으킨다. 사람들이 그쪽으로 몰려간다.
+	# 아저씨가 반대편에서 소동을 일으킨다. 굿 소리가 뚝 그치고 사람들이 그쪽으로 몰려간다.
+	house.set_gut(false)
 	hud.say("ln_ajussi_noise")
 	var crowd: Array = villagers.duplicate()
 	crowd.append(chief)
@@ -213,7 +215,11 @@ func _get_in_car(token: int) -> void:
 
 func _run_wait(token: int) -> void:
 	hud.set_objective(Lines.ui("objective_wait"))
-	await _wait(WAIT_BELL)
+	house.set_gut(true)   # 뒷산에서 굿 소리가 멀리 들린다
+	await _wait(WAIT_BELL - 4.0)
+	if not _alive(token): return
+	house.set_gut(false)   # 뚝 그친다. 몇 초 조용하다가 방울 소리가 가까이 온다.
+	await _wait(4.0)
 	if not _alive(token): return
 	house.play_bell()
 	hud.say("ln_bell_near")
@@ -258,6 +264,7 @@ func _open_sarang(token: int) -> void:
 
 func _end_sequence() -> void:
 	player.story_locked = true
+	house.set_gut(false)
 	await hud.fade_to_black(2.5).finished
 	if not is_inside_tree():
 		return

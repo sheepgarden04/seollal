@@ -445,6 +445,15 @@ func _build_house() -> Node3D:
 	broadcast.unit_size = 30.0
 	broadcast.max_distance = 200.0
 	_add(audio, broadcast, root)
+	var gut := AudioStreamPlayer3D.new()
+	gut.name = "Gut"   # 뒷산 당집의 굿 (마지막 밤에만: house.set_gut)
+	gut.stream = load("res://audio/placeholder/gut_drums_loop.wav")
+	gut.bus = "Ambience"
+	gut.position = Vector3(-31.0, 2.0, -31.5)
+	gut.unit_size = 14.0
+	gut.max_distance = 160.0
+	gut.volume_db = -4.0
+	_add(audio, gut, root)
 	var wind := AudioStreamPlayer.new()
 	wind.name = "Wind"
 	wind.stream = load("res://audio/placeholder/wind_loop.wav")

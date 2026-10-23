@@ -222,6 +222,45 @@ def step_wood(seed):
     return list(out)
 
 
+def gut_drums_loop(seed):
+    # 멀리서 들리는 굿: 장구(덩·기덕)와 징. 8초(마디 4개) 반복.
+    import numpy as np
+    r = np.random.default_rng(seed)
+    n = RATE * 8
+    out = np.zeros(n + RATE * 3)
+    beat = 8.0 / 12.0   # 한 박 (마디 4개 × 3박 = 8초에 딱 맞춘다)
+
+    def hit(t0, kind, amp):
+        s0 = int(t0 * RATE)
+        if kind == "deong":   # 양손: 낮은 북편 + 채편
+            length = int(0.5 * RATE)
+            tt = np.arange(length) / RATE
+            body = np.sin(2 * np.pi * (95 + 40 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 7)
+            slap = _lowpass(r.uniform(-1, 1, length), 0.35) * np.exp(-tt * 45) * 0.6
+            out[s0:s0 + length] += amp * (body + slap)
+        elif kind == "gi":    # 채편만: 높고 짧은 딱
+            length = int(0.15 * RATE)
+            tt = np.arange(length) / RATE
+            out[s0:s0 + length] += amp * (_lowpass(r.uniform(-1, 1, length), 0.5) * np.exp(-tt * 60) * 0.7 + np.sin(2 * np.pi * 420 * tt) * np.exp(-tt * 40) * 0.3)
+        elif kind == "jing":  # 징: 낮고 길게 맥놀이
+            length = int(3.0 * RATE)
+            tt = np.arange(length) / RATE
+            g = sum(a * np.sin(2 * np.pi * f * tt) for f, a in [(148, 1.0), (151.5, 0.8), (296, 0.25), (447, 0.12)])
+            out[s0:s0 + length] += amp * g * np.exp(-tt * 0.9) * np.minimum(1.0, tt * 40) * 0.45
+
+    pattern = [("deong", 0.0), ("gi", 1.0), ("gi", 1.5), ("deong", 2.0), ("gi", 2.5)]   # 덩 기덕 덩 기
+    for bar in range(4):
+        t_bar = bar * beat * 3
+        for kind, b in pattern:
+            hit(t_bar + b * beat + r.uniform(-0.012, 0.012), kind, r.uniform(0.75, 1.0))
+    hit(0.0, "jing", 1.0)
+    hit(beat * 6, "jing", 0.8)
+    out = _lowpass(out, 0.25)   # 산 너머, 멀리
+    loop = out[:n].copy()
+    loop[:RATE * 3] += out[n:n + RATE * 3]   # 꼬리를 앞에 겹친다
+    return list(loop)
+
+
 if __name__ == "__main__":
     rng = random.Random(2004)
     write("room_tone_loop.wav", room_tone(rng))
@@ -236,3 +275,4 @@ if __name__ == "__main__":
     write("tv_murmur_loop.wav", tv_murmur_loop(rng))
     for i in range(3):
         write("step_wood_%d.wav" % i, step_wood(20 + i))
+    write("gut_drums_loop.wav", gut_drums_loop(2004))
