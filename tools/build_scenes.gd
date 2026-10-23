@@ -1584,6 +1584,19 @@ func _collider(parent: Node, owner_node: Node, size: Vector3) -> void:
 	_add(body, cs, owner_node)
 
 
+# 보이지 않는 충돌 상자 (다리 달린 평상처럼 모양과 충돌이 다른 물건)
+func _collider_box(parent: Node, owner_node: Node, body_name: String, center: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = body_name
+	body.position = center
+	_add(parent, body, owner_node)
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	_add(body, cs, owner_node)
+
+
 # 보이지 않는 벽 (마을 경계)
 func _invisible_wall(parent: Node, owner_node: Node, wall_name: String, from: Vector3, to: Vector3) -> void:
 	var lo := Vector3(minf(from.x, to.x), minf(from.y, to.y), minf(from.z, to.z))
@@ -1723,6 +1736,95 @@ func _village_house(geo: Node, owner_node: Node, house_name: String, x0: float, 
 	var ash := _mat(Color(0.62, 0.6, 0.58))
 	for k in 3:
 		_cylinder(node, owner_node, "Briquette%d" % k, Vector3(gx + 1.3 + k * 0.32, 0, gate_z + (0.45 if gate_south else -0.45)), 0.075, 0.15 * (1 + k % 2), ash)
+	# 사는 집 티: 빨랫줄, 장작, 빈 개집, 평상, 고무대야, 연통, TV 안테나, 경운기 (집마다 조금씩 다르다)
+	var yard_near := bz1 + 0.9 if gate_south else bz0 - 0.9
+	_house_details(node, owner_node, house_name, x0, x1, gx, yard_near, gate_z, gate_south, bx0, bw, bz0, bz1, 2.7 + roof_h, collapsed)
+
+
+# 마당 물건. d는 툇마루 끝에서 대문 쪽으로 잰 거리(m).
+func _house_details(node: Node3D, owner_node: Node, house_name: String, x0: float, x1: float, gx: float, yard_near: float, gate_z: float, gate_south: bool, bx0: float, bw: float, bz0: float, bz1: float, ridge_y: float, collapsed: bool) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(house_name)
+	var dir := 1.0 if gate_south else -1.0
+	var depth := absf(gate_z - yard_near) - 0.3
+	var at := func(d: float) -> float: return yard_near + dir * d
+	var wood := _tmat("wood", Color(0.7, 0.62, 0.55) if not collapsed else Color(0.45, 0.42, 0.4), 1.0)
+	var dark := _mat(Color(0.05, 0.045, 0.04))
+	var metal := _mat(Color(0.35, 0.36, 0.38))
+
+	# 장작더미: 서쪽 담에 붙여 쌓는다
+	if depth > 2.6:
+		var h := 0.5 if collapsed else rng.randf_range(0.9, 1.25)
+		_solid(node, owner_node, "Firewood", Vector3(x0 + 0.25, 0, at.call(0.3)), Vector3(x0 + 0.8, h, at.call(2.3)), wood)
+		_solid(node, owner_node, "FirewoodCover", Vector3(x0 + 0.2, h, at.call(0.25)), Vector3(x0 + 0.85, h + 0.04, at.call(2.35)), _mat(Color(0.15, 0.2, 0.35)), false)
+
+	# 빨랫줄: 겨울이라 내복과 수건이 얼어 있다
+	if not collapsed and depth > 4.0 and rng.randf() < 0.7:
+		var lz: float = at.call(depth * 0.55)
+		var la := Vector3(x0 + 1.3, 1.85, lz)
+		var lb := Vector3(gx - 1.2, 1.85, lz)
+		_cylinder(node, owner_node, "LinePostA", Vector3(la.x, 0, lz), 0.04, 1.9, metal)
+		_cylinder(node, owner_node, "LinePostB", Vector3(lb.x, 0, lz), 0.04, 1.9, metal)
+		_strand(node, owner_node, "Line", la, lb, 0.012, dark)
+		var cloth_colors := [Color(0.85, 0.82, 0.75), Color(0.55, 0.2, 0.18), Color(0.2, 0.25, 0.4), Color(0.75, 0.7, 0.55)]
+		var n := rng.randi_range(2, 4)
+		for k in n:
+			var cx := lerpf(la.x + 0.4, lb.x - 0.4, (k + 0.5) / n)
+			var ch := rng.randf_range(0.4, 0.75)
+			_solid(node, owner_node, "Cloth%d" % k, Vector3(cx - 0.22, 1.84 - ch, lz - 0.01), Vector3(cx + 0.22, 1.84, lz + 0.01), _mat(cloth_colors[rng.randi() % cloth_colors.size()]), false)
+
+	# 개집: 대문 안쪽. 마을 어디에도 개는 없다 (짖는 소리는 멀리서만 들린다)
+	if depth > 3.0 and (collapsed or rng.randf() < 0.55):
+		var dx := gx - 2.3
+		var dz: float = at.call(depth - 1.1)
+		_solid(node, owner_node, "DogHouse", Vector3(dx - 0.4, 0, dz - 0.35), Vector3(dx + 0.4, 0.65, dz + 0.35), wood)
+		_solid(node, owner_node, "DogHouseRoof", Vector3(dx - 0.48, 0.65, dz - 0.43), Vector3(dx + 0.48, 0.71, dz + 0.43), _mat(Color(0.3, 0.12, 0.1)), false)
+		_solid(node, owner_node, "DogHouseHole", Vector3(dx - 0.18, 0.05, dz - dir * 0.36), Vector3(dx + 0.18, 0.45, dz - dir * 0.355), dark, false)
+		_strand(node, owner_node, "DogChain", Vector3(dx, 0.04, dz - dir * 0.36), Vector3(dx + 0.6, 0.02, dz - dir * 1.3), 0.02, metal)
+		_cylinder(node, owner_node, "DogBowl", Vector3(dx + 0.65, 0, dz - dir * 1.0), 0.12, 0.06, _mat(Color(0.6, 0.6, 0.62)), 0.14)
+
+	# 평상: 동쪽, 툇마루 앞
+	if not collapsed and depth > 3.5 and rng.randf() < 0.45:
+		var px0 := x1 - 3.0
+		_solid(node, owner_node, "Pyeongsang", Vector3(px0, 0.38, at.call(0.4)), Vector3(px0 + 1.8, 0.45, at.call(1.6)), wood)
+		for k in 4:
+			var lx := px0 + 0.1 + (k % 2) * 1.6
+			var lzz: float = at.call(0.5 + floorf(k / 2.0) * 1.0)
+			_solid(node, owner_node, "PyeongsangLeg%d" % k, Vector3(lx - 0.04, 0, lzz - 0.04), Vector3(lx + 0.04, 0.38, lzz + 0.04), wood, false)
+		_collider_box(node, owner_node, "PyeongsangCol", Vector3(px0 + 0.9, 0.22, at.call(1.0)), Vector3(1.8, 0.45, 1.2))
+
+	# 빨간 고무대야
+	if depth > 3.0 and rng.randf() < 0.6:
+		_cylinder(node, owner_node, "Basin", Vector3(x0 + 1.4, 0, at.call(2.8)), 0.34, 0.24, _mat(Color(0.62, 0.12, 0.1) if not collapsed else Color(0.35, 0.12, 0.1)), 0.4)
+
+	# 연통: 아궁이 쪽 벽에서 나와 위로
+	var cz := (bz0 + bz1) * 0.5
+	_solid(node, owner_node, "FluePipeH", Vector3(bx0 - 0.9, 0.95, cz - 0.07), Vector3(bx0, 1.09, cz + 0.07), metal, false)
+	_cylinder(node, owner_node, "FluePipeV", Vector3(bx0 - 0.97, 0.95, cz), 0.075, 2.4, metal)
+	_cylinder(node, owner_node, "FlueCap", Vector3(bx0 - 0.97, 3.35, cz), 0.16, 0.08, metal, 0.02)
+
+	# TV 안테나 (지붕 마루 위)
+	if not collapsed and rng.randf() < 0.75:
+		var axp := bx0 + bw * rng.randf_range(0.65, 0.85)
+		_cylinder(node, owner_node, "AntennaPole", Vector3(axp, ridge_y - 0.1, cz), 0.025, 1.4, metal)
+		for k in 3:
+			var ay := ridge_y + 0.7 + k * 0.22
+			var half := 0.55 - k * 0.12
+			_strand(node, owner_node, "AntennaBar%d" % k, Vector3(axp - half, ay, cz), Vector3(axp + half, ay, cz), 0.02, metal)
+		_strand(node, owner_node, "AntennaCable", Vector3(axp, ridge_y + 0.1, cz), Vector3(bx0 + bw + 0.1, 1.2, bz1 if gate_south else bz0), 0.012, dark)
+
+	# 경운기: 넓은 마당에만
+	if not collapsed and depth > 5.5 and rng.randf() < 0.35:
+		var tx := gx + 1.6
+		var tz: float = at.call(depth * 0.45)
+		var blue := _mat(Color(0.2, 0.32, 0.55))
+		_solid(node, owner_node, "TillerEngine", Vector3(tx - 0.3, 0.35, tz - 0.45), Vector3(tx + 0.3, 0.85, tz + 0.25), blue)
+		_solid(node, owner_node, "TillerBed", Vector3(tx - 0.55, 0.45, tz + 0.3), Vector3(tx + 0.55, 0.75, tz + 1.6), _mat(Color(0.36, 0.24, 0.17)))
+		for side in [-1, 1]:
+			var w := _cylinder(node, owner_node, "TillerWheel%d" % (side + 1), Vector3(tx + side * 0.38, 0.32, tz - 0.1), 0.32, 0.14, dark)
+			w.rotation_degrees.z = 90
+		_strand(node, owner_node, "TillerHandleL", Vector3(tx - 0.2, 0.85, tz - 0.45), Vector3(tx - 0.35, 1.1, tz - 1.5 * dir), 0.04, metal)
+		_strand(node, owner_node, "TillerHandleR", Vector3(tx + 0.2, 0.85, tz - 0.45), Vector3(tx + 0.35, 1.1, tz - 1.5 * dir), 0.04, metal)
 
 
 func _pine(_parent: Node, _owner_node: Node, _tree_name: String, pos: Vector3, h: float) -> void:
