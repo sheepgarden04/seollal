@@ -12,13 +12,14 @@
   - 「1일차 저녁」(노션 「프로토타입 대본 — 1일차 저녁」 장면 1~4): 저녁 식사(앉아서 1.5초 바라보면 그 사람 대사) → 부엌에서 할아버지와 둘만(고개 훽) → 할머니의 규칙 → 골목의 방울 소리 선택 → 「1일차 밤」
   - 「1일차 밤 ~ 2일차 아침」 데모 엔딩(사용자 원안, 확정): 친구가 새벽에 화장실을 두 번 → 아침에 친구가 없다 → 그 시간대의 문자와 대문 너머 남자 사진 → "저게 뭐지?" → 암전
   - 「2일차」(🟡, [docs/DAY2_VILLAGE.md](docs/DAY2_VILLAGE.md)): 아침 밥상의 거짓말(친구는 첫차로 서울 갔다) → 마을 장소 6곳을 시간 4칸으로 뒤지기 → 해 지면 집으로 → 저장. 시작 화면의 「이어하기」로 들어올 수 있다.
+  - 「2일차 밤 → 3일차 → 마지막 밤 → 에필로그」(🟡, [docs/STORY_FLOW.md](docs/STORY_FLOW.md)): 엿듣기, 숲길의 아저씨(따라간다/알린다), 움막·당집, 결말 셋(구출·광기·복수)과 결말별 에필로그. **처음부터 끝까지 이어서 플레이할 수 있다.**
   - 수첩(자동 기록, 규칙 / 들은 말 / 본 것 세 쪽, 출처·시점, 부딪힘 표시, 의심 표시), 자막, 폴더폰 문자 화면, 하루 끝 저장
   - 설정(시점 감도·반전·흔들림·자막 크기와 배경·소리 크기·화면 스타일·품질·FPS)과 일시정지 메뉴(Esc/P 또는 「메뉴」 버튼)
-- **마을** (🟡 제안, 2026-10-22): 배산임수 집촌 약 130×145m — 마을 안길, 집 12채(돌담·기와·함석·슬레이트), 마을회관(신발, 방송 스피커), 마을 끝 빈집, 금줄로 막힌 산 입구, 멀리 당집, 개울과 다리, 논, 비닐하우스, 마을 입구(장승·당산나무·정자·버스 정류장), 전봇대와 보안등. 지도: 노션 「공간 설계」 마을 v2.
+- **마을** (🟡 제안, 2026-10-22): 배산임수 집촌 약 130×145m — 마을 안길, 집 12채(돌담·기와·함석·슬레이트), 마을회관(신발, 방송 스피커), 마을 끝 빈집, 금줄로 막힌 산 입구, 멀리 당집, 개울과 다리, 논, 비닐하우스, 뒷산 숲길·움막·당집(금줄·횃불), 마을 입구(장승·당산나무·정자·버스 정류장), 전봇대와 보안등. 지도: 노션 「공간 설계」 마을 v2.
 - **분위기** (🟡): 말없이 쳐다보는 마을 사람(`systems/watcher.gd`), 깜빡이는 보안등, 바람, 멀리 개 짖는 소리(가끔 뚝 그친다), 해 질 녘 마을 방송.
-- **그래픽**: 로우폴리 + 코드로 만든 텍스처 12종(`tools/gen_textures.py` → `art/textures/`). 같은 이름의 사진 텍스처(CC0)로 덮어쓰면 바로 바뀐다. 인물은 기본 도형에 얼굴(눈·눈썹·코·입·귀)·머리 모양·팔. 화면 스타일 4가지(아래).
+- **그래픽**: 로우폴리 + 코드로 만든 텍스처(`tools/gen_textures.py` → `art/textures/`). 기와·돌담은 Canva로 생성한 이미지를 반복 텍스처로 바꿔 넣었다(`tools/make_tileable.py`). 영정 사진·빈집 가족사진도 Canva 생성 이미지(`art/props/`). 게임 최종본 느낌의 참고 스틸컷: `docs/art_direction/`. 인물은 기본 도형에 얼굴(눈·눈썹·코·입·귀)·머리 모양·팔. 화면 스타일 4가지(아래).
 - **소리**: 코드로 합성한 임시 소리(방 배경음, 아궁이, 방울, 눈 밟는 발소리 3개, 바람, 개, 방송 차임). 실제 에셋은 아직 없다.
-- **검증**: 헤드리스 자동 테스트 717개 통과(스크립트 실행 오류가 하나라도 나면 실패, 씬 파일이 생성기와 다르면 CI 실패)(오프닝·저녁 두 갈래·밤 전체 흐름, 저장 안전, 데이터 무결성). 실제 플레이 감각·무서움은 사람이 직접 해 봐야 한다. iPad(Xogot, Godot 4.7.2)에서 열고 실행되는 것을 확인했다(2026-10-19).
+- **검증**: 헤드리스 자동 테스트 982개 통과(스크립트 실행 오류가 하나라도 나면 실패, 씬 파일이 생성기와 다르면 CI 실패)(오프닝·저녁 두 갈래·밤·2일차·3일차 두 갈래·마지막 밤 세 결말·에필로그 전체 흐름, 저장 안전, 데이터 무결성). 실제 플레이 감각·무서움은 사람이 직접 해 봐야 한다. iPad(Xogot, Godot 4.7.2)에서 열고 실행되는 것을 확인했다(2026-10-19).
 
 자세한 내용: [docs/PROTOTYPE_DAY1_EVENING.md](docs/PROTOTYPE_DAY1_EVENING.md) · [docs/DEMO_ENDING.md](docs/DEMO_ENDING.md) · 저장소 정리 내역: [docs/REPO_AUDIT.md](docs/REPO_AUDIT.md) · 스크린샷: [docs/screenshots/](docs/screenshots/)
 
@@ -64,14 +65,14 @@
 autoload/     GameProgress(플래그·저장), Notebook(수첩), Lines(대사)
 spaces/       house.tscn — 할머니 댁 + 대문 앞 골목 (모든 날 재사용, 조명 프리셋 day_snow/dusk/night/ritual), car.tscn — 오프닝 차 안
 characters/   person.tscn(공통 인물), grandpa.tscn(할아버지: 발소리 없음, 다시보기용 숨김)
-scenes/       day1_car(차 안·이장), day1_arrival(대문 앞 인사), day1_evening, day1_night(데모 엔딩) — 장면 진행
+scenes/       day1_car, day1_arrival, day1_evening, day1_night, day2_village, day2_night, day3, last_night, epilogue — 장면 진행 (공통: scene_director.gd)
 systems/      player, 조사 레이캐스트(조준 보정), 바라보기 대사, 트리거 구역, 따라오기, 쳐다보는 마을 사람
 ui/           title_menu, hud, subtitles, notebook_ui, phone_ui
 data/         lines_ko.json, notebook_entries.json
 audio/        placeholder/ — 임시 합성 소리
 docs/         문서와 리뷰용 스크린샷
 tools/        build_scenes.gd(씬·마을 생성), gen_placeholder_audio.py(임시 소리), gen_textures.py(텍스처)
-art/          textures/ — 코드로 만든 반복 텍스처 (사진 텍스처로 바꿔도 된다)
+art/          textures/ — 반복 텍스처, props/ — 사진 소품(영정·가족사진), fonts/
 shaders/      screen_style.gdshader — 화면 스타일 후처리
 tests/        run_tests.gd
 archive/      데이터센터 콘셉트 자료, Grok의 설날 초안 데이터 (Godot이 읽지 않는다)
