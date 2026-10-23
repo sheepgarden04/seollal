@@ -5,7 +5,7 @@ extends SceneTree
 
 const TEST_SAVE := "user://test_save.json"
 const TEST_SETTINGS := "user://test_settings.cfg"
-const MIN_CHECKS := 980   # 검사를 늘리면 같이 올린다
+const MIN_CHECKS := 1000   # 검사를 늘리면 같이 올린다
 
 var _failures: Array[String] = []
 var _script_errors: Array[String] = []
@@ -63,6 +63,7 @@ func _initialize() -> void:
 		"test_last_night_revenge",
 		"test_epilogues",
 		"test_place_interrupts_walk",
+		"test_story_chain",
 	]
 	for t in tests:
 		_current = t
@@ -1161,3 +1162,16 @@ func test_place_interrupts_walk() -> void:
 	check(walked[0], "기다리던 걷기도 끝난다")
 	p.queue_free()
 	await process_frame
+
+
+# 처음(차 안)부터 에필로그까지 장면이 빠짐없이 이어진다. 장면 파일이 _init의 다음 장면을 덮어쓰지 않는지도 본다.
+func test_story_chain() -> void:
+	var chain := ["day1_car", "day1_arrival", "day1_evening", "day1_night", "day2_village", "day2_night", "day3", "last_night", "epilogue"]
+	for i in chain.size():
+		var path := "res://scenes/%s.tscn" % chain[i]
+		check(ResourceLoader.exists(path), "장면 파일: " + chain[i])
+		var scene: Node = load(path).instantiate()
+		var d: Node = scene.get_node("Director")
+		var expected := "" if i == chain.size() - 1 else "res://scenes/%s.tscn" % chain[i + 1]
+		check(d.next_scene == expected, "%s 다음은 %s (지금: %s)" % [chain[i], expected, d.next_scene])
+		scene.free()
