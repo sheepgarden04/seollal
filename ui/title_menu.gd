@@ -6,6 +6,8 @@ const FIRST_SCENE := "res://scenes/day1_car.tscn"   # 차 안 → 마을 입구 
 # 저장된 일차 → 그날 시작 장면. 아직 만들지 않은 날은 없다.
 const DAY_SCENES := {
 	2: "res://scenes/day2_village.tscn",
+	3: "res://scenes/day3.tscn",
+	4: "res://scenes/last_night.tscn",
 }
 
 

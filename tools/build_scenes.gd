@@ -36,6 +36,10 @@ func _initialize() -> void:
 	_save(_build_day1_evening(), "res://scenes/day1_evening.tscn")
 	_save(_build_day1_night(), "res://scenes/day1_night.tscn")
 	_save(_build_day2_village(), "res://scenes/day2_village.tscn")
+	_save(_build_day2_night(), "res://scenes/day2_night.tscn")
+	_save(_build_day3(), "res://scenes/day3.tscn")
+	_save(_build_last_night(), "res://scenes/last_night.tscn")
+	_save(_build_epilogue(), "res://scenes/epilogue.tscn")
 	print("build_scenes: 완료")
 	quit()
 
@@ -1114,6 +1118,101 @@ func _build_day2_village() -> Node3D:
 	return root
 
 
+# ---------- 장면: 2일차 밤 · 3일차 · 마지막 밤 · 에필로그 (🟡) ----------
+
+func _story_scene(root_name: String, script_path: String, people_list: Array, with_grandpa: bool) -> Array:
+	var root := Node3D.new()
+	root.name = root_name
+	var house: Node3D = load("res://spaces/house.tscn").instantiate()
+	house.name = "House"
+	_add(root, house, root)
+	var people := _add_people(root, people_list)
+	var grandpa: Node3D = null
+	if with_grandpa:
+		grandpa = load("res://characters/grandpa.tscn").instantiate()
+		grandpa.name = "Grandpa"
+		grandpa.set("speaker_id", "grandpa")
+		grandpa.set("outfit_color", Color(0.42, 0.4, 0.36))
+		_style_person(grandpa, "Grandpa")
+		_add(root.get_node("Characters"), grandpa, root)
+	var player := _add_player(root)
+	var hud := _add_hud(root)
+	var director := _add_director(root, script_path)
+	director.set("house", house)
+	director.set("player", player)
+	director.set("hud", hud)
+	if grandpa:
+		director.set("grandpa", grandpa)
+	return [root, people, director]
+
+
+func _build_day2_night() -> Node3D:
+	var made := _story_scene("Day2Night", "res://scenes/day2_night.gd", [], true)
+	return made[0]
+
+
+func _build_day3() -> Node3D:
+	var made := _story_scene("Day3", "res://scenes/day3.gd", [
+		["Mom", "mom", Color(0.55, 0.3, 0.32)],
+		["Dad", "dad", Color(0.24, 0.29, 0.4)],
+		["Grandma", "grandma", Color(0.5, 0.44, 0.36)],
+		["Ajussi", "", Color(0.2, 0.18, 0.15)],
+	], true)
+	var people: Dictionary = made[1]
+	var director: Node = made[2]
+	for key in ["Mom", "Dad", "Grandma", "Ajussi"]:
+		director.set(key.to_lower(), people[key])
+	_add_watchers(made[0], ["Watch_AlleyEnd", "Watch_Hall"])
+	return made[0]
+
+
+func _build_last_night() -> Node3D:
+	var made := _story_scene("LastNight", "res://scenes/last_night.gd", [
+		["Mom", "mom", Color(0.55, 0.3, 0.32)],
+		["Dad", "dad", Color(0.24, 0.29, 0.4)],
+		["Grandma", "grandma", Color(0.5, 0.44, 0.36)],
+		["Friend", "friend", Color(0.3, 0.45, 0.32)],
+		["Chief", "", Color(0.36, 0.33, 0.25)],
+		["Ajussi", "", Color(0.2, 0.18, 0.15)],
+		["RitualV1", "", Color(0.85, 0.85, 0.82)],
+		["RitualV2W", "", Color(0.82, 0.82, 0.8)],
+		["RitualV3", "", Color(0.85, 0.84, 0.8)],
+		["RitualV4W", "", Color(0.8, 0.8, 0.78)],
+	], true)
+	var people: Dictionary = made[1]
+	var director: Node = made[2]
+	for key in ["Mom", "Dad", "Grandma", "Friend", "Chief", "Ajussi"]:
+		director.set(key.to_lower(), people[key])
+	var follow := Node.new()
+	follow.name = "Follow"
+	follow.set_script(load("res://systems/follow_target.gd"))
+	_add(people["Friend"], follow, made[0])
+	return made[0]
+
+
+func _build_epilogue() -> Node3D:
+	var made := _story_scene("Epilogue", "res://scenes/epilogue.gd", [
+		["Mom", "", Color(0.55, 0.3, 0.32)],
+		["Dad", "", Color(0.24, 0.29, 0.4)],
+		["Grandma", "", Color(0.5, 0.44, 0.36)],
+		["Friend", "", Color(0.3, 0.45, 0.32)],
+		["Ajussi", "", Color(0.2, 0.18, 0.15)],
+		["NewFriend", "", Color(0.6, 0.45, 0.2)],
+	], true)
+	var people: Dictionary = made[1]
+	var director: Node = made[2]
+	for key in ["Mom", "Dad", "Grandma", "Friend", "Ajussi"]:
+		director.set(key.to_lower(), people[key])
+	director.set("new_friend", people["NewFriend"])
+	var cam := Camera3D.new()
+	cam.name = "EpilogueCamera"
+	cam.fov = 60.0
+	cam.far = 400.0
+	_add(made[0], cam, made[0])
+	director.set("camera", cam)
+	return made[0]
+
+
 # 인물 생김새: [피부, 머리 색, 머리 모양]. 🟡 임시 — 2004년 시골 명절 기준
 const LOOKS := {
 	"Mom": [Color(0.84, 0.7, 0.6), Color(0.1, 0.07, 0.06), "long"],
@@ -1126,6 +1225,8 @@ const LOOKS := {
 	"StoreOwner": [Color(0.72, 0.58, 0.48), Color(0.15, 0.13, 0.12), "short"],
 	"Figure": [Color(0.12, 0.1, 0.09), Color(0.02, 0.02, 0.02), "short"],
 	"Villager": [Color(0.68, 0.54, 0.44), Color(0.35, 0.33, 0.3), "cap"],
+	"Ajussi": [Color(0.55, 0.42, 0.34), Color(0.12, 0.11, 0.1), "long"],      # 산에서 사는 남자: 볕에 그을리고 머리가 길다
+	"NewFriend": [Color(0.82, 0.68, 0.58), Color(0.12, 0.09, 0.07), "short"],
 	"VillagerWoman": [Color(0.72, 0.58, 0.48), Color(0.55, 0.55, 0.53), "bun"],
 }
 

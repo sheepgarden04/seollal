@@ -592,6 +592,10 @@
 		"epi_revenge_3": {
 			"speaker": "",
 			"text": "…"
+		},
+		"d2n_voices": {
+			"speaker": "",
+			"text": "안채 쪽에서 낮은 말소리가 들린다. 안방에만 아직 불이 켜져 있다."
 		}
 	},
 	"ui": {
@@ -680,7 +684,9 @@
 		"end_rescue": "결말 — 친구를 구했다",
 		"end_madness": "결말 — 아무 일도 없었다",
 		"end_revenge": "결말 — 새벽의 마당",
-		"end_game": "끝까지 해 주셔서 고맙습니다."
+		"end_game": "끝까지 해 주셔서 고맙습니다.",
+		"objective_follow": "아저씨를 따라가기",
+		"objective_jangdok": "장독대 쪽으로 가 보기"
 	},
 	"phone_messages": [
 		{

@@ -46,6 +46,10 @@ var in_empty_house := false
 var _gaze: GazeTalk
 
 
+func _init() -> void:
+	next_scene = "res://scenes/day2_night.tscn"
+
+
 func _ready() -> void:
 	wire(house)
 	_gaze = player.get_node("Camera3D/GazeTalk")

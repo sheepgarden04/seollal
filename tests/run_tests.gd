@@ -5,7 +5,7 @@ extends SceneTree
 
 const TEST_SAVE := "user://test_save.json"
 const TEST_SETTINGS := "user://test_settings.cfg"
-const MIN_CHECKS := 730   # 검사를 늘리면 같이 올린다
+const MIN_CHECKS := 960   # 검사를 늘리면 같이 올린다
 
 var _failures: Array[String] = []
 var _script_errors: Array[String] = []
@@ -54,6 +54,14 @@ func _initialize() -> void:
 		"test_title_continue",
 		"test_settings_and_pause",
 		"test_font_covers_text",
+		"test_ending_logic",
+		"test_day2_night_flow",
+		"test_day3_follow_flow",
+		"test_day3_report_flow",
+		"test_last_night_rescue",
+		"test_last_night_madness",
+		"test_last_night_revenge",
+		"test_epilogues",
 	]
 	for t in tests:
 		_current = t
@@ -944,3 +952,187 @@ func test_font_covers_text() -> void:
 		if c >= 0xAC00 and c <= 0xD7A3 and not font.has_char(c):
 			missing[String.chr(c)] = true
 	check(missing.is_empty(), "글꼴에 없는 글자: %s (tools/subset_font.py 다시 실행)" % "".join(missing.keys()))
+
+
+# ---------- 결말 · 2일차 밤 · 3일차 · 마지막 밤 · 에필로그 ----------
+
+func _load_scene(path: String) -> Node:
+	var scene: Node = load(path).instantiate()
+	root.add_child(scene)
+	await process_frame
+	scene.get_node("Director").next_scene = ""
+	return scene
+
+
+func test_ending_logic() -> void:
+	var gp := root.get_node("GameProgress")
+	check(gp.decide_ending() == "madness", "아무것도 안 하면: 미치는 결말")
+	gp.set_flag("trusted_ajussi", true)
+	gp.set_flag("gave_evidence_to_ajussi", true)
+	check(gp.decide_ending() == "revenge", "아저씨를 믿고 사진 이야기: 복수 결말")
+	gp.set_flag("found_ritual_site", true)
+	gp.set_flag("stayed_with_friend", true)
+	check(gp.decide_ending() == "revenge", "할아버지 경고 1개뿐이면 아직 해피 아님")
+	gp.set_flag("followed_bell", true)
+	check(gp.grandpa_warnings_followed() == 2 and gp.decide_ending() == "rescue", "믿음 + 당집 + 경고 2개: 친구를 구함")
+	gp.set_flag("reported_ajussi", true)
+	check(gp.decide_ending() == "madness", "아저씨를 알렸으면 해피가 닫힌다")
+
+
+func test_day2_night_flow() -> void:
+	var gp := root.get_node("GameProgress")
+	var nb := root.get_node("Notebook")
+	var scene: Node = await _load_scene("res://scenes/day2_night.tscn")
+	var d: Node = scene.get_node("Director")
+	var house: Node = scene.get_node("House")
+	Engine.time_scale = 12.0
+	check(d.step == d.Step.WAKE, "2일차 밤: 사랑채에서 깬다")
+	check(house.prop("ListenDoor").has_meta("interact_id") and not house.prop("DrinkPack").visible, "2일차 밤 물건만 켜진다")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.FREE, 30.0), "일어나 돌아다닐 수 있다")
+	d.on_interact("listen_door")
+	check(await _wait_until(func() -> bool: return nb.has_entry("heard_parents"), 40.0), "문 너머 대화를 들었다")
+	check(gp.get_flag("heard_parents") == true, "heard_parents")
+	d.on_zone_exited("sarang")
+	var done := [false]
+	d.finished.connect(func() -> void: done[0] = true)
+	d.on_zone_entered("sarang")
+	check(d.step == d.Step.SLEEP, "사랑채로 돌아오면 잔다")
+	check(scene.get_node("Characters/Grandpa").visible, "방문 앞에 할아버지")
+	check(await _wait_until(func() -> bool: return done[0], 40.0), "2일차 밤 끝")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	check(int(saved["day"]) == 3 and saved["flags"].get("heard_parents") == true, "저장: 3일차, 엿들음")
+	await _finish_scene(scene)
+
+
+func test_day3_follow_flow() -> void:
+	var gp := root.get_node("GameProgress")
+	var nb := root.get_node("Notebook")
+	nb.add("seen_empty_photo")   # 2일차에 빈집 가족사진을 봤다
+	var scene: Node = await _load_scene("res://scenes/day3.tscn")
+	var d: Node = scene.get_node("Director")
+	var house: Node = scene.get_node("House")
+	var hud: Node = scene.get_node("HUD")
+	var ajussi: Node3D = scene.get_node("Characters/Ajussi")
+	Engine.time_scale = 12.0
+	check(await _wait_until(func() -> bool: return d.step == d.Step.EXPLORE, 60.0), "3일차 아침 뒤 마을로")
+	check(not house.get_node("Geometry/Village/MountainEntrance/Rope").visible, "금줄이 풀려 있다")
+	d.on_zone_entered("forest_path")
+	check(d.step == d.Step.MEET and ajussi.visible, "숲길에서 아저씨를 만난다")
+	check(await _wait_until(func() -> bool: return hud.is_choosing(), 40.0), "따라갈지 고른다")
+	check(nb.has_entry("heard_ajussi_alive"), "「아직 살아 있다」가 적힌다")
+	hud._on_choice(0)
+	check(d.step == d.Step.FOLLOW and gp.get_flag("trusted_ajussi") == true, "따라간다 (trusted_ajussi)")
+	d.on_zone_entered("hideout")
+	check(await _wait_until(func() -> bool: return hud.is_choosing(), 40.0), "사진 이야기를 꺼낼지 고른다")
+	check(nb.has_entry("rule_ajussi"), "아저씨의 규칙이 적힌다")
+	hud._on_choice(0)
+	check(await _wait_until(func() -> bool: return nb.has_entry("heard_ajussi_photo"), 40.0), "「그 집 할매가 골랐다」")
+	check(gp.get_flag("gave_evidence_to_ajussi") == true, "gave_evidence_to_ajussi")
+	check(await _wait_until(func() -> bool: return nb.has_entry("heard_ajussi_bye"), 40.0), "「내일 밤, 뒷문으로 나와라」")
+	d.on_interact("hideout_items")
+	d.on_interact("ritual_site")
+	d.on_interact("friend_phone")
+	check(gp.get_flag("found_ritual_site") == true and nb.has_entry("seen_friend_phone"), "당집: 굿 준비와 친구 휴대폰")
+	d.on_zone_entered("yard")
+	check(d.step == d.Step.DUSK, "집에 오면 해 질 녘")
+	check(scene.get_node("Characters/Grandpa").get_node("Hitbox").get_meta("interact_id", "") == "grandpa_d3", "장독대 할아버지에게 말을 걸 수 있다")
+	var done := [false]
+	d.finished.connect(func() -> void: done[0] = true)
+	d.on_interact("grandpa_d3")
+	check(await _wait_until(func() -> bool: return done[0], 60.0), "3일차 끝")
+	check(nb.has_entry("heard_grandpa_twice"), "「내가 한 번이면 됐다. 두 번은 안 된다.」")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TEST_SAVE))
+	check(int(saved["day"]) == 4, "저장: 마지막 밤")
+	await _finish_scene(scene)
+
+
+func test_day3_report_flow() -> void:
+	var gp := root.get_node("GameProgress")
+	var scene: Node = await _load_scene("res://scenes/day3.tscn")
+	var d: Node = scene.get_node("Director")
+	var hud: Node = scene.get_node("HUD")
+	Engine.time_scale = 12.0
+	check(await _wait_until(func() -> bool: return d.step == d.Step.EXPLORE, 60.0), "3일차 마을로")
+	d.on_zone_entered("forest_path")
+	check(await _wait_until(func() -> bool: return hud.is_choosing(), 40.0), "선택지")
+	hud._on_choice(1)
+	check(d.step == d.Step.REPORTED and gp.get_flag("reported_ajussi") == true, "할머니에게 알린다")
+	check(not scene.get_node("Characters/Ajussi").visible, "아저씨는 사라진다")
+	d.on_zone_entered("yard")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.DUSK, 40.0), "할머니 「잘했다」 뒤 해 질 녘")
+	await _finish_scene(scene)
+
+
+func test_last_night_rescue() -> void:
+	var gp := root.get_node("GameProgress")
+	for f in ["trusted_ajussi", "found_ritual_site", "stayed_with_friend", "followed_bell"]:
+		gp.set_flag(f, true)
+	var scene: Node = await _load_scene("res://scenes/last_night.tscn")
+	var d: Node = scene.get_node("Director")
+	var house: Node = scene.get_node("House")
+	var friend: Node3D = scene.get_node("Characters/Friend")
+	Engine.time_scale = 12.0
+	check(d.ending == "rescue", "결말: 친구를 구함")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.ESCAPE, 60.0), "가족이 나가면 탈출 시작")
+	check(not house.prop("BackGate").visible, "뒷문이 열려 있다")
+	check(friend.visible and scene.get_node("Characters/Chief").visible, "당집에 친구와 이장")
+	d.on_zone_entered("shrine")
+	check(await _wait_until(func() -> bool: return friend.get_node("Hitbox").get_meta("interact_id", "") == "take_friend", 30.0), "소동 뒤 친구를 데려갈 수 있다")
+	d.on_interact("take_friend")
+	check(friend.get_node("Follow").active and gp.get_flag("rescued_friend") == true, "친구가 따라온다")
+	d.on_zone_entered("escape_fork")
+	check(gp.get_flag("saw_torch_out") == true, "갈림길에서 횃불이 꺼진다")
+	check(house.prop("DadCar").visible, "마을 입구에 아빠 차")
+	var done := [false]
+	d.finished.connect(func() -> void: done[0] = true)
+	d.on_interact("dad_car")
+	check(await _wait_until(func() -> bool: return done[0], 40.0), "「…타.」 뒤 끝")
+	check(gp.get_flag("saw_ending_rescue") == true, "결말 기록")
+	await _finish_scene(scene)
+
+
+func test_last_night_madness() -> void:
+	var gp := root.get_node("GameProgress")
+	var scene: Node = await _load_scene("res://scenes/last_night.tscn")
+	var d: Node = scene.get_node("Director")
+	Engine.time_scale = 12.0
+	check(d.ending == "madness", "결말: 미침")
+	check(await _wait_until(func() -> bool: return d.step == d.Step.DAWN, 120.0), "기다리는 밤 → 새벽")
+	check(scene.get_node("House").prop("BackGate").visible, "뒷문은 닫혀 있다")
+	var done := [false]
+	d.finished.connect(func() -> void: done[0] = true)
+	d.on_interact("sarang_door")
+	check(await _wait_until(func() -> bool: return done[0], 40.0), "사랑채는 비어 있다 → 끝")
+	await _finish_scene(scene)
+
+
+func test_last_night_revenge() -> void:
+	var gp := root.get_node("GameProgress")
+	gp.set_flag("trusted_ajussi", true)
+	gp.set_flag("gave_evidence_to_ajussi", true)
+	var scene: Node = await _load_scene("res://scenes/last_night.tscn")
+	var d: Node = scene.get_node("Director")
+	Engine.time_scale = 12.0
+	check(d.ending == "revenge", "결말: 복수")
+	var done := [false]
+	d.finished.connect(func() -> void: done[0] = true)
+	check(await _wait_until(func() -> bool: return scene.get_node("Characters/Ajussi").visible, 120.0), "새벽 마당에 그 남자")
+	check(await _wait_until(func() -> bool: return done[0], 40.0), "끝")
+	await _finish_scene(scene)
+
+
+func test_epilogues() -> void:
+	var gp := root.get_node("GameProgress")
+	for e in ["rescue", "madness", "revenge"]:
+		gp.set_flag("ending", e)
+		var scene: Node = await _load_scene("res://scenes/epilogue.tscn")
+		var d: Node = scene.get_node("Director")
+		Engine.time_scale = 12.0
+		check(d.ending == e and d.cuts.size() >= 3, "에필로그 %s: 컷 %d개" % [e, d.cuts.size()])
+		var done := [false]
+		d.finished.connect(func() -> void: done[0] = true)
+		check(await _wait_until(func() -> bool: return done[0], 80.0), "에필로그 %s 끝까지" % e)
+		if e == "rescue":
+			check(scene.get_node("House").prop("FuneralPortrait").visible, "마지막 컷: 영정 사진")
+		check(gp.get_flag("saw_epilogue_" + e) == true, "에필로그 %s 기록" % e)
+		await _finish_scene(scene)
