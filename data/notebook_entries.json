@@ -73,7 +73,9 @@
 			"text": "산에 혼자 사는 남자는 이 마을에 없다. 보거든 피해라.",
 			"source": "할머니",
 			"when": "1일차 저녁",
-			"conflicts_with": []
+			"conflicts_with": [
+				"rule_ajussi"
+			]
 		},
 		{
 			"id": "heard_grandma_guest",
@@ -103,7 +105,9 @@
 				"seen_friend_shoes",
 				"heard_grandpa_bus",
 				"seen_bus_timetable",
-				"seen_friend_bowl"
+				"seen_friend_bowl",
+				"heard_ajussi_alive",
+				"seen_friend_phone"
 			]
 		},
 		{
@@ -247,6 +251,96 @@
 			"when": "2일차",
 			"conflicts_with": [
 				"heard_mom_seoul"
+			]
+		},
+		{
+			"id": "heard_parents",
+			"kind": "들은 말",
+			"text": "「이번만 지나면 돼.」 「올해만 넘기면 끝이라고.」 「…그래. 올해만 넘기면 된다.」",
+			"source": "엄마·아빠·할머니 (문 너머)",
+			"when": "2일차 밤",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_ajussi_alive",
+			"kind": "들은 말",
+			"text": "어제 그 총각, 네 친구냐. …아직 살아 있다.",
+			"source": "아저씨",
+			"when": "3일차",
+			"conflicts_with": [
+				"heard_mom_seoul"
+			]
+		},
+		{
+			"id": "rule_ajussi",
+			"kind": "규칙",
+			"text": "밤에 당집 쪽으로는 누구도 따라가지 마. 너희 할머니 말 다 믿지 마.",
+			"source": "아저씨",
+			"when": "3일차",
+			"conflicts_with": [
+				"rule_no_such_person"
+			]
+		},
+		{
+			"id": "seen_hideout",
+			"kind": "본 것",
+			"text": "산속 움막. 낯선 가방들, 운동화 한 짝, 이름이 다른 신분증 몇 장.",
+			"source": "산속 움막",
+			"when": "3일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_ajussi_photo",
+			"kind": "들은 말",
+			"text": "…그 집 할매가 골랐다.",
+			"source": "아저씨",
+			"when": "3일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_ritual_site",
+			"kind": "본 것",
+			"text": "당집 마당에 새끼줄, 흰 천, 상을 차릴 자리. 굿 준비가 다 되어 있다.",
+			"source": "뒷산 당집",
+			"when": "3일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_friend_phone",
+			"kind": "본 것",
+			"text": "당집 마루 밑에 친구 휴대폰. 화면이 깨져 있고 배터리가 없다.",
+			"source": "뒷산 당집",
+			"when": "3일차",
+			"conflicts_with": [
+				"heard_mom_seoul"
+			]
+		},
+		{
+			"id": "heard_grandpa_twice",
+			"kind": "들은 말",
+			"text": "내가 한 번이면 됐다. 두 번은 안 된다.",
+			"source": "할아버지 (혼잣말)",
+			"when": "3일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "rule_grandma_lastnight",
+			"kind": "규칙",
+			"text": "오늘 밤은 문 잠그고, 누가 불러도 나가지 마라.",
+			"source": "할머니",
+			"when": "마지막 밤",
+			"conflicts_with": [
+				"heard_ajussi_bye"
+			]
+		},
+		{
+			"id": "heard_ajussi_bye",
+			"kind": "들은 말",
+			"text": "내일 밤. 다들 나가면, 뒷문으로 나와라.",
+			"source": "아저씨",
+			"when": "3일차",
+			"conflicts_with": [
+				"rule_grandma_lastnight"
 			]
 		}
 	]

@@ -1,5 +1,5 @@
 {
-	"_note": "모든 대사는 임시 대사다(2026-10-22 Claude가 사용자 요청으로 실제 대화처럼 다시 씀, 사용자 검토 대기). 사용자가 이 파일만 고치면 게임 속 대사가 바뀐다. speaker가 빈 문자열이면 이름 없이 표시된다. 출처: 노션 「스토리 원안」, 「프로토타입 대본 — 1일차 저녁」, 데모 엔딩(원안 추가 2026-10-17), 친구 설정(원안 추가 2026-10-22: 부모님이 안 계시고 혼자 산다). 원안 그대로인 문장: 할머니·할아버지의 \"어서 와\"와 가족의 \"네, 오랜만이에요\", 「할아버지」 「왜 그러세요, 할아버지?」, 할아버지 혼잣말, 친구의 문자 6통. 문자 시각은 임시. car_talk_*, dinner_auto_*는 순서대로 나온다(번호가 비면 거기서 끝). broadcast_*는 🟡 제안(마을 방송, 원안에 없는 장치지만 새 인물·반전 없이 마을 분위기만 더함). 2일차(breakfast_*, d2_*)는 노션 「2일차 마을 탐색 구조와 대사 풀 (제안)」 기반 🟡. dinner_chat_*, breakfast_chat_*는 식사 중 가족끼리 나누는 배경 대화(순서대로, 🟡).",
+	"_note": "모든 대사는 임시 대사다(2026-10-22 Claude가 사용자 요청으로 실제 대화처럼 다시 씀, 사용자 검토 대기). 사용자가 이 파일만 고치면 게임 속 대사가 바뀐다. speaker가 빈 문자열이면 이름 없이 표시된다. 출처: 노션 「스토리 원안」, 「프로토타입 대본 — 1일차 저녁」, 데모 엔딩(원안 추가 2026-10-17), 친구 설정(원안 추가 2026-10-22: 부모님이 안 계시고 혼자 산다). 원안 그대로인 문장: 할머니·할아버지의 \"어서 와\"와 가족의 \"네, 오랜만이에요\", 「할아버지」 「왜 그러세요, 할아버지?」, 할아버지 혼잣말, 친구의 문자 6통. 문자 시각은 임시. car_talk_*, dinner_auto_*는 순서대로 나온다(번호가 비면 거기서 끝). broadcast_*는 🟡 제안(마을 방송, 원안에 없는 장치지만 새 인물·반전 없이 마을 분위기만 더함). 2일차(breakfast_*, d2_*)는 노션 「2일차 마을 탐색 구조와 대사 풀 (제안)」 기반 🟡. dinner_chat_*, breakfast_chat_*는 식사 중 가족끼리 나누는 배경 대화(순서대로, 🟡). 2일차 밤·3일차·마지막 밤·에필로그(d2n_*, d3_*, ln_*, epi_*)는 노션 「2·3일차와 마지막 밤 장면 상세 (제안)」, 「결말 판정 로직」, 「에필로그 영상과 해설 구성」 기반 🟡. 에필로그 해설(epi_*)은 사용자가 직접 쓸 부분이라 지금은 임시.",
 	"lines": {
 		"title_opening": {
 			"speaker": "",
@@ -396,6 +396,202 @@
 		"breakfast_chat_4": {
 			"speaker": "할머니",
 			"text": "놔둬라."
+		},
+		"d2n_wake": {
+			"speaker": "",
+			"text": "…잠이 안 온다. 옆자리 이불이 그대로 깔려 있다."
+		},
+		"d2n_parents_1": {
+			"speaker": "엄마 (문 너머)",
+			"text": "이번만 지나면 돼. 이번만…"
+		},
+		"d2n_parents_2": {
+			"speaker": "아빠 (문 너머)",
+			"text": "다 잘되자고 하는 거잖아. 어머니가 그랬잖아, 올해만 넘기면 끝이라고."
+		},
+		"d2n_parents_3": {
+			"speaker": "할머니 (문 너머)",
+			"text": "…그래. 올해만 넘기면 된다."
+		},
+		"d2n_parents_4": {
+			"speaker": "할머니 (문 너머)",
+			"text": "…누구 밖에 있냐?"
+		},
+		"d2n_grandpa_door": {
+			"speaker": "",
+			"text": "…자라."
+		},
+		"title_day3": {
+			"speaker": "",
+			"text": "1월 23일, 설 다음 날"
+		},
+		"d3_morning_1": {
+			"speaker": "엄마",
+			"text": "오늘은 다들 마을 일 도와야 돼. 너는 집에 있어."
+		},
+		"d3_morning_2": {
+			"speaker": "할머니",
+			"text": "내일 밤엔 마을 잔치가 있다. 오늘은 멀리 가지 마라."
+		},
+		"d3_morning_3": {
+			"speaker": "아빠",
+			"text": "……"
+		},
+		"d3_rope_open": {
+			"speaker": "",
+			"text": "금줄이 한쪽으로 풀려 있다. 누가 지나간 것처럼."
+		},
+		"d3_ajussi_1": {
+			"speaker": "아저씨",
+			"text": "…어제 그 총각, 네 친구냐."
+		},
+		"d3_ajussi_2": {
+			"speaker": "아저씨",
+			"text": "아직 살아 있다."
+		},
+		"d3_ajussi_3": {
+			"speaker": "아저씨",
+			"text": "따라올 거면 오고. 아니면 내려가서 아무한테도 말하지 마라."
+		},
+		"d3_hideout_1": {
+			"speaker": "아저씨",
+			"text": "내 부모도 여기서 그렇게 갔다."
+		},
+		"d3_hideout_2": {
+			"speaker": "아저씨",
+			"text": "굿은 내일 밤이다. 당집."
+		},
+		"d3_hideout_rule": {
+			"speaker": "아저씨",
+			"text": "밤에 당집 쪽으로는 누구도 따라가지 마. 그리고… 너희 할머니 말 다 믿지 마."
+		},
+		"d3_tell_photo": {
+			"speaker": "나",
+			"text": "마을 끝 빈집에… 가족사진이 있었어요. 아빠, 엄마, 어린 아들."
+		},
+		"d3_ajussi_photo": {
+			"speaker": "아저씨",
+			"text": "………그 집 할매가 골랐다."
+		},
+		"d3_ajussi_bye": {
+			"speaker": "아저씨",
+			"text": "내일 밤. 다들 나가면, 뒷문으로 나와라."
+		},
+		"d3_report_grandma": {
+			"speaker": "할머니",
+			"text": "…산에서 남자를 봤다고? …잘했다. 들어가 있어라."
+		},
+		"d3_report_grandma_2": {
+			"speaker": "할머니",
+			"text": "(전화기를 든다) 이장이냐. …응. 산이다."
+		},
+		"d3_grandpa_1": {
+			"speaker": "",
+			"text": "내가 한 번이면 됐다. 두 번은 안 된다."
+		},
+		"d3_ask_grandpa": {
+			"speaker": "나",
+			"text": "무슨 말이에요, 할아버지?"
+		},
+		"title_day3_night": {
+			"speaker": "",
+			"text": "3일차 밤"
+		},
+		"title_last_night": {
+			"speaker": "",
+			"text": "1월 24일, 마지막 밤"
+		},
+		"ln_mom": {
+			"speaker": "엄마",
+			"text": "마을 잔치 갔다 올게. 금방 와. 문 꼭 잠그고 있어."
+		},
+		"ln_grandma": {
+			"speaker": "할머니",
+			"text": "오늘 밤은 문 잠그고, 누가 불러도 나가지 마라."
+		},
+		"ln_dad": {
+			"speaker": "아빠",
+			"text": "…………"
+		},
+		"ln_ajussi_noise": {
+			"speaker": "",
+			"text": "산 반대편에서 누가 소리를 지른다. 사람들이 그쪽으로 몰려간다."
+		},
+		"ln_friend_found": {
+			"speaker": "친구",
+			"text": "…너야? 너 맞지? 여기 어디야…"
+		},
+		"ln_friend_run": {
+			"speaker": "친구",
+			"text": "다리에 힘이 안 들어가… 잡아 줘."
+		},
+		"ln_torch_out": {
+			"speaker": "",
+			"text": "갈림길에서 바람이 분다. 왼쪽 길의 횃불만 꺼진다."
+		},
+		"ln_dad_car": {
+			"speaker": "아빠",
+			"text": "…타."
+		},
+		"ln_bell_near": {
+			"speaker": "",
+			"text": "방울 소리가 대문 앞까지 왔다가, 멀어진다."
+		},
+		"ln_friend_voice": {
+			"speaker": "친구 (사랑채)",
+			"text": "야… 나야. 문 좀 열어 줘. 추워."
+		},
+		"ln_sarang_empty": {
+			"speaker": "",
+			"text": "사랑채는 비어 있다. 이불만 두 채 깔려 있다."
+		},
+		"ln_ajussi_yard": {
+			"speaker": "",
+			"text": "새벽. 마당에 그 남자가 서 있다. 안방 쪽을 보고 있다."
+		},
+		"epi_rescue_1": {
+			"speaker": "나 (해설)",
+			"text": "그 뒤로 우리 가족은 그 설에 대해 한 번도 말하지 않았다."
+		},
+		"epi_rescue_2": {
+			"speaker": "나 (해설)",
+			"text": "그 사람이 어떻게 됐는지는 모른다. 산으로 돌아가는 뒷모습이 마지막이었다."
+		},
+		"epi_rescue_3": {
+			"speaker": "나 (해설)",
+			"text": "몇 달 뒤, 부모님 집에서 오래된 사진 한 장을 찾았다. 그때까지만 해도 귀신 같은 건 없다고 생각했다."
+		},
+		"epi_rescue_4": {
+			"speaker": "",
+			"text": "…"
+		},
+		"epi_rescue_5": {
+			"speaker": "나 (해설)",
+			"text": "할아버지는 내가 태어나던 해에 돌아가셨다. 나 대신."
+		},
+		"epi_madness_1": {
+			"speaker": "나 (해설)",
+			"text": "다음 해 설에도 우리는 할머니 댁에 갔다. 아무 일도 없었다."
+		},
+		"epi_madness_2": {
+			"speaker": "나 (해설)",
+			"text": "이번에도 친구가 같이 와 줬다. 혼자 사는 애라서, 같이 와 줘서 다행이었다."
+		},
+		"epi_madness_3": {
+			"speaker": "",
+			"text": "…"
+		},
+		"epi_revenge_1": {
+			"speaker": "나 (해설)",
+			"text": "그날 밤 무슨 일이 있었는지, 나는 보지 못했다."
+		},
+		"epi_revenge_2": {
+			"speaker": "나 (해설)",
+			"text": "다음 날 아침, 마을 입구에 경찰차 불빛이 있었다. 사진 한 장 이야기를 꺼낸 건 나였다."
+		},
+		"epi_revenge_3": {
+			"speaker": "",
+			"text": "…"
 		}
 	},
 	"ui": {
@@ -465,7 +661,26 @@
 		"settings_style": "화면 스타일",
 		"settings_quality": "품질",
 		"settings_qualities": "높음,낮음 (빠름)",
-		"settings_fps": "FPS 표시"
+		"settings_fps": "FPS 표시",
+		"prompt_listen": "문 앞에서 듣기",
+		"prompt_cross_rope": "금줄 넘기",
+		"prompt_take_friend": "친구 데리고 나가기",
+		"prompt_open_door": "문 열기",
+		"prompt_get_in": "차에 타기",
+		"objective_sleep": "사랑채로 돌아가 자기",
+		"objective_mountain": "산 입구 가 보기",
+		"objective_home_d3": "집으로 돌아가기",
+		"objective_backdoor": "부엌 뒷문으로 나가 당집으로",
+		"objective_escape": "친구를 데리고 마을 입구로",
+		"objective_wait": "집에서 기다리기",
+		"choice_follow_ajussi": "따라간다",
+		"choice_report_ajussi": "도망쳐서 할머니에게 알린다",
+		"choice_tell_photo": "빈집 가족사진 이야기를 꺼낸다",
+		"choice_keep_photo": "말하지 않는다",
+		"end_rescue": "결말 — 친구를 구했다",
+		"end_madness": "결말 — 아무 일도 없었다",
+		"end_revenge": "결말 — 새벽의 마당",
+		"end_game": "끝까지 해 주셔서 고맙습니다."
 	},
 	"phone_messages": [
 		{

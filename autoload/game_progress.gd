@@ -73,6 +73,32 @@ func add_count(key: String, amount: int = 1) -> int:
 	return value
 
 
+# ---------- 결말 판정 (노션 「결말 판정 로직 (제안)」) ----------
+# 마지막 밤이 시작될 때 한 번만 계산한다.
+
+# 할아버지 경고를 따른 횟수 (당집 확인은 해피 조건에 따로 들어가므로 세지 않는다)
+#   「그 애를 혼자 재우면 안 되는데」 → 1일차 밤 친구와 같은 방(stayed_with_friend, 지금은 늘 그렇다)
+#   「방울 소리 나면 따라가 봐야지」 → followed_bell
+#   (빈집 쪽을 보고 서 있는 할아버지) → entered_empty_house
+func grandpa_warnings_followed() -> int:
+	var n := 0
+	for key in ["stayed_with_friend", "followed_bell", "entered_empty_house"]:
+		if get_flag(key, false) == true:
+			n += 1
+	return n
+
+
+func decide_ending() -> String:
+	var trusted: bool = get_flag("trusted_ajussi", false) == true
+	if get_flag("reported_ajussi", false) == true:
+		return "madness"   # 아저씨를 알린 것은 확실한 배신이라 해피를 닫는다
+	if trusted and get_flag("found_ritual_site", false) == true and grandpa_warnings_followed() >= 2:
+		return "rescue"
+	if trusted and get_flag("gave_evidence_to_ajussi", false) == true:
+		return "revenge"
+	return "madness"
+
+
 # ---------- 하루 끝 ----------
 
 # 하루가 끝날 때만 저장한다

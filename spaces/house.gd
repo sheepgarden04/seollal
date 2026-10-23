@@ -103,11 +103,12 @@ func apply_preset_blend(a: String, b: String, t: float) -> bool:
 
 
 # 그날 쓰는 조사 대상을 켠다 (2일차 물건은 1일차에 조사 안내가 뜨지 않게 꺼 두었다)
-func activate_day(day: int) -> void:
+func activate_day(day: Variant) -> void:
+	var tag := str(day)
 	for body in $Props.get_children():
 		if not body.has_meta("day_interact_id"):
 			continue
-		var on := int(body.get_meta("day")) == day
+		var on := str(body.get_meta("day")) == tag
 		if on:
 			body.set_meta("interact_id", body.get_meta("day_interact_id"))
 			body.set_meta("interact_label_id", body.get_meta("day_label_id"))
@@ -117,7 +118,7 @@ func activate_day(day: int) -> void:
 			if body.has_meta("interact_label_id"):
 				body.remove_meta("interact_label_id")
 		if body.has_meta("only_day"):
-			body.visible = int(body.get_meta("only_day")) == day
+			body.visible = str(body.get_meta("only_day")) == tag
 			for child in body.get_children():
 				if child is CollisionShape3D:
 					child.set_deferred("disabled", not body.visible)
@@ -151,6 +152,53 @@ func zones() -> Array:
 
 func prop(prop_name: String) -> Node3D:
 	return $Props.get_node(prop_name) as Node3D
+
+
+# 부엌 뒷문 밖 사립문 (마지막 밤에만 연다)
+func set_back_gate(open: bool) -> void:
+	var gate := prop("BackGate")
+	gate.visible = not open
+	for child in gate.get_children():
+		if child is CollisionShape3D:
+			child.set_deferred("disabled", open)
+
+
+# 산 입구 금줄 (3일차부터 넘을 수 있다)
+func set_rope_open(open: bool) -> void:
+	var block := get_node_or_null("Geometry/Village/MountainEntrance/RopeBlock")
+	if block:
+		for body in block.get_children():
+			for shape in body.get_children():
+				if shape is CollisionShape3D:
+					shape.set_deferred("disabled", open)
+	var rope := get_node_or_null("Geometry/Village/MountainEntrance/Rope") as Node3D
+	if rope:
+		rope.visible = not open
+
+
+# 당집 횃불 (마지막 밤)
+func set_torches(on: bool) -> void:
+	for flame in get_tree().get_nodes_in_group("torch_flames"):
+		if not is_ancestor_of(flame):
+			continue
+		var mi := flame as MeshInstance3D
+		var lit := StandardMaterial3D.new()
+		lit.albedo_color = Color(1.0, 0.55, 0.2)
+		lit.emission_enabled = true
+		lit.emission = Color(1.0, 0.5, 0.15)
+		lit.emission_energy_multiplier = 3.0 if on else 0.0
+		mi.material_override = lit if on else null
+		var light := mi.get_node_or_null("TorchLight") as OmniLight3D
+		if on and light == null:
+			light = OmniLight3D.new()
+			light.name = "TorchLight"
+			light.light_color = Color(1.0, 0.55, 0.25)
+			light.light_energy = 1.4
+			light.omni_range = 7.0
+			light.set_script(load("res://spaces/fire_light.gd"))
+			mi.add_child(light)
+		if light:
+			light.visible = on
 
 
 func open_gate() -> void:

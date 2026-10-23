@@ -358,6 +358,22 @@ func _build_house() -> Node3D:
 		["Lane_Chief", Vector3(-38.0, 0, 42.0), Vector3(-47.5, 0, 38.0)],      # 빈집에서 나오는 길목
 		["Mountain_Man", Vector3(-38.5, 0, -5.0), Vector3(-38.5, 0, 10.0)],    # 금줄 너머 산길 위
 		["Day2_Start", Vector3(9.0, 0, 3.0), Vector3(9.0, 0, 10.0)],
+		# 2일차 밤 · 3일차 · 마지막 밤 (🟡 노션 「2·3일차와 마지막 밤 장면 상세」)
+		["Sarang_Door_In", Vector3(14.6, 0, 8.0), Vector3(17.0, 0, 8.0)],
+		["Forest_Ajussi", Vector3(-38.5, 0, -8.0), Vector3(-38.5, 0, 2.0)],
+		["Hideout_Ajussi", Vector3(-43.5, 0, -19.0), Vector3(-39.0, 0, -19.0)],
+		["Hideout_Player", Vector3(-40.5, 0, -19.0), Vector3(-44.0, 0, -20.5)],
+		["Shrine_Entry", Vector3(-38.5, 0, -26.0), Vector3(-31.0, 0, -28.0)],
+		["Ritual_Friend", Vector3(-31.0, 0, -28.0), Vector3(-31.0, 0, -22.0)],
+		["Ritual_V1", Vector3(-33.5, 0, -25.0), Vector3(-31.0, 0, -29.0)],
+		["Ritual_V2", Vector3(-31.0, 0, -24.4), Vector3(-31.0, 0, -29.0)],
+		["Ritual_V3", Vector3(-28.5, 0, -25.0), Vector3(-31.0, 0, -29.0)],
+		["Ritual_V4", Vector3(-34.5, 0, -27.0), Vector3(-31.0, 0, -29.0)],
+		["Ritual_Chief", Vector3(-31.0, 0, -30.6), Vector3(-31.0, 0, -24.0)],
+		["Escape_Fork", Vector3(-38.5, 0, -2.0), Vector3(-38.5, 0, 10.0)],
+		["Entrance_Player", Vector3(20.5, 0, 92.0), Vector3(19.5, 0, 96.0)],
+		["Yard_Ajussi", Vector3(6.5, 0, 4.5), Vector3(2.0, 0, -1.0)],
+		["Last_Player", Vector3(7.0, 0, -0.6), Vector3(9.0, 0, 10.0)],
 		# 🟡 말없이 쳐다보는 마을 사람들 (골목 끝 안길, 옆집 담 너머, 마을회관 앞)
 		["Watch_AlleyEnd", Vector3(8.6, 0, 42.2), Vector3(9.0, 0, 20.0)],
 		["Watch_Wall", Vector3(19.0, 0, 37.6), Vector3(9.0, 0, 42.0)],
@@ -385,6 +401,11 @@ func _build_house() -> Node3D:
 	_zone(zones, root, "empty_house", Vector3(-53, 0, 24), Vector3(-42, 2, 39))
 	_zone(zones, root, "mountain_rope", Vector3(-41, 0, 2), Vector3(-36, 2, 6))
 	_zone(zones, root, "village_entrance", Vector3(14, 0, 96), Vector3(26, 2, 106))
+	_zone(zones, root, "forest_path", Vector3(-41, 0, -12), Vector3(-36, 2, -4))
+	_zone(zones, root, "hideout", Vector3(-47, 0, -23), Vector3(-41, 2, -16))
+	_zone(zones, root, "shrine", Vector3(-37, 0, -34), Vector3(-24, 2, -22))
+	_zone(zones, root, "sarang", Vector3(14.1, 0, 6.1), Vector3(17.8, 2, 9.9))
+	_zone(zones, root, "escape_fork", Vector3(-41, 0, -4), Vector3(-36, 2, 1))
 
 	var audio := Node3D.new()
 	audio.name = "Audio"
@@ -529,7 +550,9 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 
 	# 담장: 집 둘레 (대문 x 8~10)
 	_wall_x(geo, owner_node, "FenceNorth", -6, -3, 18, fence, FENCE_H)
-	_wall_z(geo, owner_node, "FenceWest", -3, -6, 12, fence, FENCE_H)
+	# 서쪽 담: 부엌 뒷문 앞에 작은 뒷문(사립문)이 있다. 평소엔 닫혀 있고 마지막 밤에만 열 수 있다.
+	_wall_z(geo, owner_node, "FenceWestA", -3, -6, 3.3, fence, FENCE_H)
+	_wall_z(geo, owner_node, "FenceWestB", -3, 4.7, 12, fence, FENCE_H)
 	_wall_z(geo, owner_node, "FenceEast", 18, -6, 12, fence, FENCE_H)
 	_wall_x(geo, owner_node, "FenceSouthA", 12, -3, 8, fence, FENCE_H)
 	_wall_x(geo, owner_node, "FenceSouthB", 12, 10, 18, fence, FENCE_H)
@@ -641,16 +664,78 @@ func _build_props(props: Node3D, owner_node: Node) -> void:
 	for k in 3:
 		_cylinder(props, owner_node, "BackJar%d" % k, Vector3(-2.3 + k * 0.45, 0, 7.6 + (k % 2) * 0.35), 0.22 - k * 0.03, 0.5 - k * 0.07, jang, 0.15)
 	# 2일차 아침: 친구 자리(Seat_Friend 앞)에도 떡국 그릇이 놓여 있다
-	_day_interactable(props, owner_node, "FriendBowl", "friend_bowl", "prompt_look", Vector3(6.43, 0.4, -1.68), Vector3(0.2, 0.08, 0.2), Color(0, 0, 0, 0), Vector3(0.5, 0.4, 0.5), 2)
-	_day_interactable(props, owner_node, "FriendShoes", "friend_shoes", "prompt_look", Vector3(13.55, 0.06, 8.0), Vector3(0.3, 0.12, 0.35), Color(0.85, 0.85, 0.88), Vector3(0.9, 0.8, 0.9), 0)
-	_day_interactable(props, owner_node, "DrinkPack", "drink_pack", "prompt_look", Vector3(9.7, 0.06, 33.0), Vector3(0.07, 0.12, 0.05), Color(0.95, 0.85, 0.3), Vector3(0.8, 0.8, 0.8), 2)
-	_day_interactable(props, owner_node, "StoreDoor", "store_owner", "prompt_ask", Vector3(10.35, 1.1, 33.5), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(0.5, 2.2, 1.6), 2)
-	_day_interactable(props, owner_node, "HallDoor", "hall_door", "prompt_knock", Vector3(30.0, 1.1, 46.75), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(1.8, 2.2, 0.5), 2)
-	_day_interactable(props, owner_node, "MountainRope", "rope", "prompt_look", Vector3(-38.5, 1.4, 2.0), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(4.0, 1.4, 0.6), 2)
-	_day_interactable(props, owner_node, "BusSign", "bus_sign", "prompt_look", Vector3(17.2, 2.2, 102.6), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(0.9, 1.0, 0.6), 2)
-	_day_interactable(props, owner_node, "EmptyPhoto", "empty_photo", "prompt_look", Vector3(-49.5, 1.5, 29.3), Vector3(0.5, 0.4, 0.04), Color(0.3, 0.27, 0.22), Vector3(0.9, 0.9, 0.5), 2)
-	_day_interactable(props, owner_node, "EmptyTalisman", "empty_talisman", "prompt_look", Vector3(-47.5, 2.1, 29.3), Vector3(0.12, 0.35, 0.02), Color(0.85, 0.75, 0.35), Vector3(0.7, 0.8, 0.5), 2)
-	_day_interactable(props, owner_node, "EmptyMarks", "empty_marks", "prompt_look", Vector3(-45.2, 1.0, 29.3), Vector3(0.14, 1.3, 0.04), Color(0.4, 0.3, 0.2), Vector3(0.7, 1.6, 0.5), 2)
+	_day_interactable(props, owner_node, "FriendBowl", "friend_bowl", "prompt_look", Vector3(6.43, 0.4, -1.68), Vector3(0.2, 0.08, 0.2), Color(0, 0, 0, 0), Vector3(0.5, 0.4, 0.5), "2", true)
+	_day_interactable(props, owner_node, "FriendShoes", "friend_shoes", "prompt_look", Vector3(13.55, 0.06, 8.0), Vector3(0.3, 0.12, 0.35), Color(0.85, 0.85, 0.88), Vector3(0.9, 0.8, 0.9), "2", false)
+	_day_interactable(props, owner_node, "DrinkPack", "drink_pack", "prompt_look", Vector3(9.7, 0.06, 33.0), Vector3(0.07, 0.12, 0.05), Color(0.95, 0.85, 0.3), Vector3(0.8, 0.8, 0.8), "2", true)
+	_day_interactable(props, owner_node, "StoreDoor", "store_owner", "prompt_ask", Vector3(10.35, 1.1, 33.5), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(0.5, 2.2, 1.6), "2", true)
+	_day_interactable(props, owner_node, "HallDoor", "hall_door", "prompt_knock", Vector3(30.0, 1.1, 46.75), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(1.8, 2.2, 0.5), "2", true)
+	_day_interactable(props, owner_node, "MountainRope", "rope", "prompt_look", Vector3(-38.5, 1.4, 2.0), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(4.0, 1.4, 0.6), "2", true)
+	_day_interactable(props, owner_node, "BusSign", "bus_sign", "prompt_look", Vector3(17.2, 2.2, 102.6), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(0.9, 1.0, 0.6), "2", true)
+	_day_interactable(props, owner_node, "EmptyPhoto", "empty_photo", "prompt_look", Vector3(-49.5, 1.5, 29.3), Vector3(0.5, 0.4, 0.04), Color(0.3, 0.27, 0.22), Vector3(0.9, 0.9, 0.5), "2", true)
+	_day_interactable(props, owner_node, "EmptyTalisman", "empty_talisman", "prompt_look", Vector3(-47.5, 2.1, 29.3), Vector3(0.12, 0.35, 0.02), Color(0.85, 0.75, 0.35), Vector3(0.7, 0.8, 0.5), "2", true)
+	_day_interactable(props, owner_node, "EmptyMarks", "empty_marks", "prompt_look", Vector3(-45.2, 1.0, 29.3), Vector3(0.14, 1.3, 0.04), Color(0.4, 0.3, 0.2), Vector3(0.7, 1.6, 0.5), "2", true)
+
+	# 뒷문 (사립문): house.set_back_gate(true)로 연다
+	var back_gate := StaticBody3D.new()
+	back_gate.name = "BackGate"
+	back_gate.position = Vector3(-3.0, 0.9, 4.0)
+	_add(props, back_gate, owner_node)
+	var bg_mesh := MeshInstance3D.new()
+	var bg_box := BoxMesh.new()
+	bg_box.size = Vector3(0.1, 1.8, 1.4)
+	bg_mesh.mesh = bg_box
+	bg_mesh.material_override = _tmat("wood", Color(0.5, 0.42, 0.35), 0.8)
+	_add(back_gate, bg_mesh, owner_node)
+	var bg_shape := CollisionShape3D.new()
+	var bg_col := BoxShape3D.new()
+	bg_col.size = bg_box.size
+	bg_shape.shape = bg_col
+	_add(back_gate, bg_shape, owner_node)
+
+	# 2일차 밤 · 3일차 · 마지막 밤에만 조사하는 것들
+	_day_interactable(props, owner_node, "ListenDoor", "listen_door", "prompt_listen", Vector3(1.9, 1.1, 0.35), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(1.0, 2.0, 0.5), "2n", true)
+	_day_interactable(props, owner_node, "HideoutItems", "hideout_items", "prompt_look", Vector3(-45.0, 0.4, -21.4), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(2.6, 1.0, 1.0), "3", true)
+	_day_interactable(props, owner_node, "RitualSite", "ritual_site", "prompt_look", Vector3(-31.0, 0.4, -28.0), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(2.4, 0.8, 1.4), "3", true)
+	_day_interactable(props, owner_node, "FriendPhone", "friend_phone", "prompt_look", Vector3(-29.4, 0.47, -29.6), Vector3(0.07, 0.015, 0.13), Color(0.12, 0.12, 0.14), Vector3(0.7, 0.6, 0.7), "3", true)
+	_day_interactable(props, owner_node, "SarangKnock", "sarang_door", "prompt_open_door", Vector3(13.85, 1.1, 8.0), Vector3(0.05, 0.05, 0.05), Color(0, 0, 0, 0), Vector3(0.6, 2.0, 1.2), "4", true)
+	# 아빠 차: 마지막 밤, 마을 입구 장승 앞에서 기다린다
+	var car := _day_interactable(props, owner_node, "DadCar", "dad_car", "prompt_get_in", Vector3(19.0, 0.75, 96.0), Vector3(1.75, 0.8, 4.3), Color(0.55, 0.56, 0.6), Vector3(2.0, 1.6, 4.6), "4", true)
+	_solid(car, owner_node, "Cabin", Vector3(-0.8, 0.4, -1.3), Vector3(0.8, 1.05, 1.0), _mat(Color(0.15, 0.17, 0.2)), false)
+	for wx in [-0.85, 0.85]:
+		for wz in [-1.4, 1.4]:
+			var wheel := _cylinder(car, owner_node, "Wheel%s%s" % [wx, wz], Vector3(wx, -0.75, wz), 0.33, 0.22, _mat(Color(0.05, 0.05, 0.05)))
+			wheel.rotation_degrees.z = 90.0
+			wheel.position.y = -0.42
+	var head := SpotLight3D.new()
+	head.name = "Headlights"
+	head.position = Vector3(0, 0.0, 2.2)
+	head.rotation_degrees = Vector3(-8, 180, 0)
+	head.spot_range = 22.0
+	head.spot_angle = 35.0
+	head.light_energy = 2.5
+	head.light_color = Color(1.0, 0.95, 0.85)
+	_add(car, head, owner_node)
+	# 에필로그: 대청 벽의 영정 사진 (평소에는 없다)
+	var portrait := Node3D.new()
+	portrait.name = "FuneralPortrait"
+	portrait.position = Vector3(5.6, 1.7, -3.9)
+	portrait.visible = false
+	_add(props, portrait, owner_node)
+	_solid(portrait, owner_node, "Frame", Vector3(-0.28, -0.36, -0.02), Vector3(0.28, 0.36, 0.02), _mat(Color(0.08, 0.06, 0.05)), false)
+	var photo := MeshInstance3D.new()
+	photo.name = "Photo"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.44, 0.6)
+	photo.mesh = quad
+	photo.position = Vector3(0, 0, 0.025)
+	var photo_mat := StandardMaterial3D.new()
+	photo_mat.albedo_color = Color(0.35, 0.35, 0.35)
+	if ResourceLoader.exists("res://art/props/grandpa_portrait.png"):
+		photo_mat.albedo_texture = load("res://art/props/grandpa_portrait.png")
+		photo_mat.albedo_color = Color(1, 1, 1)
+	photo.material_override = photo_mat
+	_add(portrait, photo, owner_node)
+	_solid(portrait, owner_node, "Ribbon", Vector3(-0.29, 0.22, 0.026), Vector3(0.29, 0.26, 0.03), _mat(Color(0.02, 0.02, 0.02)), false)
 
 	# 담장 틈: 지나갈 수는 없고 들여다볼 수만 있다
 	_interactable(props, owner_node, "WallGap", "wall_gap", "prompt_wall_gap", Vector3(7.5, 1.2, 23.82), Vector3(0.2, 2.4, 0.25), Color(0, 0, 0, 0))
@@ -1283,22 +1368,24 @@ func _interactable(parent: Node, owner_node: Node, node_name: String, interact_i
 	return body
 
 
-# day일에만 조사할 수 있는 물건. 평소에는 메타가 day_interact_id로만 있어 조사 안내가 뜨지 않는다.
-# hidden_day가 0이면 늘 보이고, 2면 2일차에만 보인다 (house.activate_day가 켠다).
-func _day_interactable(parent: Node, owner_node: Node, node_name: String, interact_id: String, label_id: String, pos: Vector3, size: Vector3, color: Color, collision_size: Vector3, only_day: int) -> void:
+# 그날에만 조사할 수 있는 물건. 평소에는 메타가 day_interact_id로만 있어 조사 안내가 뜨지 않는다.
+# day_tag: "2"(2일차), "2n"(2일차 밤), "3", "4"(마지막 밤) … house.activate_day(tag)가 켠다.
+# hidden이면 그날에만 보이고 부딪힌다.
+func _day_interactable(parent: Node, owner_node: Node, node_name: String, interact_id: String, label_id: String, pos: Vector3, size: Vector3, color: Color, collision_size: Vector3, day_tag: String, hidden: bool) -> StaticBody3D:
 	var body := _interactable(parent, owner_node, node_name, interact_id, label_id, pos, size, color, collision_size)
 	body.remove_meta("interact_id")
 	body.remove_meta("interact_label_id")
 	body.set_meta("day_interact_id", interact_id)
 	body.set_meta("day_label_id", label_id)
-	body.set_meta("day", 2)
-	if only_day > 0:
-		body.set_meta("only_day", only_day)
+	body.set_meta("day", day_tag)
+	if hidden:
+		body.set_meta("only_day", day_tag)
 		body.visible = false
 		for child in body.get_children():
 			if child is CollisionShape3D:
 				child.disabled = true
 	body.add_to_group("day_props", true)
+	return body
 
 
 # -Z(앞쪽)가 target을 향하게 하는 y 회전(도)
@@ -1718,12 +1805,8 @@ func _build_village(geo: Node3D, owner_node: Node) -> void:
 		var px := -40.2 + i * 0.75
 		_solid(mountain_gate, owner_node, "RopePaper%d" % i, Vector3(px - 0.05, 1.12, 1.98), Vector3(px + 0.05, 1.45, 2.02), paper_strip, false)
 	_invisible_wall(mountain_gate, owner_node, "RopeBlock", Vector3(-41, 0, 1.4), Vector3(-36, 3, 1.8))
-	# 뒷산 당집 (멀리 보이는 실루엣, 아직 갈 수 없다)
-	var shrine := Node3D.new()
-	shrine.name = "Shrine"
-	_add(village, shrine, owner_node)
-	_solid(shrine, owner_node, "ShrineBody", Vector3(-33, 9, -44), Vector3(-29, 11.2, -41), _mat(Color(0.25, 0.2, 0.18)), false)
-	_roof(shrine, owner_node, "ShrineRoof", Vector2(-33.6, -44.6), Vector2(-28.4, -40.4), 11.2, 1.0, _tmat("roof_tile", Color(0.6, 0.6, 0.62), 3.0), true)
+	# 금줄 너머 숲길, 아저씨의 움막, 뒷산 당집 (3일차·마지막 밤)
+	_build_forest(village, owner_node, rope, paper_strip)
 
 	# 논 (눈 덮인 그루터기, 논둑) — 개울 북쪽 한 줄, 남쪽 세 줄
 	var paddy := _tmat("paddy", Color(0.95, 0.95, 0.97), 3.0)
@@ -1776,6 +1859,8 @@ func _build_village(geo: Node3D, owner_node: Node) -> void:
 		var pz := rng.randf_range(-33, -8)
 		if px > -6 and px < 20 and pz > -8:
 			continue
+		if px > -50 and px < -20 and pz < -6:
+			continue   # 숲길·움막·당집 자리는 따로 심는다
 		_pine(village, owner_node, "Pine%d" % i, Vector3(px, 0, pz), rng.randf_range(5, 9))
 	for p in [Vector3(-14, 0, 22), Vector3(-29, 0, 23), Vector3(13, 0, 22), Vector3(46, 0, 21), Vector3(-46, 0, 21),
 			Vector3(2, 0, 60), Vector3(-30, 0, 60), Vector3(38, 0, 61), Vector3(60, 0, 50), Vector3(-50, 0, 50), Vector3(25, 0, 22)]:
@@ -1812,8 +1897,80 @@ func _build_village(geo: Node3D, owner_node: Node) -> void:
 	# 마을 경계 (보이지 않는 벽)
 	_invisible_wall(village, owner_node, "BoundW", Vector3(-58.5, 0, -34), Vector3(-58, 4, 114))
 	_invisible_wall(village, owner_node, "BoundE", Vector3(72, 0, -34), Vector3(72.5, 4, 114))
-	_invisible_wall(village, owner_node, "BoundN", Vector3(-58, 0, -12), Vector3(72, 4, -11.5))
+	# 북쪽 경계: 금줄 너머 숲(x -48~-22)만 더 들어갈 수 있다
+	_invisible_wall(village, owner_node, "BoundN_W", Vector3(-58, 0, -12), Vector3(-48, 4, -11.5))
+	_invisible_wall(village, owner_node, "BoundN_E", Vector3(-22, 0, -12), Vector3(72, 4, -11.5))
+	_invisible_wall(village, owner_node, "BoundForestW", Vector3(-48.5, 0, -36), Vector3(-48, 4, -11.5))
+	_invisible_wall(village, owner_node, "BoundForestE", Vector3(-22, 0, -36), Vector3(-21.5, 4, -11.5))
+	_invisible_wall(village, owner_node, "BoundForestN", Vector3(-48, 0, -36.5), Vector3(-22, 4, -36))
 	_invisible_wall(village, owner_node, "BoundS", Vector3(-58, 0, 110), Vector3(72, 4, 110.5))
+
+
+# 금줄 너머: 숲길(x -40~-37) → 왼쪽 움막(아저씨) / 끝에 당집 공터. 소나무가 빽빽하다.
+func _build_forest(village: Node, owner_node: Node, rope: Material, paper_strip: Material) -> void:
+	var forest := Node3D.new()
+	forest.name = "Forest"
+	_add(village, forest, owner_node)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1984
+	_solid(forest, owner_node, "ForestPath", Vector3(-40, 0.0, -30), Vector3(-37, 0.03, -6), _tmat("road", Color(0.55, 0.5, 0.45), 3.0), false)
+	_solid(forest, owner_node, "HideoutTrail", Vector3(-44, 0.0, -20), Vector3(-40, 0.03, -18), _tmat("road", Color(0.55, 0.5, 0.45), 3.0), false)
+	# 빽빽한 솔숲 (길과 공터는 비운다)
+	for i in 70:
+		var px := rng.randf_range(-48, -22)
+		var pz := rng.randf_range(-35, -7)
+		if px > -41.5 and px < -35.5:
+			continue
+		if px > -47 and px < -40 and pz > -23 and pz < -15:
+			continue   # 움막
+		if px > -37 and px < -24 and pz > -34 and pz < -23:
+			continue   # 당집 공터
+		_pine(forest, owner_node, "ForestPine%d" % i, Vector3(px, 0, pz), rng.randf_range(6, 10))
+	# 아저씨의 움막 (나무 벽 + 짚 지붕)
+	var hut := Node3D.new()
+	hut.name = "Hideout"
+	_add(forest, hut, owner_node)
+	var plank := _tmat("wood", Color(0.45, 0.4, 0.36), 1.0)
+	_solid(hut, owner_node, "Back", Vector3(-46.5, 0, -22.2), Vector3(-42.5, 1.9, -22.0), plank)
+	_solid(hut, owner_node, "West", Vector3(-46.7, 0, -22.2), Vector3(-46.5, 1.9, -18.5), plank)
+	_solid(hut, owner_node, "East", Vector3(-42.5, 0, -22.2), Vector3(-42.3, 1.9, -20.2), plank)
+	_roof(hut, owner_node, "Thatch", Vector2(-47.2, -22.8), Vector2(-41.8, -17.8), 1.9, 1.1, _tmat("paddy", Color(0.55, 0.45, 0.32), 1.5), true, 4.0)
+	for k in 4:
+		_solid(hut, owner_node, "Bag%d" % k, Vector3(-46.2 + k * 0.5, 0, -21.9), Vector3(-45.8 + k * 0.5, 0.35 + (k % 2) * 0.1, -21.55), _mat([Color(0.2, 0.25, 0.35), Color(0.4, 0.2, 0.15), Color(0.15, 0.15, 0.15), Color(0.3, 0.35, 0.25)][k]), false)
+	_solid(hut, owner_node, "Shoe", Vector3(-44.0, 0, -21.0), Vector3(-43.7, 0.1, -20.7), _mat(Color(0.85, 0.85, 0.88)), false)
+	_solid(hut, owner_node, "Fire", Vector3(-44.6, 0, -19.4), Vector3(-44.0, 0.08, -18.8), _mat(Color(0.12, 0.1, 0.09)), false)
+	# 뒷산 당집: 공터 한가운데, 새끼줄을 두른 마당
+	var shrine := Node3D.new()
+	shrine.name = "Shrine"
+	_add(forest, shrine, owner_node)
+	var old_wood := _tmat("wood", Color(0.35, 0.28, 0.24), 1.0)
+	_solid(shrine, owner_node, "Base", Vector3(-33.4, 0, -33.2), Vector3(-28.6, 0.45, -29.8), _tmat("stone_wall", Color(0.6, 0.6, 0.6), 1.0))
+	_solid(shrine, owner_node, "Body", Vector3(-33, 0.45, -33), Vector3(-29, 2.6, -30.2), old_wood)
+	_solid(shrine, owner_node, "Door", Vector3(-31.6, 0.6, -30.18), Vector3(-30.4, 2.3, -30.12), _tmat("paper_door", Color(0.7, 0.65, 0.6), 0.8), false)
+	_roof(shrine, owner_node, "Roof", Vector2(-33.8, -33.8), Vector2(-28.2, -29.4), 2.6, 1.2, _tmat("roof_tile", Color(0.6, 0.6, 0.62), 3.0), true)
+	# 새끼줄과 흰 천 (굿 준비)
+	var corners := [Vector3(-35.5, 0, -29), Vector3(-26.5, 0, -29), Vector3(-26.5, 0, -24.5), Vector3(-35.5, 0, -24.5)]
+	for k in 4:
+		_cylinder(shrine, owner_node, "RopePost%d" % k, corners[k], 0.07, 1.3, old_wood)
+		var a: Vector3 = corners[k] + Vector3(0, 1.2, 0)
+		var b: Vector3 = corners[(k + 1) % 4] + Vector3(0, 1.2, 0)
+		_strand(shrine, owner_node, "Saekki%d" % k, a, b, 0.04, rope)
+		for j in 5:
+			var t := (j + 0.5) / 5.0
+			var pp: Vector3 = a.lerp(b, t)
+			_solid(shrine, owner_node, "Paper%d_%d" % [k, j], pp + Vector3(-0.04, -0.3, -0.04), pp + Vector3(0.04, 0, 0.04), paper_strip, false)
+	var white := _mat(Color(0.92, 0.92, 0.9))
+	_solid(shrine, owner_node, "ClothL", Vector3(-34.2, 0.2, -29.9), Vector3(-34.1, 2.4, -29.1), white, false)
+	_solid(shrine, owner_node, "ClothR", Vector3(-27.9, 0.2, -29.9), Vector3(-27.8, 2.4, -29.1), white, false)
+	_solid(shrine, owner_node, "AltarSpot", Vector3(-32, 0, -28.6), Vector3(-30, 0.05, -27.4), _mat(Color(0.3, 0.12, 0.1)), false)
+	# 횃불 (마지막 밤에만 켠다: house.set_torches)
+	for k in 6:
+		var ang := TAU * k / 6.0
+		var tp := Vector3(-31 + cos(ang) * 4.2, 0, -27 + sin(ang) * 3.2)
+		var torch := _cylinder(shrine, owner_node, "TorchPost%d" % k, tp, 0.05, 1.8, old_wood)
+		torch.add_to_group("torch_posts", true)
+		var flame := _cylinder(shrine, owner_node, "TorchFlame%d" % k, tp + Vector3(0, 1.8, 0), 0.1, 0.3, _mat(Color(0.2, 0.1, 0.05)), 0.02)
+		flame.add_to_group("torch_flames", true)
 
 
 func _cull_small(node: Node) -> void:
