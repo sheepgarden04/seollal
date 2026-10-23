@@ -1112,8 +1112,11 @@ func test_last_night_madness() -> void:
 	Engine.time_scale = 12.0
 	check(d.ending == "madness", "결말: 미침")
 	check(await _wait_until(func() -> bool: return scene.get_node("House").is_gut_playing(), 60.0), "기다리는 밤: 멀리 굿 소리")
+	check(await _wait_until(func() -> bool: return not scene.get_node("House").is_gut_playing(), 60.0), "굿 소리가 뚝 그친다")
+	check(await _wait_until(func() -> bool: return not scene.get_node("House/Lights/DaecheongLamp").visible, 10.0), "그 순간 집 안 불이 꺼진다")
 	check(await _wait_until(func() -> bool: return d.step == d.Step.DAWN, 120.0), "기다리는 밤 → 새벽")
 	check(not scene.get_node("House").is_gut_playing(), "새벽에는 굿 소리가 없다")
+	check(await _wait_until(func() -> bool: return scene.get_node("House/Lights/DaecheongLamp").visible, 5.0), "새벽에 불이 다시 들어온다")
 	check(scene.get_node("House").prop("BackGate").visible, "뒷문은 닫혀 있다")
 	var done := [false]
 	d.finished.connect(func() -> void: done[0] = true)

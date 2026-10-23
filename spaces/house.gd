@@ -290,6 +290,25 @@ func set_light(light_name: String, on: bool) -> void:
 		light.visible = on
 
 
+# 집 안 불이 몇 번 깜빡이다 꺼진다 (마지막 밤, 굿 소리가 그친 순간). on=true면 다시 켠다.
+const HOUSE_LAMPS := ["DaecheongLamp", "AnbangLamp", "GeonneonLamp", "SarangLamp", "GateLamp"]
+
+func flicker_house_lights(on: bool) -> Tween:
+	var lamps: Array = []
+	for n in HOUSE_LAMPS:
+		var l := get_node_or_null("Lights/" + n) as Light3D
+		if l:
+			lamps.append(l)
+	var t := create_tween()
+	for k in (0 if on else 3):
+		t.tween_callback(func() -> void: for l in lamps: l.visible = false)
+		t.tween_interval(0.08 + k * 0.05)
+		t.tween_callback(func() -> void: for l in lamps: l.visible = true)
+		t.tween_interval(0.15)
+	t.tween_callback(func() -> void: for l in lamps: l.visible = on)
+	return t
+
+
 # 구멍가게 주인이 커튼을 내린다
 func lower_store_curtain(seconds: float = 1.2) -> Tween:
 	var curtain := prop("StoreCurtain")

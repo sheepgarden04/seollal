@@ -218,7 +218,8 @@ func _run_wait(token: int) -> void:
 	house.set_gut(true)   # 뒷산에서 굿 소리가 멀리 들린다
 	await _wait(WAIT_BELL - 4.0)
 	if not _alive(token): return
-	house.set_gut(false)   # 뚝 그친다. 몇 초 조용하다가 방울 소리가 가까이 온다.
+	house.set_gut(false)   # 뚝 그친다. 집 안 불이 깜빡이다 꺼지고, 몇 초 조용하다가 방울 소리가 가까이 온다.
+	house.flicker_house_lights(false)
 	await _wait(4.0)
 	if not _alive(token): return
 	house.play_bell()
@@ -230,6 +231,7 @@ func _run_wait(token: int) -> void:
 
 func _run_dawn(token: int) -> void:
 	house.apply_preset_blend("night", "dusk", 0.6)   # 푸르스름한 새벽
+	house.flicker_house_lights(true)
 	hud.set_objective("")
 	if ending == "revenge":
 		_place(ajussi, "Yard_Ajussi")
