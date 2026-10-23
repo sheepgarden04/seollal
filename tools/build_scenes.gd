@@ -1184,10 +1184,10 @@ func _build_last_night() -> Node3D:
 		["Friend", "friend", Color(0.3, 0.45, 0.32)],
 		["Chief", "", Color(0.36, 0.33, 0.25)],
 		["Ajussi", "", Color(0.2, 0.18, 0.15)],
-		["RitualV1", "", Color(0.85, 0.85, 0.82)],
-		["RitualV2W", "", Color(0.82, 0.82, 0.8)],
-		["RitualV3", "", Color(0.85, 0.84, 0.8)],
-		["RitualV4W", "", Color(0.8, 0.8, 0.78)],
+		["RitualV1", "", Color(0.24, 0.23, 0.26)],    # 겨울 점퍼·누빔옷 (횃불 아래서 살색으로 보이지 않게 어둡게)
+		["RitualV2W", "", Color(0.32, 0.22, 0.2)],
+		["RitualV3", "", Color(0.2, 0.22, 0.28)],
+		["RitualV4W", "", Color(0.34, 0.3, 0.24)],
 	], true)
 	var people: Dictionary = made[1]
 	var director: Node = made[2]
@@ -2161,10 +2161,10 @@ func _build_forest(village: Node, owner_node: Node, rope: Material, paper_strip:
 	hut.name = "Hideout"
 	_add(forest, hut, owner_node)
 	var plank := _tmat("wood", Color(0.45, 0.4, 0.36), 1.0)
-	_solid(hut, owner_node, "Back", Vector3(-46.5, 0, -22.2), Vector3(-42.5, 1.9, -22.0), plank)
-	_solid(hut, owner_node, "West", Vector3(-46.7, 0, -22.2), Vector3(-46.5, 1.9, -18.5), plank)
-	_solid(hut, owner_node, "East", Vector3(-42.5, 0, -22.2), Vector3(-42.3, 1.9, -20.2), plank)
-	_roof(hut, owner_node, "Thatch", Vector2(-47.2, -22.8), Vector2(-41.8, -17.8), 1.9, 1.1, _tmat("paddy", Color(0.55, 0.45, 0.32), 1.5), true, 4.0)
+	_solid(hut, owner_node, "Back", Vector3(-46.5, 0, -22.2), Vector3(-42.5, 2.3, -22.0), plank)
+	_solid(hut, owner_node, "West", Vector3(-46.7, 0, -22.2), Vector3(-46.5, 2.3, -18.5), plank)
+	_solid(hut, owner_node, "East", Vector3(-42.5, 0, -22.2), Vector3(-42.3, 2.3, -20.2), plank)
+	_roof(hut, owner_node, "Thatch", Vector2(-47.2, -22.8), Vector2(-41.8, -17.8), 2.3, 1.0, _tmat("paddy", Color(0.55, 0.45, 0.32), 1.5), true, 4.0)
 	for k in 4:
 		_solid(hut, owner_node, "Bag%d" % k, Vector3(-46.2 + k * 0.5, 0, -21.9), Vector3(-45.8 + k * 0.5, 0.35 + (k % 2) * 0.1, -21.55), _mat([Color(0.2, 0.25, 0.35), Color(0.4, 0.2, 0.15), Color(0.15, 0.15, 0.15), Color(0.3, 0.35, 0.25)][k]), false)
 	_solid(hut, owner_node, "Shoe", Vector3(-44.0, 0, -21.0), Vector3(-43.7, 0.1, -20.7), _mat(Color(0.85, 0.85, 0.88)), false)

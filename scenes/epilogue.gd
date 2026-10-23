@@ -37,10 +37,10 @@ func _cuts_for(e: String) -> Array:
 	match e:
 		"rescue":
 			return [
-				["night", Vector3(24, 1.4, 108), Vector3(19, 0.8, 96), [], "epi_rescue_1", "_cut_car_leaving"],
+				["night", Vector3(21.5, 1.5, 87), Vector3(19, 0.9, 99), [], "epi_rescue_1", "_cut_car_leaving"],
 				["dusk", Vector3(-38.5, 1.6, 4), Vector3(-38.5, 1.4, -12), [ajussi], "epi_rescue_2", "_cut_ajussi_away"],
 				["day_snow", Vector3(9, 1.6, 6), Vector3(7, 1.0, -2), [], "epi_rescue_3", ""],
-				["dusk", Vector3(7.0, 1.05, -0.9), Vector3(7.0, 0.9, -3.0), [mom, dad, grandma, friend], "epi_rescue_4", "_cut_dinner_without_grandpa"],
+				["dusk", Vector3(7.0, 1.35, -0.2), Vector3(7.0, 0.75, -3.0), [mom, dad, grandma, friend], "epi_rescue_4", "_cut_dinner_without_grandpa"],
 				["dusk", Vector3(5.6, 1.7, -2.6), Vector3(5.6, 1.7, -3.9), [], "epi_rescue_5", "_cut_portrait"],
 			]
 		"revenge":

@@ -5,7 +5,7 @@ extends SceneTree
 
 const TEST_SAVE := "user://test_save.json"
 const TEST_SETTINGS := "user://test_settings.cfg"
-const MIN_CHECKS := 960   # 검사를 늘리면 같이 올린다
+const MIN_CHECKS := 980   # 검사를 늘리면 같이 올린다
 
 var _failures: Array[String] = []
 var _script_errors: Array[String] = []
@@ -62,6 +62,7 @@ func _initialize() -> void:
 		"test_last_night_madness",
 		"test_last_night_revenge",
 		"test_epilogues",
+		"test_place_interrupts_walk",
 	]
 	for t in tests:
 		_current = t
@@ -1140,3 +1141,23 @@ func test_epilogues() -> void:
 			check(scene.get_node("House").prop("FuneralPortrait").visible, "마지막 컷: 영정 사진")
 		check(gp.get_flag("saw_epilogue_" + e) == true, "에필로그 %s 기록" % e)
 		await _finish_scene(scene)
+
+
+# 걷는 도중 place로 옮기면 그 자리에 그대로 있어야 한다 (걷기 트윈이 다시 끌고 가지 않는다)
+func test_place_interrupts_walk() -> void:
+	var p: Node3D = load("res://characters/person.tscn").instantiate()
+	root.add_child(p)
+	await process_frame
+	p.global_position = Vector3.ZERO
+	var walked := [false]
+	var walk := func() -> void:
+		await p.walk_to(Vector3(10, 0, 0), 2.0)
+		walked[0] = true
+	walk.call()
+	await create_timer(0.3).timeout
+	p.place(Vector3(0, 0, 5), 0.0)
+	await create_timer(0.5).timeout
+	check(p.global_position.distance_to(Vector3(0, 0, 5)) < 0.01, "걷다가 옮겨도 새 자리에 있다")
+	check(walked[0], "기다리던 걷기도 끝난다")
+	p.queue_free()
+	await process_frame

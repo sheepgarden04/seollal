@@ -21,6 +21,8 @@ const SEATED_HEAD_Y := 1.05
 @onready var head: Node3D = $Head
 @onready var hitbox: StaticBody3D = $Hitbox
 
+var _walk: Tween   # 지금 걷고 있는 트윈 (place가 끼어들면 끝낸다)
+
 
 func _ready() -> void:
 	if speaker_id != "":
@@ -145,6 +147,7 @@ func set_gaze_enabled(enabled: bool) -> void:
 
 
 func place(at: Vector3, yaw_degrees: float) -> void:
+	_finish_walk()   # 걷던 중이면 끝까지 보내고 (기다리던 쪽이 멈추지 않게) 새 자리에 둔다
 	global_position = at
 	rotation = Vector3(0.0, deg_to_rad(yaw_degrees), 0.0)
 	head.rotation = Vector3.ZERO
@@ -196,9 +199,17 @@ func stop_pointing() -> void:
 
 # 직선으로 걸어간다
 func walk_to(pos: Vector3, seconds: float) -> void:
+	_finish_walk()
 	var flat := Vector3(pos.x, global_position.y, pos.z)
 	if flat.distance_to(global_position) > 0.01:
 		look_at(flat, Vector3.UP)
 	var t := create_tween()
+	_walk = t
 	t.tween_property(self, "global_position", flat, seconds)
 	await t.finished
+
+
+func _finish_walk() -> void:
+	if _walk and _walk.is_valid() and _walk.is_running():
+		_walk.custom_step(1e6)
+	_walk = null
