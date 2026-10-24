@@ -9,7 +9,8 @@
 extends SceneTree
 
 const WALL_H := 2.6
-const FENCE_H := 2.4
+const FENCE_H := 1.45   # 시골 돌담은 가슴~어깨 높이 (눈높이 1.55에서 너머가 살짝 보인다)
+const ALLEY_HIGH_H := 2.0   # 골목 서쪽(무당집 마당) 담만 높다: 담장 틈으로만 들여다볼 수 있게
 const T := 0.15   # 벽 두께
 
 var _materials := {}
@@ -610,8 +611,8 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 
 	# 골목 (x 7.5~10.5, z 12~40)
 	# 서쪽 담: 무당집 마당 쪽, z 23.7~23.95 에 사람이 지나갈 수 없는 틈
-	_wall_z(geo, owner_node, "AlleyWestA", 7.5, 12, 23.7, fence, FENCE_H)
-	_wall_z(geo, owner_node, "AlleyWestB", 7.5, 23.95, 40, fence, FENCE_H)
+	_wall_z(geo, owner_node, "AlleyWestA", 7.5, 12, 23.7, fence, ALLEY_HIGH_H)
+	_wall_z(geo, owner_node, "AlleyWestB", 7.5, 23.95, 40, fence, ALLEY_HIGH_H)
 	# 동쪽 담: 산 아래 들판으로 트인 곳 z 14~16.5, 구멍가게 유리문 z 32.8~34.2
 	_wall_z(geo, owner_node, "AlleyEastA", 10.5, 12, 14, fence, FENCE_H)
 	_wall_z(geo, owner_node, "AlleyEastB", 10.5, 16.5, 31, fence, FENCE_H)
@@ -625,8 +626,8 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 	_roof(geo, owner_node, "MountainFoot", Vector2(28, 6), Vector2(46, 26), 0, 9, _tmat("snow", Color(0.3, 0.33, 0.38), 6.0), false)
 
 	# 무당집 마당 (x 1~7.5, z 20~28)
-	_wall_x(geo, owner_node, "ShamanNorth", 20, 1, 7.5, fence, FENCE_H)
-	_wall_x(geo, owner_node, "ShamanSouth", 28, 1, 7.5, fence, FENCE_H)
+	_wall_x(geo, owner_node, "ShamanNorth", 20, 1, 7.5, fence, ALLEY_HIGH_H)
+	_wall_x(geo, owner_node, "ShamanSouth", 28, 1, 7.5, fence, ALLEY_HIGH_H)
 	_wall_z(geo, owner_node, "ShamanWest", 1, 20, 28, fence, FENCE_H)
 
 	# 구멍가게 (x 10.5~15, z 31~36), 골목 쪽 유리문
@@ -726,6 +727,12 @@ func _build_props(props: Node3D, owner_node: Node) -> void:
 	gate_col.size = gate_box.size
 	gate_shape.shape = gate_col
 	_add(gate, gate_shape, owner_node)
+	# 대문 기둥과 작은 기와지붕 (담보다 높은 대문이 어색하지 않게)
+	var gate_wood := _tmat("wood", Color(0.42, 0.33, 0.27), 1.2)
+	for gx in [7.88, 10.12]:
+		_solid(props, owner_node, "GatePost%d" % int(gx * 10), Vector3(gx - 0.12, 0, 11.88), Vector3(gx + 0.12, 2.35, 12.12), gate_wood)
+	_solid(props, owner_node, "GateBeam", Vector3(7.7, 2.2, 11.9), Vector3(10.3, 2.35, 12.1), gate_wood, false)
+	_roof(props, owner_node, "GateRoof", Vector2(7.4, 11.45), Vector2(10.6, 12.55), 2.35, 0.55, _tmat("roof_tile", Color(0.95, 0.95, 0.98), 1.8), true)
 
 	# 2일차에만 쓰는 조사 대상. 평소에는 조사할 수 없고(day_interact_id만 있다) house.activate_day(2)로 켠다.
 	var jang := _mat(Color(0.25, 0.15, 0.1))
@@ -1813,7 +1820,7 @@ func _village_house(geo: Node, owner_node: Node, house_name: String, x0: float, 
 	node.name = house_name
 	_add(geo, node, owner_node)
 	var wall_mat := _tmat("stone_wall", Color(0.74, 0.73, 0.72), 2.4) if wall_kind == "stone" else _tmat("concrete", Color(0.82, 0.82, 0.8), 2.0)
-	var wh := 1.45 if wall_kind == "stone" else 1.6
+	var wh := 1.25 if wall_kind == "stone" else 1.4
 	var gx := (x0 + x1) * 0.5
 	var gate_z := z1 if gate_south else z0
 	var back_z := z0 if gate_south else z1
