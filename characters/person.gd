@@ -12,7 +12,7 @@ extends Node3D
 @export var seated := false: set = set_seated
 @export var lying := false: set = set_lying
 
-const STANDING_BODY_Y := 0.75
+const STANDING_BODY_Y := 1.05
 const SEATED_BODY_Y := 0.45
 const STANDING_HEAD_Y := 1.62
 const SEATED_HEAD_Y := 1.05
@@ -20,6 +20,7 @@ const SEATED_HEAD_Y := 1.05
 @onready var body: MeshInstance3D = $Body
 @onready var head: Node3D = $Head
 @onready var hitbox: StaticBody3D = $Hitbox
+@onready var legs: Node3D = get_node_or_null("Legs")
 
 var _walk: Tween   # 지금 걷고 있는 트윈 (place가 끼어들면 끝낸다)
 
@@ -50,8 +51,18 @@ func _ready() -> void:
 		for part in face.get_children():
 			if part.has_meta("skin"):
 				(part as MeshInstance3D).material_override = skin
+	if legs:
+		var trousers := StandardMaterial3D.new()
+		trousers.albedo_color = outfit_color.darkened(0.45)
+		trousers.roughness = 0.95
+		var shoe_mat := StandardMaterial3D.new()
+		shoe_mat.albedo_color = Color(0.08, 0.07, 0.07)
+		for leg in legs.get_children():
+			(leg as MeshInstance3D).material_override = trousers
+			(leg.get_node("Shoe") as MeshInstance3D).material_override = shoe_mat
 	_build_hair()
 	_apply_pose()
+	set_process(false)
 
 
 func _build_hair() -> void:
@@ -123,11 +134,15 @@ func _apply_pose() -> void:
 		body.position = Vector3(0, 0.22, 0.1)
 		body.rotation_degrees = Vector3(90, 0, 0)
 		body.scale.y = 1.0
-		head.position = Vector3(0, 0.2, -0.75)
+		head.position = Vector3(0, 0.2, -0.6)
+		if legs:
+			legs.visible = false
 		return
 	body.rotation_degrees = Vector3.ZERO
 	body.position = Vector3(0, SEATED_BODY_Y if seated else STANDING_BODY_Y, 0)
-	body.scale.y = 0.6 if seated else 1.0
+	body.scale.y = 0.9 if seated else 1.0   # 앉으면 몸통이 바닥까지 (다리는 접혀서 안 보인다)
+	if legs:
+		legs.visible = not seated
 	head.position = Vector3(0, SEATED_HEAD_Y if seated else STANDING_HEAD_Y, 0)
 	hitbox.position.y = 0.0
 
@@ -209,8 +224,33 @@ func walk_to(pos: Vector3, seconds: float) -> void:
 		look_at(flat, Vector3.UP)
 	var t := create_tween()
 	_walk = t
+	set_process(true)
 	t.tween_property(self, "global_position", flat, seconds)
 	await t.finished
+
+
+# 걷는 동안 다리와 팔을 앞뒤로 흔든다 (걷지 않으면 처리를 멈춘다)
+var _stride := 0.0
+
+func _process(delta: float) -> void:
+	var walking := _walk != null and _walk.is_valid() and _walk.is_running()
+	if walking:
+		_stride += delta * 7.5
+	var swing := sin(_stride) * 24.0 if walking else 0.0
+	if legs:
+		var l := legs.get_node_or_null("LegL") as Node3D
+		var r := legs.get_node_or_null("LegR") as Node3D
+		if l and r:
+			l.rotation_degrees.x = lerpf(l.rotation_degrees.x, swing, minf(1.0, delta * 12.0))
+			r.rotation_degrees.x = lerpf(r.rotation_degrees.x, -swing, minf(1.0, delta * 12.0))
+	for arm_name in ["ArmL", "ArmR"]:
+		var arm := body.get_node_or_null(arm_name) as Node3D
+		if arm:
+			var target := (-swing if arm_name == "ArmL" else swing) * 0.6
+			arm.rotation_degrees.x = lerpf(arm.rotation_degrees.x, target, minf(1.0, delta * 12.0))
+	if not walking and absf(_stride) > 0.0 and legs and absf((legs.get_node("LegL") as Node3D).rotation_degrees.x) < 0.2:
+		_stride = 0.0
+		set_process(false)
 
 
 func _finish_walk() -> void:

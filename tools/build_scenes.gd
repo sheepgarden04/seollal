@@ -107,13 +107,34 @@ func _build_person(script_path: String) -> Node3D:
 	root.set_script(load(script_path))
 
 	var body := MeshInstance3D.new()
-	body.name = "Body"
+	body.name = "Body"   # 몸통 (서 있을 때 허리 0.55m ~ 어깨). 다리는 Legs
 	var capsule := CapsuleMesh.new()
 	capsule.radius = 0.24
-	capsule.height = 1.5
+	capsule.height = 1.0
 	body.mesh = capsule
-	body.position.y = 0.75
+	body.position.y = 1.05
 	_add(root, body, root)
+	# 다리: 서 있을 때만 보인다 (앉거나 누우면 몸통·이불이 가린다). 바지 색은 person.gd가 칠한다.
+	var legs := Node3D.new()
+	legs.name = "Legs"
+	_add(root, legs, root)
+	for side in [-1, 1]:
+		var leg := MeshInstance3D.new()
+		leg.name = "LegL" if side < 0 else "LegR"
+		var leg_mesh := CylinderMesh.new()
+		leg_mesh.top_radius = 0.095
+		leg_mesh.bottom_radius = 0.075
+		leg_mesh.height = 0.66
+		leg.mesh = leg_mesh
+		leg.position = Vector3(0.11 * side, 0.36, 0)
+		_add(legs, leg, root)
+		var shoe := MeshInstance3D.new()
+		shoe.name = "Shoe"
+		var shoe_mesh := BoxMesh.new()
+		shoe_mesh.size = Vector3(0.12, 0.07, 0.24)
+		shoe.mesh = shoe_mesh
+		shoe.position = Vector3(0, -0.33, -0.04)
+		_add(leg, shoe, root)
 
 	# 팔: 몸통(Body)에 붙어 있어서 앉거나 누우면 같이 움직인다. 색은 person.gd가 옷 색으로 칠한다.
 	for side in [-1, 1]:
@@ -123,7 +144,7 @@ func _build_person(script_path: String) -> Node3D:
 		arm_mesh.radius = 0.065
 		arm_mesh.height = 0.64
 		arm.mesh = arm_mesh
-		arm.position = Vector3(0.275 * side, 0.2, 0.0)
+		arm.position = Vector3(0.275 * side, 0.12, 0.0)
 		arm.rotation_degrees.z = 6.0 * side
 		_add(body, arm, root)
 		var hand := MeshInstance3D.new()
