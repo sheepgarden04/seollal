@@ -527,6 +527,16 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 	_wall_z(geo, owner_node, "AnbangDaecheongB", 4, -1.6, 0, wall_color)
 	_wall_z(geo, owner_node, "DaecheongGeonneonA", 10, -4, -2.6, wall_color)
 	_wall_z(geo, owner_node, "DaecheongGeonneonB", 10, -1.6, 0, wall_color)
+	# 안채 앞면: 나무 기둥, 인방, 창호지 창 (문 자리는 비워 둔다)
+	var post_mat := _tmat("wood", Color(0.42, 0.33, 0.27), 1.2)
+	var fz := T * 0.5
+	for px in [0.0, 1.4, 2.4, 4.0, 10.0, 11.4, 12.4, 14.0]:   # 대청 앞(4~10)은 사람이 드나들어 비운다
+		_solid(geo, owner_node, "AnchaePost%d" % int(px * 10), Vector3(px - 0.1, 0, fz - 0.02), Vector3(px + 0.1, WALL_H, fz + 0.12), post_mat, false)
+	_solid(geo, owner_node, "AnchaeLintel", Vector3(-0.1, WALL_H - 0.22, fz - 0.02), Vector3(14.1, WALL_H, fz + 0.1), post_mat, false)
+	var window_paper := _tmat("paper_door", Color(0.95, 0.93, 0.88), 1.0)
+	for wx in [[2.7, 3.7], [10.3, 11.1], [0.25, 1.15], [12.7, 13.7]]:
+		_solid(geo, owner_node, "AnchaeWindow%d" % int(wx[0] * 10), Vector3(wx[0], 1.0, fz), Vector3(wx[1], 1.85, fz + 0.03), window_paper, false)
+		_solid(geo, owner_node, "AnchaeWindowFrame%d" % int(wx[0] * 10), Vector3(wx[0] - 0.05, 0.95, fz - 0.01), Vector3(wx[1] + 0.05, 1.9, fz + 0.015), post_mat, false)
 	_box(geo, owner_node, "AnchaeRoof", Vector3(-0.3, WALL_H, -4.3), Vector3(14.3, WALL_H + 0.2, 1.3), dark, false)
 	var tile := _tmat("roof_tile", Color(0.95, 0.95, 0.98), 1.8)
 	_roof(geo, owner_node, "AnchaeRoofTile", Vector2(-1.0, -5.0), Vector2(15.0, 2.0), WALL_H + 0.2, 2.2, tile, true)
