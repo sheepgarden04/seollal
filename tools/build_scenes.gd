@@ -577,6 +577,7 @@ func _build_geometry(geo: Node3D, owner_node: Node) -> void:
 	_wall_x(geo, owner_node, "SarangSouth", 10, 14, 17.8, wall_color)
 	_wall_z(geo, owner_node, "SarangWestA", 14, 6, 7.5, wall_color)
 	_wall_z(geo, owner_node, "SarangWestB", 14, 8.5, 10, wall_color)
+	_wall_z(geo, owner_node, "SarangEast", 17.75, 6, 10, wall_color)   # 방 안에서 바깥 돌담이 보이지 않게
 	_box(geo, owner_node, "SarangRoof", Vector3(13.8, WALL_H, 5.8), Vector3(17.8, WALL_H + 0.2, 10.2), dark, false)
 	_roof(geo, owner_node, "SarangRoofTile", Vector2(13.2, 5.3), Vector2(18.4, 10.7), WALL_H + 0.2, 1.5, tile, false)
 	_box(geo, owner_node, "SarangLintel", Vector3(13.93, 2.0, 7.5), Vector3(14.07, WALL_H, 8.5), wall_color)
