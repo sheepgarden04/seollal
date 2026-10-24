@@ -52,8 +52,9 @@ male = 1.0
 T = os.path.join(DATA, "targets/macrodetails")
 plan = [
     ("universal-male-young-averagemuscle-averageweight", male * young),
-    ("universal-male-old-averagemuscle-averageweight", male * old),
+    ("universal-male-old-averagemuscle-averageweight", male * old * 0.3),   # 세 모양을 섞는다 (합 1)
     ("universal-male-old-minmuscle-averageweight", male * old * 0.35),   # 근육이 빠졌다
+    ("universal-male-old-averagemuscle-minweight", male * old * 0.35),   # 마른 편
     ("asian-male-young", male * young),
     ("asian-male-old", male * old),
     ("height/male-old-averagemuscle-averageweight-minheight", male * old * 0.45),   # 키가 좀 작다
@@ -215,13 +216,14 @@ M_SKIN = mat("Skin", (0.72, 0.58, 0.48), 0.6)   # 사진 볼 색에 맞춘다
 M_FACE = mat("Face", (1, 1, 1), 0.6, FACE_PNG)
 M_EYE = mat("Eye", (1, 1, 1), 0.2, EYE_PNG)
 M_HAIR = mat("Hair", (0.46, 0.45, 0.44), 0.95)   # 사진 머리 색
-M_HIDE = mat("Hidden", (1, 0, 1), 1.0)   # 신발 속 발: 부품을 나눌 때 지운다
-M_JACKET = mat("Jacket", (0.13, 0.12, 0.13), 0.7)
+M_HIDE = mat("Hidden", (1, 0, 1), 1.0)   # 지울 면 (부품을 나눌 때)
+M_SOCK = mat("Beoseon", (0.86, 0.85, 0.82), 0.9)   # 흰 버선
+M_JACKET = mat("Jacket", (1, 1, 1), 0.55, os.path.join(os.path.dirname(FACE_PNG), "fabric_jacket.png"))
 M_COLLAR = mat("Collar", (0.9, 0.88, 0.82), 0.8)
-M_PANTS = mat("Pants", (0.55, 0.52, 0.47), 0.9)
+M_PANTS = mat("Pants", (1, 1, 1), 0.9, os.path.join(os.path.dirname(FACE_PNG), "fabric_pants.png"))
 M_BAND = mat("Daenim", (0.25, 0.23, 0.22), 0.9)
-M_SHOE = mat("Gomusin", (0.07, 0.07, 0.08), 0.35)
-for m in (M_SKIN, M_EYE, M_FACE, M_HAIR, M_JACKET, M_COLLAR, M_PANTS, M_BAND, M_SHOE, M_HIDE):
+M_SHOE = mat("Gomusin", (0.08, 0.08, 0.09), 0.55)
+for m in (M_SKIN, M_EYE, M_FACE, M_HAIR, M_JACKET, M_COLLAR, M_PANTS, M_BAND, M_SHOE, M_HIDE, M_SOCK):
     me.materials.append(m)
 MI = {m.name: k for k, m in enumerate(me.materials)}
 
@@ -309,20 +311,98 @@ puff = {}
 for f in bm.faces:
     m = me.materials[f.material_index].name
     for v in f.verts:
-        amt = {"Jacket": 0.018, "Pants": 0.022, "Gomusin": 0.01, "Hair": 0.004}.get(m, 0.0)
+        amt = {"Jacket": 0.012, "Pants": 0.014, "Gomusin": 0.01, "Hair": 0.004}.get(m, 0.0)
         if m == "Jacket" and kind_of(dom[v.index]) in ("arm_l", "arm_r"):
             # 소매: 팔꿈치 아래로 갈수록 넓고, 손목에서 좁다
             wr = pj["wrist.L"] if dom[v.index].endswith(".L") else pj["wrist.R"]
             dz = v.co.z - wr.z
-            amt = 0.02 + 0.02 * max(0.0, min(1.0, (0.3 - dz) / 0.25)) if dz > 0.03 else 0.008
+            amt = 0.012 + 0.008 * max(0.0, min(1.0, (0.3 - dz) / 0.25)) if dz > 0.03 else 0.006
         if m == "Pants":
             an = pj["foot.L"] if v.co.x * pj["foot.L"].x > 0 else pj["foot.R"]
             dz = v.co.z - an.z
-            amt = 0.01 if dz < 0.07 else 0.022   # 발목은 대님으로 묶었다
+            amt = 0.008 if dz < 0.07 else 0.014   # 발목은 대님으로 묶었다
         puff[v.index] = max(puff.get(v.index, 0.0), amt)
 for v in bm.verts:
     if v.index in puff:
         v.co += v.normal * puff[v.index]
+
+
+# ---------- 옷 모양: 몸의 굴곡(가슴·엉덩이·허벅지)이 비치지 않게, 높이마다 둘레를 감싸는 천으로 ----------
+def envelope(verts, margin, band=0.025, sectors=28, win=3, drape=0.0, fold=0.0, fold_k=7, round_min=0.0):
+    """verts를 높이 띠마다 바깥 둘레(볼록하게)로 밀어낸다. drape>0이면 아래 띠가 위 띠보다 좁아지지 않게(천이 늘어진다)."""
+    bands = {}
+    for v in verts:
+        bands.setdefault(int(math.floor(v.co.z / band)), []).append(v)
+    keys = sorted(bands)
+    prof = {}
+    for b in keys:
+        vs = bands[b]
+        cxy = Vector((sum(v.co.x for v in vs) / len(vs), sum(v.co.y for v in vs) / len(vs)))
+        R = [0.0] * sectors
+        for v in vs:
+            d = Vector((v.co.x, v.co.y)) - cxy
+            a = math.atan2(d.y, d.x) % (2 * math.pi)
+            k = int(a / (2 * math.pi) * sectors) % sectors
+            R[k] = max(R[k], d.length)
+        # 빈 칸 채우고, 이웃 칸의 최댓값으로 둥글게 (볼록한 천)
+        for _ in range(sectors):
+            for k in range(sectors):
+                if R[k] == 0.0:
+                    R[k] = max(R[(k - 1) % sectors], R[(k + 1) % sectors]) * 0.98
+        R2 = [max(R[(k + o) % sectors] for o in range(-win, win + 1)) for k in range(sectors)]
+        R3 = [(R2[(k - 1) % sectors] + 2 * R2[k] + R2[(k + 1) % sectors]) / 4 for k in range(sectors)]
+        if round_min > 0:   # 둘레를 둥글게 채운다 (엉덩이·허벅지 모양이 비치지 않게)
+            top = max(R3)
+            R3 = [max(r, top * round_min) for r in R3]
+        prof[b] = (cxy, R3)
+    if drape > 0:   # 위에서 아래로: 아래 띠는 위 띠의 drape배보다 좁아지지 않는다
+        for i in range(len(keys) - 2, -1, -1):
+            lo, hi = keys[i], keys[i + 1]
+            c, R = prof[lo]
+            _, Rh = prof[hi]
+            prof[lo] = (c, [max(R[k], Rh[k] * drape) for k in range(sectors)])
+    for b in keys:
+        cxy, R = prof[b]
+        for v in bands[b]:
+            d = Vector((v.co.x, v.co.y)) - cxy
+            if d.length < 1e-6:
+                continue
+            a = math.atan2(d.y, d.x) % (2 * math.pi)
+            f = a / (2 * math.pi) * sectors
+            k0 = int(f) % sectors
+            t = f - int(f)
+            r = R[k0] * (1 - t) + R[(k0 + 1) % sectors] * t
+            r += margin(v.co.z) + fold * math.sin(a * fold_k + v.co.z * 9.0)
+            nd = d.normalized() * max(d.length, r)
+            v.co.x = cxy.x + nd.x
+            v.co.y = cxy.y + nd.y
+
+
+def mat_of(v):
+    return {me.materials[f.material_index].name for f in v.link_faces}
+
+
+armpit = min(pj["upperarm01.L"].z, pj["upperarm01.R"].z) - 0.05
+hem = pj["pelvis.L"].z + 0.09
+crotch = pj["upperleg01.L"].z - 0.06
+torso_cloth = [v for v in bm.verts if part_of(dom[v.index]) == "torso" and ({"Jacket", "Pants"} & mat_of(v)) and v.co.z < armpit]
+envelope(torso_cloth, lambda z: 0.004 + (0.006 if hem - 0.02 < z < hem + 0.04 else 0.0), win=1, fold=0.002)
+for side in ("L", "R"):
+    sleeve = [v for v in bm.verts if part_of(dom[v.index]) == ("arm_l" if side == "L" else "arm_r") and "Jacket" in mat_of(v)]
+    wr = pj["wrist." + side].z
+    top = pj["upperarm01." + side].z - 0.07
+    sleeve = [v for v in sleeve if v.co.z < top]   # 어깨 쪽은 몸통과 이어지게 그대로
+    # 한복 소매: 팔꿈치 아래로 넓고(배래), 손목에서 오므린다
+    envelope(sleeve, lambda z, wr=wr: 0.002 if z < wr + 0.04 else 0.004 + 0.01 * max(0.0, min(1.0, (wr + 0.3 - z) / 0.22)), band=0.02, sectors=20, win=1, fold=0.0015)
+    if POSE == "stand":
+        legv = [v for v in bm.verts if part_of(dom[v.index]) == ("leg_l" if side == "L" else "leg_r") and "Pants" in mat_of(v)]
+        an = pj["foot." + side].z
+        # 통 넓은 바지: 허벅지에서 곧게 내려와 발목에서 대님으로 묶는다
+        envelope(legv, lambda z, an=an: 0.002 if z < an + 0.07 else 0.013, band=0.025, sectors=20, win=1, drape=0.85, fold=0.003, fold_k=5, round_min=0.7)
+# 표면을 고르게 (각진 자리를 편다)
+cloth = [v for v in bm.verts if ({"Jacket", "Pants"} & mat_of(v))]
+for _ in range(3):
+    bmesh.ops.smooth_vert(bm, verts=cloth, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=False)
 # 대님 띠
 for f in bm.faces:
     if me.materials[f.material_index].name == "Pants":
@@ -332,6 +412,13 @@ for f in bm.faces:
 bm.to_mesh(me)
 bm.free()
 me.update()
+
+# 옷감 결이 촘촘하게 반복되도록 옷 UV를 늘린다
+uvl = me.uv_layers.active
+for p_ in me.polygons:
+    if me.materials[p_.material_index].name in ("Jacket", "Pants", "Daenim"):
+        for li in p_.loop_indices:
+            uvl.data[li].uv = uvl.data[li].uv * 7.0
 
 # ---------- 고무신: 발을 지우고 배 모양 신을 신긴다 ----------
 extras = []
@@ -346,14 +433,14 @@ for side in ("L", "R"):
     shoe_parts[side] = (sum(xs) / len(xs), min(ys), max(ys), min(zs), max(zs), max(xs) - min(xs))
 ff = [f for f in bm.faces if kind_of(dom[f.verts[0].index]) == "foot"]
 for f in ff:
-    f.material_index = MI["Hidden"]   # 신 안에 숨는다
+    f.material_index = MI["Beoseon"]   # 버선 신은 발, 아래는 고무신이 덮는다
 bm.to_mesh(me)
 bm.free()
 for side, (cxs, y0, y1, z0, z1, wx) in shoe_parts.items():
     ln = (y1 - y0) * 1.08
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=1, location=(cxs, (y0 + y1) * 0.5 + 0.005, z0 + 0.035))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=1, location=(cxs, (y0 + y1) * 0.5 + 0.005, z0 + 0.024))
     sh = bpy.context.object
-    sh.scale = (wx * 0.62, ln * 0.5, 0.045)
+    sh.scale = (wx * 0.58, ln * 0.52, 0.036)
     bpy.ops.object.transform_apply(scale=True)
     sbm = bmesh.new(); sbm.from_mesh(sh.data)
     for v in sbm.verts:
