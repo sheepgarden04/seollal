@@ -1806,6 +1806,14 @@ func _village_house(geo: Node, owner_node: Node, house_name: String, x0: float, 
 	for i in doors:
 		var cx := bx0 + bw * (i + 0.5) / doors
 		_solid(node, owner_node, "Door%d" % i, Vector3(cx - 0.55, 0.75, front_z - 0.03), Vector3(cx + 0.55, 2.35, front_z + 0.03), paper, false)
+	# 앞면 나무 기둥과 인방(가로 나무): 흰 벽만 있으면 한옥처럼 안 보인다
+	var post_mat := _tmat("wood", Color(0.45, 0.36, 0.3) if not collapsed else Color(0.3, 0.27, 0.25), 1.2)
+	var pz0 := front_z - (0.08 if gate_south else -0.02)
+	for k in doors + 1:
+		var px := bx0 + bw * k / doors
+		_solid(node, owner_node, "Post%d" % k, Vector3(px - 0.09, 0.35, pz0 - 0.03), Vector3(px + 0.09, 2.75, pz0 + 0.09), post_mat, false)
+	_solid(node, owner_node, "Lintel", Vector3(bx0 - 0.05, 2.45, pz0 - 0.02), Vector3(bx0 + bw + 0.05, 2.62, pz0 + 0.08), post_mat, false)
+	_solid(node, owner_node, "Sill", Vector3(bx0 - 0.05, 0.62, pz0 - 0.02), Vector3(bx0 + bw + 0.05, 0.72, pz0 + 0.08), post_mat, false)
 	# 툇마루
 	var tz0 := bz1 if gate_south else bz0 - 0.9
 	_solid(node, owner_node, "Toenmaru", Vector3(bx0, 0.35, tz0), Vector3(bx0 + bw, 0.5, tz0 + 0.9), _tmat("wood", Color(0.85, 0.8, 0.75), 1.2))
