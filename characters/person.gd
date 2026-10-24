@@ -1,6 +1,7 @@
 # 공통 인물. 로우폴리 단계라 몸통·머리는 기본 도형이고 옷·피부·머리 색과 머리 모양만 바꾼다.
 # 앞쪽은 -Z 방향이다. 자식: Body(MeshInstance3D, 그 아래 ArmL·ArmR 어깨 관절), Legs(LegL·LegR 엉덩이 관절), Head(Node3D, 그 아래 HeadMesh·Face), Hitbox(StaticBody3D)
-# 모델 부품이 있으면(할아버지) 각 관절 아래에 Model이 붙고 기본 도형은 없다. 앉으면 SeatedLegs가 보인다.
+# 모델 부품이 있으면 각 관절 아래에 Model이 붙고 기본 도형은 없다. 앉으면 SeatedLegs가 보인다.
+# 뼈대 모델(Rig, 할아버지)이면 서기·걷기·앉기는 애니메이션으로, 고개·가리키기는 BoneLook으로 한다.
 # (노션 「프로젝트 구조 v2」 family_member.tscn, 「개발 로드맵 v2」 인물 단순화)
 class_name Person
 extends Node3D
@@ -24,6 +25,12 @@ const SEATED_HEAD_Y := 1.05
 @onready var legs: Node3D = get_node_or_null("Legs")
 
 var _walk: Tween   # 지금 걷고 있는 트윈 (place가 끼어들면 끝낸다)
+var _anim: AnimationPlayer   # 뼈대 모델일 때만
+var _look: BoneLook
+
+const ANIM_IDLE := "Idle_4"   # 정면으로 반듯이 선다 (Meshy 기본 Idle은 몸이 45도 틀어져 있다)
+const ANIM_WALK := "Thoughtful_Walk"
+const ANIM_SIT := "Sit_Cross_Legged_on_Floor"
 
 
 func _ready() -> void:
@@ -64,12 +71,13 @@ func _ready() -> void:
 				leg_mesh.material_override = trousers
 				(leg_mesh.get_node("Shoe") as MeshInstance3D).material_override = shoe_mat
 	_build_hair()
+	_setup_rig()
 	_apply_pose()
 	set_process(false)
 
 
 func _build_hair() -> void:
-	if hair_style == "none" or head.has_node("Hair") or head.has_node("Model"):
+	if hair_style == "none" or head.has_node("Hair") or head.has_node("Model") or has_meta("rigged"):
 		return
 	var hair_mat := StandardMaterial3D.new()
 	hair_mat.albedo_color = hair_color
@@ -119,6 +127,29 @@ func _build_hair() -> void:
 	hair.add_child(back)
 
 
+func _setup_rig() -> void:
+	var rig := get_node_or_null("Rig")
+	if rig == null:
+		return
+	var players := rig.find_children("*", "AnimationPlayer", true, false)
+	var skeletons := rig.find_children("*", "Skeleton3D", true, false)
+	if players.is_empty() or skeletons.is_empty():
+		return
+	_anim = players[0]
+	for a in [ANIM_IDLE, ANIM_WALK, ANIM_SIT]:
+		if _anim.has_animation(a):
+			_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+	_look = BoneLook.new()
+	_look.name = "BoneLook"
+	_look.head_node = head
+	(skeletons[0] as Node).add_child(_look)
+
+
+func _play(anim_name: String, blend := 0.3) -> void:
+	if _anim and _anim.has_animation(anim_name) and _anim.current_animation != anim_name:
+		_anim.play(anim_name, blend)
+
+
 func set_seated(value: bool) -> void:
 	seated = value
 	if is_inside_tree():
@@ -132,6 +163,10 @@ func set_lying(value: bool) -> void:
 
 
 func _apply_pose() -> void:
+	if _anim:
+		_play(ANIM_SIT if seated else ANIM_IDLE, 0.0 if not is_node_ready() else 0.3)
+		hitbox.position.y = 0.0
+		return
 	if lying:
 		# 이불 속에 누워 있다: 몸을 눕히고 머리는 -Z 쪽 바닥에
 		body.position = Vector3(0, 0.22, 0.1)
@@ -205,6 +240,9 @@ func reset_head(seconds: float) -> Tween:
 # 팔 하나를 target 쪽으로 뻗는다 (예: 이장이 친구를 가리킨다). 처음 부를 때 팔을 만든다.
 func point_at(target: Vector3) -> void:
 	# 오른팔(어깨 관절)을 target 쪽으로 든다. 팔은 어깨에서 -Y 방향으로 뻗어 있다.
+	if _look:
+		_look.point_target = target
+		return
 	var arm := body.get_node_or_null("ArmR") as Node3D
 	if arm == null:
 		return
@@ -217,6 +255,9 @@ func point_at(target: Vector3) -> void:
 
 
 func stop_pointing() -> void:
+	if _look:
+		_look.point_target = null
+		return
 	var arm := body.get_node_or_null("ArmR") as Node3D
 	if arm:
 		arm.basis = Basis.from_euler(Vector3(0, 0, deg_to_rad(0.0 if has_meta("has_model") else 6.0)))
@@ -231,6 +272,7 @@ func walk_to(pos: Vector3, seconds: float) -> void:
 	var t := create_tween()
 	_walk = t
 	set_process(true)
+	_play(ANIM_WALK)
 	t.tween_property(self, "global_position", flat, seconds)
 	await t.finished
 
@@ -240,6 +282,11 @@ var _stride := 0.0
 
 func _process(delta: float) -> void:
 	var walking := _walk != null and _walk.is_valid() and _walk.is_running()
+	if _anim:
+		if not walking:
+			_play(ANIM_SIT if seated else ANIM_IDLE)
+			set_process(false)
+		return
 	if walking:
 		_stride += delta * 7.5
 	var swing := sin(_stride) * 24.0 if walking else 0.0

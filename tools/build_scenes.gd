@@ -154,6 +154,31 @@ func _attach_model_parts(root: Node3D, dir: String) -> void:
 	root.set_meta("sit_head", Vector3(torso_at.x, sit["head_above_floor"], (v.call("head") as Vector3).z))
 
 
+# 뼈대·애니메이션이 든 모델 하나(Meshy)로 사람을 만든다. 기본 도형은 다 지우고 관절 노드(Body·Head·Legs)는
+# 빈 노드로 남긴다(고개 돌리기·대화가 Head를 쓴다). 모델은 +Z를 보고 있어서 180도 돌려 붙인다.
+func _attach_rig(root: Node3D, path: String) -> void:
+	var body: MeshInstance3D = root.get_node("Body")
+	body.mesh = null
+	for side in ["L", "R"]:
+		for joint in [body.get_node("Arm" + side), root.get_node("Legs/Leg" + side)]:
+			var mesh := (joint as Node).get_node_or_null("Mesh")
+			if mesh:
+				joint.remove_child(mesh)
+				mesh.free()
+	var head: Node3D = root.get_node("Head")
+	for n in ["HeadMesh", "Face", "Neck"]:
+		var old := head.get_node_or_null(n)
+		if old:
+			head.remove_child(old)
+			old.free()
+	var rig: Node3D = (load(path) as PackedScene).instantiate()
+	rig.name = "Rig"
+	rig.rotation_degrees.y = 180.0
+	_add(root, rig, root)
+	root.set_meta("has_model", true)
+	root.set_meta("rigged", true)
+
+
 func _build_person(script_path: String) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Grandpa" if script_path.ends_with("grandpa.gd") else "Person"
@@ -302,7 +327,10 @@ func _build_person(script_path: String) -> Node3D:
 	shape.position.y = 0.875
 	_add(hitbox, shape, root)
 	if script_path.ends_with("grandpa.gd"):
-		_attach_model_parts(root, "res://art/characters/grandpa/")
+		if ResourceLoader.exists("res://art/characters/grandpa_meshy/grandpa.glb"):
+			_attach_rig(root, "res://art/characters/grandpa_meshy/grandpa.glb")
+		else:
+			_attach_model_parts(root, "res://art/characters/grandpa/")
 	return root
 
 
