@@ -1539,7 +1539,7 @@ func _texture_for(color: Color) -> Array:
 		[Color(0.72, 0.68, 0.6), "plaster", Color(0.95, 0.93, 0.9), 2.0],     # 흙벽·회벽
 		[Color(0.5, 0.47, 0.42), "stone_wall", Color(0.74, 0.73, 0.72), 2.4], # 돌담
 		[Color(0.42, 0.3, 0.2), "wood", Color(0.78, 0.72, 0.66), 1.6],        # 마루
-		[Color(0.55, 0.56, 0.58), "snow", Color(0.9, 0.91, 0.94), 4.0],       # 눈 덮인 땅
+		[Color(0.55, 0.56, 0.58), "snow", Color(0.8, 0.82, 0.86), 4.0],       # 눈 덮인 땅
 		[Color(0.3, 0.2, 0.12), "wood", Color(0.7, 0.62, 0.55), 1.2],         # 대문
 		[Color(0.33, 0.3, 0.27), "road", Color(0.6, 0.58, 0.55), 2.0],        # 부엌 흙바닥
 	]
@@ -1984,7 +1984,7 @@ func _build_village(geo: Node3D, owner_node: Node) -> void:
 	_add(geo, village, owner_node)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2004
-	var snow := _tmat("snow", Color(0.9, 0.91, 0.94), 4.0)
+	var snow := _tmat("snow", Color(0.76, 0.78, 0.83), 4.0)
 	var road := _tmat("road", Color(0.85, 0.83, 0.8), 3.0)
 	var concrete := _tmat("concrete", Color(0.75, 0.75, 0.73), 2.0)
 	var wood := _tmat("wood", Color(0.8, 0.75, 0.7), 1.2)
