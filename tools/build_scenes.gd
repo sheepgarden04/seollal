@@ -687,6 +687,23 @@ func _build_props(props: Node3D, owner_node: Node) -> void:
 	# 사랑채 이불 두 채
 	_box(props, owner_node, "BeddingPlayer", Vector3(15.9, 0, 6.75), Vector3(17.8, 0.08, 7.65), Color(0.55, 0.2, 0.22), false)
 	_box(props, owner_node, "BeddingFriend", Vector3(15.6, 0, 8.25), Vector3(17.8, 0.08, 9.15), Color(0.25, 0.3, 0.5), false)
+	# 베개(동쪽 머리맡)와 덮는 이불
+	for b in [[6.75, 7.65, Color(0.62, 0.28, 0.3)], [8.25, 9.15, Color(0.32, 0.38, 0.58)]]:
+		_solid(props, owner_node, "Pillow%d" % int(b[0] * 10), Vector3(17.25, 0.08, b[0] + 0.2), Vector3(17.65, 0.2, b[1] - 0.2), _mat(Color(0.88, 0.86, 0.8)), false)
+		_solid(props, owner_node, "Quilt%d" % int(b[0] * 10), Vector3(15.65 if b[0] > 8.0 else 15.95, 0.08, b[0] + 0.02), Vector3(17.1, 0.16, b[1] - 0.02), _mat(b[2]), false)
+	# 사랑채 살림: 앉은뱅이책상, 반닫이, 벽 달력(2004), 횃대에 걸린 수건
+	var room_wood := _tmat("wood", Color(0.5, 0.36, 0.26), 0.8)
+	_solid(props, owner_node, "SarangDesk", Vector3(14.15, 0.3, 6.12), Vector3(15.25, 0.35, 6.65), room_wood)
+	for k in 4:
+		var lx := 14.2 + (k % 2) * 1.0
+		var lz := 6.17 + floorf(k / 2.0) * 0.43
+		_solid(props, owner_node, "SarangDeskLeg%d" % k, Vector3(lx, 0, lz), Vector3(lx + 0.05, 0.3, lz + 0.05), room_wood, false)
+	_solid(props, owner_node, "SarangChest", Vector3(14.12, 0, 9.3), Vector3(15.1, 0.62, 9.9), _tmat("wood", Color(0.38, 0.24, 0.16), 0.6))
+	_solid(props, owner_node, "SarangChestLock", Vector3(14.5, 0.38, 9.29), Vector3(14.72, 0.5, 9.3), _mat(Color(0.75, 0.6, 0.3)), false)
+	_solid(props, owner_node, "SarangCalendar", Vector3(16.2, 1.25, 6.08), Vector3(16.75, 2.0, 6.095), _mat(Color(0.92, 0.9, 0.85)), false)
+	_solid(props, owner_node, "SarangCalendarRed", Vector3(16.2, 1.88, 6.096), Vector3(16.75, 2.0, 6.1), _mat(Color(0.65, 0.12, 0.1)), false)
+	_strand(props, owner_node, "SarangRail", Vector3(15.9, 1.75, 9.9), Vector3(17.5, 1.75, 9.9), 0.035, room_wood)
+	_solid(props, owner_node, "SarangTowel", Vector3(16.3, 1.3, 9.88), Vector3(16.75, 1.74, 9.9), _mat(Color(0.8, 0.78, 0.7)), false)
 
 	# 부엌: 아궁이, 물동이
 	_box(props, owner_node, "Agungi", Vector3(0.1, 0, 2.4), Vector3(1.0, 0.85, 3.6), Color(0.18, 0.14, 0.12))
