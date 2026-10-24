@@ -11,65 +11,66 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="9_6w3dj"]
 [ext_resource type="Script" path="res://scenes/epilogue.gd" id="10_lfws4"]
 
-[node name="Epilogue" type="Node3D" unique_id=2124106733]
+[node name="Epilogue" type="Node3D" unique_id=958962743]
 
-[node name="House" type="Node3D" parent="." unique_id=1367915861 instance=ExtResource("1_ouf66")]
+[node name="House" type="Node3D" parent="." unique_id=1142994473 instance=ExtResource("1_ouf66")]
 script = ExtResource("2_5tuck")
 
-[node name="Characters" type="Node3D" parent="." unique_id=274894800]
+[node name="Characters" type="Node3D" parent="." unique_id=778170465]
 
-[node name="Mom" type="Node3D" parent="Characters" unique_id=1381393286 instance=ExtResource("3_pucjr")]
+[node name="Mom" type="Node3D" parent="Characters" unique_id=705444250 instance=ExtResource("3_pucjr")]
 script = ExtResource("4_pqn56")
 outfit_color = Color(0.55, 0.3, 0.32, 1)
 skin_color = Color(0.84, 0.7, 0.6, 1)
 hair_color = Color(0.1, 0.07, 0.06, 1)
 hair_style = "long"
 
-[node name="Dad" type="Node3D" parent="Characters" unique_id=200363194 instance=ExtResource("3_pucjr")]
+[node name="Dad" type="Node3D" parent="Characters" unique_id=1279049582 instance=ExtResource("3_pucjr")]
 script = ExtResource("4_pqn56")
 outfit_color = Color(0.24, 0.29, 0.4, 1)
 skin_color = Color(0.76, 0.6, 0.48, 1)
 hair_color = Color(0.06, 0.06, 0.06, 1)
 
-[node name="Grandma" type="Node3D" parent="Characters" unique_id=1232399477 instance=ExtResource("3_pucjr")]
+[node name="Grandma" type="Node3D" parent="Characters" unique_id=1040259113 instance=ExtResource("3_pucjr")]
 script = ExtResource("4_pqn56")
 outfit_color = Color(0.5, 0.44, 0.36, 1)
 skin_color = Color(0.74, 0.6, 0.5, 1)
 hair_color = Color(0.5, 0.49, 0.47, 1)
 hair_style = "bun"
 
-[node name="Friend" type="Node3D" parent="Characters" unique_id=2141001607 instance=ExtResource("3_pucjr")]
+[node name="Friend" type="Node3D" parent="Characters" unique_id=32452562 instance=ExtResource("3_pucjr")]
 script = ExtResource("4_pqn56")
 outfit_color = Color(0.3, 0.45, 0.32, 1)
 hair_color = Color(0.09, 0.07, 0.06, 1)
 
-[node name="Ajussi" type="Node3D" parent="Characters" unique_id=523174699 instance=ExtResource("3_pucjr")]
+[node name="Ajussi" type="Node3D" parent="Characters" unique_id=579752522 instance=ExtResource("3_pucjr")]
 script = ExtResource("4_pqn56")
 outfit_color = Color(0.2, 0.18, 0.15, 1)
 skin_color = Color(0.55, 0.42, 0.34, 1)
 hair_color = Color(0.12, 0.11, 0.1, 1)
 hair_style = "long"
 
-[node name="NewFriend" type="Node3D" parent="Characters" unique_id=923686322 instance=ExtResource("3_pucjr")]
+[node name="NewFriend" type="Node3D" parent="Characters" unique_id=472192868 instance=ExtResource("3_pucjr")]
 script = ExtResource("4_pqn56")
 outfit_color = Color(0.6, 0.45, 0.2, 1)
 skin_color = Color(0.82, 0.68, 0.58, 1)
 hair_color = Color(0.12, 0.09, 0.07, 1)
 
-[node name="Grandpa" type="Node3D" parent="Characters" unique_id=1548757491 instance=ExtResource("5_8yude")]
+[node name="Grandpa" type="Node3D" parent="Characters" unique_id=1071533480 instance=ExtResource("5_8yude")]
 script = ExtResource("6_nscdx")
 speaker_id = "grandpa"
 outfit_color = Color(0.42, 0.4, 0.36, 1)
 skin_color = Color(0.7, 0.57, 0.47, 1)
 hair_color = Color(0.56, 0.55, 0.53, 1)
+metadata/has_model = true
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=700909468 instance=ExtResource("7_rrsvb")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1963044121 instance=ExtResource("7_rrsvb")]
 script = ExtResource("8_2vs10")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1153986658]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1483771151]
 script = ExtResource("9_6w3dj")
 
-[node name="Director" type="Node" parent="." unique_id=1420425332 node_paths=PackedStringArray("house", "camera", "mom", "dad", "grandma", "grandpa", "friend", "ajussi", "new_friend", "player", "hud")]
+[node name="Director" type="Node" parent="." unique_id=401892342 node_paths=PackedStringArray("house", "camera", "mom", "dad", "grandma", "grandpa", "friend", "ajussi", "new_friend", "player", "hud")]
 script = ExtResource("10_lfws4")
 house = NodePath("../House")
 camera = NodePath("../EpilogueCamera")
@@ -84,6 +85,6 @@ player = NodePath("../Player")
 hud = NodePath("../HUD")
 debug_enabled = true
 
-[node name="EpilogueCamera" type="Camera3D" parent="." unique_id=193043662]
+[node name="EpilogueCamera" type="Camera3D" parent="." unique_id=1768663427]
 fov = 60.0
 far = 400.0

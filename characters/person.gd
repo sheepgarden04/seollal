@@ -1,5 +1,6 @@
 # 공통 인물. 로우폴리 단계라 몸통·머리는 기본 도형이고 옷·피부·머리 색과 머리 모양만 바꾼다.
-# 앞쪽은 -Z 방향이다. 자식: Body(MeshInstance3D, 그 아래 ArmL·ArmR), Head(Node3D, 그 아래 HeadMesh·Face), Hitbox(StaticBody3D)
+# 앞쪽은 -Z 방향이다. 자식: Body(MeshInstance3D, 그 아래 ArmL·ArmR 어깨 관절), Legs(LegL·LegR 엉덩이 관절), Head(Node3D, 그 아래 HeadMesh·Face), Hitbox(StaticBody3D)
+# 모델 부품이 있으면(할아버지) 각 관절 아래에 Model이 붙고 기본 도형은 없다. 앉으면 SeatedLegs가 보인다.
 # (노션 「프로젝트 구조 v2」 family_member.tscn, 「개발 로드맵 v2」 인물 단순화)
 class_name Person
 extends Node3D
@@ -36,10 +37,10 @@ func _ready() -> void:
 	skin.albedo_color = skin_color
 	skin.roughness = 0.7
 	for arm_name in ["ArmL", "ArmR"]:
-		var arm := body.get_node_or_null(arm_name) as MeshInstance3D
-		if arm:
-			arm.material_override = material
-			(arm.get_node("Hand") as MeshInstance3D).material_override = skin
+		var arm_mesh := body.get_node_or_null(arm_name + "/Mesh") as MeshInstance3D
+		if arm_mesh:
+			arm_mesh.material_override = material
+			(arm_mesh.get_node("Hand") as MeshInstance3D).material_override = skin
 	var head_mesh := head.get_node_or_null("HeadMesh") as MeshInstance3D
 	if head_mesh:
 		head_mesh.material_override = skin
@@ -58,15 +59,17 @@ func _ready() -> void:
 		var shoe_mat := StandardMaterial3D.new()
 		shoe_mat.albedo_color = Color(0.08, 0.07, 0.07)
 		for leg in legs.get_children():
-			(leg as MeshInstance3D).material_override = trousers
-			(leg.get_node("Shoe") as MeshInstance3D).material_override = shoe_mat
+			var leg_mesh := leg.get_node_or_null("Mesh") as MeshInstance3D
+			if leg_mesh:
+				leg_mesh.material_override = trousers
+				(leg_mesh.get_node("Shoe") as MeshInstance3D).material_override = shoe_mat
 	_build_hair()
 	_apply_pose()
 	set_process(false)
 
 
 func _build_hair() -> void:
-	if hair_style == "none" or head.has_node("Hair"):
+	if hair_style == "none" or head.has_node("Hair") or head.has_node("Model"):
 		return
 	var hair_mat := StandardMaterial3D.new()
 	hair_mat.albedo_color = hair_color
@@ -137,12 +140,17 @@ func _apply_pose() -> void:
 		head.position = Vector3(0, 0.2, -0.6)
 		if legs:
 			legs.visible = false
+		if has_node("SeatedLegs"):
+			get_node("SeatedLegs").visible = false
 		return
 	body.rotation_degrees = Vector3.ZERO
 	body.position = Vector3(0, SEATED_BODY_Y if seated else STANDING_BODY_Y, 0)
 	body.scale.y = 0.9 if seated else 1.0   # 앉으면 몸통이 바닥까지 (다리는 접혀서 안 보인다)
 	if legs:
 		legs.visible = not seated
+	var seated_legs := get_node_or_null("SeatedLegs") as Node3D
+	if seated_legs:
+		seated_legs.visible = seated
 	head.position = Vector3(0, SEATED_HEAD_Y if seated else STANDING_HEAD_Y, 0)
 	hitbox.position.y = 0.0
 
@@ -189,31 +197,22 @@ func reset_head(seconds: float) -> Tween:
 
 # 팔 하나를 target 쪽으로 뻗는다 (예: 이장이 친구를 가리킨다). 처음 부를 때 팔을 만든다.
 func point_at(target: Vector3) -> void:
-	var arm := get_node_or_null("Arm") as MeshInstance3D
+	# 오른팔(어깨 관절)을 target 쪽으로 든다. 팔은 어깨에서 -Y 방향으로 뻗어 있다.
+	var arm := body.get_node_or_null("ArmR") as Node3D
 	if arm == null:
-		arm = MeshInstance3D.new()
-		arm.name = "Arm"
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.08, 0.08, 0.6)
-		arm.mesh = mesh
-		arm.material_override = body.material_override
-		add_child(arm)
-	var shoulder := global_position + Vector3(0, head.position.y - 0.3, 0)
-	arm.global_position = shoulder.lerp(target, 0.3 / maxf(shoulder.distance_to(target), 0.31))
-	arm.look_at(target, Vector3.UP)
-	arm.visible = true
-	var hanging := body.get_node_or_null("ArmR") as Node3D
-	if hanging:
-		hanging.visible = false
+		return
+	var dir := (target - arm.global_position).normalized()
+	if dir.length() < 0.01:
+		return
+	var parent_basis := (arm.get_parent() as Node3D).global_basis.orthonormalized()
+	var local_dir := parent_basis.inverse() * dir
+	arm.basis = Basis(Quaternion(Vector3.DOWN, local_dir.normalized()))
 
 
 func stop_pointing() -> void:
-	var arm := get_node_or_null("Arm")
+	var arm := body.get_node_or_null("ArmR") as Node3D
 	if arm:
-		arm.visible = false
-	var hanging := body.get_node_or_null("ArmR") as Node3D
-	if hanging:
-		hanging.visible = true
+		arm.basis = Basis.from_euler(Vector3(0, 0, deg_to_rad(0.0 if has_meta("has_model") else 6.0)))
 
 
 # 직선으로 걸어간다

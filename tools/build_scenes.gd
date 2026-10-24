@@ -102,6 +102,44 @@ func _save_bus_layout() -> void:
 
 # ---------- 인물 ----------
 
+# 최종본에 가까운 모델 부품(Blender, tools/blender/)이 있으면 기본 도형 대신 붙인다.
+# 관절은 그대로라 고개 돌리기·걷기·가리키기·앉기 코드가 바뀌지 않는다.
+func _attach_model_parts(root: Node3D, dir: String) -> void:
+	if not ResourceLoader.exists(dir + "torso.glb"):
+		return
+	var put := func(parent: Node, file: String, node_name := "Model") -> Node3D:
+		var inst: Node3D = (load(dir + file) as PackedScene).instantiate()
+		inst.name = node_name
+		_add(parent, inst, root)
+		return inst
+	var body: MeshInstance3D = root.get_node("Body")
+	body.mesh = null
+	put.call(body, "torso.glb")
+	var head: Node3D = root.get_node("Head")
+	for n in ["HeadMesh", "Face", "Neck"]:
+		var old := head.get_node_or_null(n)
+		if old:
+			head.remove_child(old)
+			old.free()
+	put.call(head, "head.glb")
+	for side in ["L", "R"]:
+		var arm: Node3D = body.get_node("Arm" + side)
+		var am := arm.get_node("Mesh")
+		arm.remove_child(am)
+		am.free()
+		arm.rotation_degrees.z = 0.0
+		arm.position = Vector3(0.235 * (-1.0 if side == "L" else 1.0), 0.355, 0.0)   # 모델 어깨: 몸통에 붙고 조금 처졌다
+		put.call(arm, "arm_%s.glb" % side.to_lower())
+		var leg: Node3D = root.get_node("Legs/Leg" + side)
+		var lm := leg.get_node("Mesh")
+		leg.remove_child(lm)
+		lm.free()
+		put.call(leg, "leg_%s.glb" % side.to_lower())
+	var seated: Node3D = put.call(root, "seated_legs.glb", "SeatedLegs")
+	seated.visible = false
+	root.set_meta("has_model", true)
+
+
 func _build_person(script_path: String) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Grandpa" if script_path.ends_with("grandpa.gd") else "Person"
@@ -120,34 +158,43 @@ func _build_person(script_path: String) -> Node3D:
 	legs.name = "Legs"
 	_add(root, legs, root)
 	for side in [-1, 1]:
-		var leg := MeshInstance3D.new()
+		# 관절(엉덩이)을 축으로 흔들 수 있게: LegL(엉덩이) → Mesh(다리) → Shoe
+		var leg := Node3D.new()
 		leg.name = "LegL" if side < 0 else "LegR"
+		leg.position = Vector3(0.11 * side, 0.69, 0)
+		_add(legs, leg, root)
+		var leg_mi := MeshInstance3D.new()
+		leg_mi.name = "Mesh"
 		var leg_mesh := CylinderMesh.new()
 		leg_mesh.top_radius = 0.095
 		leg_mesh.bottom_radius = 0.075
 		leg_mesh.height = 0.66
-		leg.mesh = leg_mesh
-		leg.position = Vector3(0.11 * side, 0.36, 0)
-		_add(legs, leg, root)
+		leg_mi.mesh = leg_mesh
+		leg_mi.position = Vector3(0, -0.33, 0)
+		_add(leg, leg_mi, root)
 		var shoe := MeshInstance3D.new()
 		shoe.name = "Shoe"
 		var shoe_mesh := BoxMesh.new()
 		shoe_mesh.size = Vector3(0.12, 0.07, 0.24)
 		shoe.mesh = shoe_mesh
 		shoe.position = Vector3(0, -0.33, -0.04)
-		_add(leg, shoe, root)
+		_add(leg_mi, shoe, root)
 
-	# 팔: 몸통(Body)에 붙어 있어서 앉거나 누우면 같이 움직인다. 색은 person.gd가 옷 색으로 칠한다.
+	# 팔: 몸통(Body)에 붙어 있어서 앉거나 누우면 같이 움직인다. ArmL(어깨) → Mesh(팔) → Hand. 색은 person.gd가 칠한다.
 	for side in [-1, 1]:
-		var arm := MeshInstance3D.new()
+		var arm := Node3D.new()
 		arm.name = "ArmL" if side < 0 else "ArmR"
+		arm.position = Vector3(0.275 * side, 0.44, 0.0)
+		arm.rotation_degrees.z = 6.0 * side
+		_add(body, arm, root)
+		var arm_mi := MeshInstance3D.new()
+		arm_mi.name = "Mesh"
 		var arm_mesh := CapsuleMesh.new()
 		arm_mesh.radius = 0.065
 		arm_mesh.height = 0.64
-		arm.mesh = arm_mesh
-		arm.position = Vector3(0.275 * side, 0.12, 0.0)
-		arm.rotation_degrees.z = 6.0 * side
-		_add(body, arm, root)
+		arm_mi.mesh = arm_mesh
+		arm_mi.position = Vector3(0, -0.32, 0)
+		_add(arm, arm_mi, root)
 		var hand := MeshInstance3D.new()
 		hand.name = "Hand"
 		var hand_mesh := SphereMesh.new()
@@ -155,7 +202,7 @@ func _build_person(script_path: String) -> Node3D:
 		hand_mesh.height = 0.11
 		hand.mesh = hand_mesh
 		hand.position.y = -0.34
-		_add(arm, hand, root)
+		_add(arm_mi, hand, root)
 
 	var head := Node3D.new()
 	head.name = "Head"
@@ -240,6 +287,8 @@ func _build_person(script_path: String) -> Node3D:
 	shape.shape = cap_shape
 	shape.position.y = 0.875
 	_add(hitbox, shape, root)
+	if script_path.ends_with("grandpa.gd"):
+		_attach_model_parts(root, "res://art/characters/grandpa/")
 	return root
 
 
