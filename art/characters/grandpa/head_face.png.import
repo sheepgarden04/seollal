@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ef1yweexpqvp"
-path="res://.godot/imported/head_grandpa_face.png-181a8dba43b3b2ee709c218efd31939b.ctex"
+uid="uid://btovc1eis36y"
+path="res://.godot/imported/head_face.png-4a59e4bd80710b7c316999cae65ac485.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://art/characters/grandpa/head_grandpa_face.png"
-dest_files=["res://.godot/imported/head_grandpa_face.png-181a8dba43b3b2ee709c218efd31939b.ctex"]
+source_file="res://art/characters/grandpa/head_face.png"
+dest_files=["res://.godot/imported/head_face.png-4a59e4bd80710b7c316999cae65ac485.ctex"]
 
 [params]
 

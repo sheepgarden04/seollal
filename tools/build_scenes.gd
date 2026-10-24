@@ -107,13 +107,19 @@ func _save_bus_layout() -> void:
 func _attach_model_parts(root: Node3D, dir: String) -> void:
 	if not ResourceLoader.exists(dir + "torso.glb"):
 		return
+	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "joints.json"))
+	var v := func(key: String) -> Vector3:
+		var a: Array = j[key]
+		return Vector3(a[0], a[1], a[2])
 	var put := func(parent: Node, file: String, node_name := "Model") -> Node3D:
 		var inst: Node3D = (load(dir + file) as PackedScene).instantiate()
 		inst.name = node_name
 		_add(parent, inst, root)
 		return inst
+	var torso_at: Vector3 = v.call("torso")
 	var body: MeshInstance3D = root.get_node("Body")
 	body.mesh = null
+	body.position = torso_at
 	put.call(body, "torso.glb")
 	var head: Node3D = root.get_node("Head")
 	for n in ["HeadMesh", "Face", "Neck"]:
@@ -121,6 +127,7 @@ func _attach_model_parts(root: Node3D, dir: String) -> void:
 		if old:
 			head.remove_child(old)
 			old.free()
+	head.position = v.call("head")
 	put.call(head, "head.glb")
 	for side in ["L", "R"]:
 		var arm: Node3D = body.get_node("Arm" + side)
@@ -128,16 +135,23 @@ func _attach_model_parts(root: Node3D, dir: String) -> void:
 		arm.remove_child(am)
 		am.free()
 		arm.rotation_degrees.z = 0.0
-		arm.position = Vector3(0.235 * (-1.0 if side == "L" else 1.0), 0.355, 0.0)   # 모델 어깨: 몸통에 붙고 조금 처졌다
+		arm.position = (v.call("arm_" + side.to_lower()) as Vector3) - torso_at   # 어깨 관절 (몸통 기준)
 		put.call(arm, "arm_%s.glb" % side.to_lower())
 		var leg: Node3D = root.get_node("Legs/Leg" + side)
 		var lm := leg.get_node("Mesh")
 		leg.remove_child(lm)
 		lm.free()
+		leg.position = v.call("leg_" + side.to_lower())   # 엉덩이 관절
 		put.call(leg, "leg_%s.glb" % side.to_lower())
 	var seated: Node3D = put.call(root, "seated_legs.glb", "SeatedLegs")
 	seated.visible = false
+	# person.gd가 자세를 바꿀 때 쓰는 관절 높이 (기본 도형 사람과 키·비율이 다르다)
+	var sit: Dictionary = j["sit"]
 	root.set_meta("has_model", true)
+	root.set_meta("stand_body", torso_at)
+	root.set_meta("stand_head", v.call("head"))
+	root.set_meta("sit_body", Vector3(torso_at.x, sit["torso_above_floor"], torso_at.z))
+	root.set_meta("sit_head", Vector3(torso_at.x, sit["head_above_floor"], (v.call("head") as Vector3).z))
 
 
 func _build_person(script_path: String) -> Node3D:

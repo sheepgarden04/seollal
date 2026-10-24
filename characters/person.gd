@@ -144,14 +144,21 @@ func _apply_pose() -> void:
 			get_node("SeatedLegs").visible = false
 		return
 	body.rotation_degrees = Vector3.ZERO
-	body.position = Vector3(0, SEATED_BODY_Y if seated else STANDING_BODY_Y, 0)
-	body.scale.y = 0.9 if seated else 1.0   # 앉으면 몸통이 바닥까지 (다리는 접혀서 안 보인다)
+	if has_meta("stand_body"):   # 모델 사람(할아버지): 관절 높이를 모델에서 받는다. 앉으면 양반다리 모델.
+		body.position = get_meta("sit_body") if seated else get_meta("stand_body")
+		body.scale.y = 1.0
+	else:
+		body.position = Vector3(0, SEATED_BODY_Y if seated else STANDING_BODY_Y, 0)
+		body.scale.y = 0.9 if seated else 1.0   # 앉으면 몸통이 바닥까지 (다리는 접혀서 안 보인다)
 	if legs:
 		legs.visible = not seated
 	var seated_legs := get_node_or_null("SeatedLegs") as Node3D
 	if seated_legs:
 		seated_legs.visible = seated
-	head.position = Vector3(0, SEATED_HEAD_Y if seated else STANDING_HEAD_Y, 0)
+	if has_meta("stand_head"):
+		head.position = get_meta("sit_head") if seated else get_meta("stand_head")
+	else:
+		head.position = Vector3(0, SEATED_HEAD_Y if seated else STANDING_HEAD_Y, 0)
 	hitbox.position.y = 0.0
 
 

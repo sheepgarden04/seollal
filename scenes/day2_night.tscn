@@ -9,28 +9,32 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="7_k15ey"]
 [ext_resource type="Script" path="res://scenes/day2_night.gd" id="8_jlblp"]
 
-[node name="Day2Night" type="Node3D" unique_id=1016784147]
+[node name="Day2Night" type="Node3D" unique_id=1219540184]
 
-[node name="House" type="Node3D" parent="." unique_id=1142994473 instance=ExtResource("1_3mj6m")]
+[node name="House" type="Node3D" parent="." unique_id=34521460 instance=ExtResource("1_3mj6m")]
 script = ExtResource("2_y2ylo")
 
-[node name="Characters" type="Node3D" parent="." unique_id=335703294]
+[node name="Characters" type="Node3D" parent="." unique_id=1367460263]
 
-[node name="Grandpa" type="Node3D" parent="Characters" unique_id=1071533480 instance=ExtResource("3_cl7vj")]
+[node name="Grandpa" type="Node3D" parent="Characters" unique_id=985143607 instance=ExtResource("3_cl7vj")]
 script = ExtResource("4_xmig1")
 speaker_id = "grandpa"
 outfit_color = Color(0.42, 0.4, 0.36, 1)
 skin_color = Color(0.7, 0.57, 0.47, 1)
 hair_color = Color(0.56, 0.55, 0.53, 1)
 metadata/has_model = true
+metadata/stand_body = Vector3(-1.164149e-10, 0.9411718, 0.030193027)
+metadata/stand_head = Vector3(1.0865359e-09, 1.2870455, -0.040596996)
+metadata/sit_body = Vector3(-1.164149e-10, 0.4448594, 0.030193027)
+metadata/sit_head = Vector3(-1.164149e-10, 0.79073304, -0.040596996)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1963044121 instance=ExtResource("5_ld0o8")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=272212800 instance=ExtResource("5_ld0o8")]
 script = ExtResource("6_puo2y")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1155627531]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1674525593]
 script = ExtResource("7_k15ey")
 
-[node name="Director" type="Node" parent="." unique_id=1551213411 node_paths=PackedStringArray("house", "grandpa", "player", "hud")]
+[node name="Director" type="Node" parent="." unique_id=1563935853 node_paths=PackedStringArray("house", "grandpa", "player", "hud")]
 script = ExtResource("8_jlblp")
 house = NodePath("../House")
 grandpa = NodePath("../Characters/Grandpa")
