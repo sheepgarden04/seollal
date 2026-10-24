@@ -65,6 +65,7 @@ func _initialize() -> void:
 		"test_place_interrupts_walk",
 		"test_story_chain",
 		"test_terrain",
+		"test_grandpa_uncanny",
 	]
 	for t in tests:
 		_current = t
@@ -1221,4 +1222,33 @@ func test_terrain() -> void:
 	var hit := space.intersect_ray(q)
 	check(not hit.is_empty() and absf(hit["position"].y - (TerrainHeight.height(-20, 16) - 0.03)) < 0.1, "지형 충돌 높이가 맞다")
 	house.queue_free()
+	await process_frame
+
+
+# 할아버지는 안 볼 때 천천히 돌아보고, 카메라가 보면 고개를 홱 돌린다
+func test_grandpa_uncanny() -> void:
+	var w := Node3D.new()
+	root.add_child(w)
+	var cam := Camera3D.new()
+	w.add_child(cam)
+	cam.make_current()
+	var g: Node3D = load("res://characters/grandpa.tscn").instantiate()
+	w.add_child(g)
+	await process_frame
+	g.place(Vector3.ZERO, 0.0)   # 앞쪽 -Z
+	check(g.has_meta("rigged"), "할아버지가 뼈대 모델이다")
+	check(g.get_node_or_null("Rig/Armature/Skeleton3D/BoneLook") != null, "BoneLook이 붙는다")
+	# 카메라는 할아버지 오른쪽(+X)에 서서 반대쪽을 본다 (할아버지를 안 본다)
+	cam.global_position = Vector3(4, 1.5, -1)
+	cam.look_at(Vector3(10, 1.5, -1))
+	g._manual_until = 0.0
+	Engine.time_scale = 4.0
+	await create_timer(6.0 * 4.0 / 4.0).timeout
+	var head: Node3D = g.get_node("Head")
+	check(head.rotation.y < -0.3, "안 보면 고개를 돌려 카메라 쪽을 본다 (%.2f)" % head.rotation.y)
+	cam.look_at(g.global_position + Vector3(0, 1.4, 0))
+	await create_timer(0.6).timeout
+	check(absf(head.rotation.y) < 0.05, "보면 고개를 홱 돌린다 (%.2f)" % head.rotation.y)
+	Engine.time_scale = 1.0
+	w.queue_free()
 	await process_frame

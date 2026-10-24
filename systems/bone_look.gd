@@ -9,6 +9,8 @@ extends SkeletonModifier3D
 @export var neck_bone := "neck"
 @export var arm_bone := "RightArm"
 var point_target: Variant = null   # Vector3 (월드) 또는 null
+var head_tilt_degrees := 0.0   # 고개를 옆으로 살짝 기울인다 (할아버지: 섬뜩하게)
+var neck_stretch := 0.0        # 목을 이만큼(m) 늘인다
 
 
 func _process_modification() -> void:
@@ -22,6 +24,18 @@ func _process_modification() -> void:
 		var turn := root_q * q * root_q.inverse()   # 캐릭터 기준 → 스켈레톤 기준
 		_rotate_bone_global(skel, skel.find_bone(neck_bone), Quaternion.IDENTITY.slerp(turn, 0.35))
 		_rotate_bone_global(skel, skel.find_bone(head_bone), Quaternion.IDENTITY.slerp(turn, 0.65))
+	if neck_stretch > 0.0:
+		var hi := skel.find_bone(head_bone)
+		if hi >= 0:
+			var gp := skel.get_bone_global_pose(hi)
+			var up := (gp.origin - skel.get_bone_global_pose(skel.find_bone(neck_bone)).origin).normalized()
+			gp.origin += up * neck_stretch / skel.global_basis.get_scale().y
+			skel.set_bone_global_pose(hi, gp)
+	if head_tilt_degrees != 0.0:
+		var hi := skel.find_bone(head_bone)
+		if hi >= 0:
+			var fwd := _person_to_skeleton(skel) * Vector3.FORWARD
+			_rotate_bone_global(skel, hi, Quaternion(fwd.normalized(), deg_to_rad(head_tilt_degrees)))
 	if point_target != null:
 		var idx := skel.find_bone(arm_bone)
 		if idx >= 0:
