@@ -32,6 +32,7 @@ func _ready() -> void:
 	_look.head_tilt_degrees = 6.0
 	_look.neck_stretch = 0.018
 	_apply_doll_look()
+	_add_eyes()
 
 
 # 🟡 그림체 (A+C): 몸은 PS1처럼 뭉개고 떨리게, 얼굴만 사진처럼 선명하게 (shaders/doll_person.gdshader)
@@ -55,6 +56,56 @@ func _apply_doll_look() -> void:
 			m.set_shader_parameter("face_tint", Color(0.92, 0.92, 0.9))  # 얼굴: 빛바랜 사진
 			mi.set_surface_override_material(i, m)
 		_doll_meshes.append(mi)
+
+
+# 🟡 눈: 얼굴 그림 위에 진짜 같은 눈을 박는다 (머리 뼈를 따라 움직인다). 위치는 모델의 기본 자세에서 잰 값.
+const EYES := [Vector3(-0.0375, 1.4485, 0.1), Vector3(0.0235, 1.4485, 0.1)]   # 모델 기준 (m, 모델 앞쪽 +Z)
+var _eye_mats: Array[ShaderMaterial] = []
+var _eye_nodes: Array[Node3D] = []
+
+func _add_eyes() -> void:
+	var hi := _skeleton.find_bone("Head")
+	if hi < 0:
+		return
+	var rig := get_node("Rig") as Node3D
+	var attach := BoneAttachment3D.new()
+	attach.name = "Eyes"
+	attach.bone_name = "Head"
+	_skeleton.add_child(attach)
+	var head_rest := _skeleton.global_transform * _skeleton.get_bone_global_rest(hi)
+	var shader := load("res://shaders/doll_eye.gdshader") as Shader
+	for p: Vector3 in EYES:
+		var eye := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.5
+		sphere.height = 1.0
+		sphere.radial_segments = 24
+		sphere.rings = 12
+		eye.mesh = sphere
+		var m := ShaderMaterial.new()
+		m.shader = shader
+		eye.material_override = m
+		eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		attach.add_child(eye)
+		var world := rig.global_transform * Transform3D(Basis.from_scale(Vector3(0.0155, 0.0066, 0.004)), p)
+		eye.transform = head_rest.affine_inverse() * world
+		_eye_mats.append(m)
+		_eye_nodes.append(eye)
+
+
+# 홍채가 카메라를 따라간다 (눈 안에서만, 0.3cm까지)
+func _update_eyes() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	for i in _eye_nodes.size():
+		var eye := _eye_nodes[i]
+		var local := eye.global_transform.orthonormalized().affine_inverse() * cam.global_position
+		var dir := local.normalized()
+		var look := Vector2(dir.x, dir.y) * 0.6
+		if dir.z < 0.0:   # 뒤쪽이면 가장자리에 붙는다
+			look = look.normalized() * 0.3 if look.length() > 0.001 else Vector2.ZERO
+		_eye_mats[i].set_shader_parameter("look", look.limit_length(0.3))
 
 
 func _update_face_center() -> void:
@@ -89,6 +140,7 @@ func _physics_process(delta: float) -> void:
 	if not uncanny or _anim == null or not visible:
 		return
 	_update_face_center()
+	_update_eyes()
 	_stutter(delta)
 	_watch(delta)
 
