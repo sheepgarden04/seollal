@@ -31,15 +31,42 @@ func _ready() -> void:
 		return
 	_look.head_tilt_degrees = 6.0
 	_look.neck_stretch = 0.018
+	_apply_doll_look()
+
+
+# 🟡 그림체 (A+C): 몸은 PS1처럼 뭉개고 떨리게, 얼굴만 사진처럼 선명하게 (shaders/doll_person.gdshader)
+var _doll_meshes: Array[MeshInstance3D] = []
+var _skeleton: Skeleton3D
+
+func _apply_doll_look() -> void:
+	var shader := load("res://shaders/doll_person.gdshader") as Shader
+	_skeleton = get_node("Rig").find_children("*", "Skeleton3D", true, false)[0]
 	for mesh in get_node("Rig").find_children("*", "MeshInstance3D", true, false):
 		var mi := mesh as MeshInstance3D
 		for i in mi.mesh.get_surface_count():
-			var m := mi.get_active_material(i) as BaseMaterial3D
-			if m:
-				m = m.duplicate()
-				m.albedo_color = Color(0.8, 0.84, 0.88)   # 핏기 없이
-				m.roughness = 1.0
-				mi.set_surface_override_material(i, m)
+			var src := mi.get_active_material(i) as BaseMaterial3D
+			if src == null:
+				continue
+			var m := ShaderMaterial.new()
+			m.shader = shader
+			m.set_shader_parameter("tex_sharp", src.albedo_texture)
+			m.set_shader_parameter("tex_block", src.albedo_texture)
+			m.set_shader_parameter("tint", Color(0.8, 0.83, 0.86))       # 몸: 핏기 없이
+			m.set_shader_parameter("face_tint", Color(0.92, 0.92, 0.9))  # 얼굴: 빛바랜 사진
+			mi.set_surface_override_material(i, m)
+		_doll_meshes.append(mi)
+
+
+func _update_face_center() -> void:
+	if _skeleton == null:
+		return
+	var hi := _skeleton.find_bone("Head")
+	if hi < 0:
+		return
+	var head_pose := _skeleton.global_transform * _skeleton.get_bone_global_pose(hi)
+	var c := head_pose.origin + head_pose.basis.y.normalized() * 0.15 - global_basis.z.normalized() * 0.03
+	for mi in _doll_meshes:
+		mi.set_instance_shader_parameter("face_center", c)
 
 
 func _now() -> float:
@@ -61,6 +88,7 @@ func reset_head(seconds: float) -> Tween:
 func _physics_process(delta: float) -> void:
 	if not uncanny or _anim == null or not visible:
 		return
+	_update_face_center()
 	_stutter(delta)
 	_watch(delta)
 
