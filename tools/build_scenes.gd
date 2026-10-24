@@ -1602,6 +1602,16 @@ func _collider(parent: Node, owner_node: Node, size: Vector3) -> void:
 	_add(body, cs, owner_node)
 
 
+func _smoke(parent: Node, owner_node: Node, smoke_name: String, pos: Vector3, thickness: float, tint := Color(0.78, 0.78, 0.8, 0.55)) -> void:
+	var p := CPUParticles3D.new()
+	p.name = smoke_name
+	p.position = pos
+	p.set_script(load("res://systems/smoke_plume.gd"))
+	p.set("thickness", thickness)
+	p.set("tint", tint)
+	_add(parent, p, owner_node)
+
+
 # 보이지 않는 충돌 상자 (다리 달린 평상처럼 모양과 충돌이 다른 물건)
 func _collider_box(parent: Node, owner_node: Node, body_name: String, center: Vector3, size: Vector3) -> void:
 	var body := StaticBody3D.new()
@@ -1756,11 +1766,11 @@ func _village_house(geo: Node, owner_node: Node, house_name: String, x0: float, 
 		_cylinder(node, owner_node, "Briquette%d" % k, Vector3(gx + 1.3 + k * 0.32, 0, gate_z + (0.45 if gate_south else -0.45)), 0.075, 0.15 * (1 + k % 2), ash)
 	# 사는 집 티: 빨랫줄, 장작, 빈 개집, 평상, 고무대야, 연통, TV 안테나, 경운기 (집마다 조금씩 다르다)
 	var yard_near := bz1 + 0.9 if gate_south else bz0 - 0.9
-	_house_details(node, owner_node, house_name, x0, x1, gx, yard_near, gate_z, gate_south, bx0, bw, bz0, bz1, 2.7 + roof_h, collapsed)
+	_house_details(node, owner_node, house_name, x0, x1, gx, yard_near, gate_z, gate_south, bx0, bw, bz0, bz1, 2.7 + roof_h, collapsed, lit)
 
 
 # 마당 물건. d는 툇마루 끝에서 대문 쪽으로 잰 거리(m).
-func _house_details(node: Node3D, owner_node: Node, house_name: String, x0: float, x1: float, gx: float, yard_near: float, gate_z: float, gate_south: bool, bx0: float, bw: float, bz0: float, bz1: float, ridge_y: float, collapsed: bool) -> void:
+func _house_details(node: Node3D, owner_node: Node, house_name: String, x0: float, x1: float, gx: float, yard_near: float, gate_z: float, gate_south: bool, bx0: float, bw: float, bz0: float, bz1: float, ridge_y: float, collapsed: bool, lit: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(house_name)
 	var dir := 1.0 if gate_south else -1.0
@@ -1820,6 +1830,8 @@ func _house_details(node: Node3D, owner_node: Node, house_name: String, x0: floa
 	_solid(node, owner_node, "FluePipeH", Vector3(bx0 - 0.9, 0.95, cz - 0.07), Vector3(bx0, 1.09, cz + 0.07), metal, false)
 	_cylinder(node, owner_node, "FluePipeV", Vector3(bx0 - 0.97, 0.95, cz), 0.075, 2.4, metal)
 	_cylinder(node, owner_node, "FlueCap", Vector3(bx0 - 0.97, 3.35, cz), 0.16, 0.08, metal, 0.02)
+	if lit:   # 사람이 사는 집: 연통에서 연기가 난다 (그런데 밖에는 아무도 없다)
+		_smoke(node, owner_node, "FlueSmoke", Vector3(bx0 - 0.97, 3.5, cz), 1.0)
 
 	# TV 안테나 (지붕 마루 위)
 	if not collapsed and rng.randf() < 0.75:
@@ -2191,6 +2203,7 @@ func _build_feast_prep(village: Node, owner_node: Node) -> void:
 		_solid(prep, owner_node, "Ember%d" % k, Vector3(cx - 0.25, 0.05, 44.88), Vector3(cx + 0.25, 0.3, 44.9), ember, false)
 		_cylinder(prep, owner_node, "Cauldron%d" % k, Vector3(cx, 0.5, 45.4), 0.45, 0.45, iron, 0.6)
 		_cylinder(prep, owner_node, "CauldronLid%d" % k, Vector3(cx, 0.95, 45.4), 0.55, 0.06, _mat(Color(0.45, 0.32, 0.2)), 0.5)
+		_smoke(prep, owner_node, "Steam%d" % k, Vector3(cx, 1.05, 45.4), 2.2, Color(0.95, 0.95, 0.96, 0.7))
 	_solid(prep, owner_node, "Firewood", Vector3(24.2, 0, 46.2), Vector3(28.0, 0.5, 46.8), _tmat("wood", Color(0.7, 0.62, 0.55), 1.0))
 	var glow := OmniLight3D.new()
 	glow.name = "StoveGlow"

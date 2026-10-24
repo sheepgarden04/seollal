@@ -78,8 +78,12 @@ func _build_hair() -> void:
 	back.material_override = hair_mat
 	match hair_style:
 		"short":
-			back_mesh.size = Vector3(0.25, 0.12, 0.06)
-			back.position = Vector3(0, -0.01, 0.11)
+			# 뒤통수를 감싸는 둥근 머리 (상자는 옆에서 보면 눈가리개처럼 보였다)
+			var nape := SphereMesh.new()
+			nape.radius = 0.141
+			nape.height = 0.24
+			back.mesh = nape
+			back.position = Vector3(0, 0.025, 0.04)
 		"long":
 			back_mesh.size = Vector3(0.27, 0.34, 0.07)
 			back.position = Vector3(0, -0.1, 0.11)
