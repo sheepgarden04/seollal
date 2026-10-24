@@ -1595,7 +1595,7 @@ func _texture_for(color: Color) -> Array:
 		[Color(0.72, 0.68, 0.6), "plaster", Color(0.95, 0.93, 0.9), 2.0],     # 흙벽·회벽
 		[Color(0.5, 0.47, 0.42), "stone_wall", Color(0.74, 0.73, 0.72), 2.4], # 돌담
 		[Color(0.42, 0.3, 0.2), "wood", Color(0.78, 0.72, 0.66), 1.6],        # 마루
-		[Color(0.55, 0.56, 0.58), "snow", Color(0.8, 0.82, 0.86), 4.0],       # 눈 덮인 땅
+		[Color(0.55, 0.56, 0.58), "snow", Color(0.9, 0.91, 0.94), 4.0],       # 눈 덮인 땅
 		[Color(0.3, 0.2, 0.12), "wood", Color(0.7, 0.62, 0.55), 1.2],         # 대문
 		[Color(0.33, 0.3, 0.27), "road", Color(0.6, 0.58, 0.55), 2.0],        # 부엌 흙바닥
 	]
@@ -1996,6 +1996,8 @@ func _house_details(node: Node3D, owner_node: Node, house_name: String, x0: floa
 
 func _pine(_parent: Node, _owner_node: Node, _tree_name: String, pos: Vector3, h: float) -> void:
 	# 소나무는 한꺼번에 MultiMesh로 그린다 (iPad: 그리기 호출 수백 개 → 4개). _flush_pines가 만든다.
+	if pos.y == 0.0:
+		pos.y = TerrainHeight.height(pos.x, pos.z)   # 언덕 위에 심는다
 	_pines.append([pos, h])
 
 
@@ -2020,6 +2022,7 @@ func _flush_pines(parent: Node, owner_node: Node) -> void:
 
 
 func _bare_tree(parent: Node, owner_node: Node, tree_name: String, pos: Vector3, h: float, rng: RandomNumberGenerator) -> void:
+	pos.y += TerrainHeight.height(pos.x, pos.z)
 	var bark := _tmat("bark", Color(0.7, 0.7, 0.7), 1.0)
 	_cylinder(parent, owner_node, tree_name + "Trunk", pos, 0.12 * h / 5.0 + 0.05, h * 0.6, bark, 0.06 * h / 5.0 + 0.03)
 	for i in 4:
@@ -2048,7 +2051,7 @@ func _build_village(geo: Node3D, owner_node: Node) -> void:
 	_add(geo, village, owner_node)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2004
-	var snow := _tmat("snow", Color(0.76, 0.78, 0.83), 4.0)
+	var snow := _tmat("snow", Color(0.9, 0.91, 0.94), 4.0)
 	var road := _tmat("road", Color(0.85, 0.83, 0.8), 3.0)
 	var concrete := _tmat("concrete", Color(0.75, 0.75, 0.73), 2.0)
 	var wood := _tmat("wood", Color(0.8, 0.75, 0.7), 1.2)
@@ -2056,6 +2059,12 @@ func _build_village(geo: Node3D, owner_node: Node) -> void:
 	# 땅: 개울 자리만 비운다
 	_solid(village, owner_node, "GroundNorth", Vector3(-62, -0.2, -34), Vector3(76, 0, 66), snow)
 	_solid(village, owner_node, "GroundSouth", Vector3(-62, -0.2, 70), Vector3(76, 0, 114), snow)
+	# 빈 땅의 높낮이 (systems/terrain_height.gd). 메시·충돌은 실행할 때 만든다.
+	var terrain := Node3D.new()
+	terrain.name = "Terrain"
+	terrain.set_script(load("res://systems/terrain.gd"))
+	terrain.set("material", snow)
+	_add(village, terrain, owner_node)
 	_solid(village, owner_node, "StreamBed", Vector3(-62, -1.1, 66), Vector3(76, -0.9, 70), _tmat("stone_wall", Color(0.4, 0.4, 0.42), 1.2))
 	var water := StandardMaterial3D.new()
 	water.albedo_color = Color(0.08, 0.1, 0.12)

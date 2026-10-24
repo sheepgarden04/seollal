@@ -64,6 +64,7 @@ func _initialize() -> void:
 		"test_epilogues",
 		"test_place_interrupts_walk",
 		"test_story_chain",
+		"test_terrain",
 	]
 	for t in tests:
 		_current = t
@@ -1188,3 +1189,36 @@ func test_story_chain() -> void:
 		var expected := "" if i == chain.size() - 1 else "res://scenes/%s.tscn" % chain[i + 1]
 		check(d.next_scene == expected, "%s 다음은 %s (지금: %s)" % [chain[i], expected, d.next_scene])
 		scene.free()
+
+
+# 땅의 높낮이: 이야기 장소(마커)·구역·사람 자리는 평평하고, 빈 땅에는 실제로 언덕이 있다
+func test_terrain() -> void:
+	var house: Node3D = load("res://spaces/house.tscn").instantiate()
+	root.add_child(house)
+	await process_frame
+	var bumpy: Array = []
+	for m in house.get_node("Markers").get_children():
+		var p: Vector3 = m.global_position
+		if TerrainHeight.height(p.x, p.z) > 0.02:
+			bumpy.append("%s %.2f" % [m.name, TerrainHeight.height(p.x, p.z)])
+	check(bumpy.is_empty(), "마커는 평평한 땅 위에 있다 " + str(bumpy))
+	var zone_bumpy: Array = []
+	for z in house.get_node("Zones").get_children():
+		var p: Vector3 = z.global_position
+		if TerrainHeight.height(p.x, p.z) > 0.02:
+			zone_bumpy.append(z.name)
+	check(zone_bumpy.is_empty(), "구역도 평평한 땅 위에 있다 " + str(zone_bumpy))
+	var top := 0.0
+	for x in range(-30, 0, 2):
+		top = maxf(top, TerrainHeight.height(float(x), 16.0))
+	check(top > 0.3, "집 뒤 빈 땅에는 언덕이 있다 (%.2f m)" % top)
+	check(TerrainHeight.height(0.0, -30.0) > 5.0, "뒷산 쪽은 높다")
+	check(house.get_node("Geometry/Village/Terrain/TerrainBody") != null, "지형 충돌이 만들어진다")
+	# 언덕 위에서 떨어뜨린 물체가 지형에 걸린다
+	var space := house.get_world_3d().direct_space_state
+	await process_frame
+	var q := PhysicsRayQueryParameters3D.create(Vector3(-20, 30, 16), Vector3(-20, -5, 16))
+	var hit := space.intersect_ray(q)
+	check(not hit.is_empty() and absf(hit["position"].y - (TerrainHeight.height(-20, 16) - 0.03)) < 0.1, "지형 충돌 높이가 맞다")
+	house.queue_free()
+	await process_frame

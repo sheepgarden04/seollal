@@ -8,8 +8,8 @@ extends Node3D
 const PRESETS := {
 	# 엷은 겨울 낮
 	"day_snow": {
-		"background": Color(0.7, 0.75, 0.81), "ambient": Color(0.8, 0.84, 0.9), "ambient_energy": 0.7,
-		"moon_color": Color(1.0, 0.97, 0.92), "moon_energy": 0.95, "interior_lights": false, "fog_density": 0.006, "fog_color": Color(0.74, 0.78, 0.84),
+		"background": Color(0.72, 0.77, 0.83), "ambient": Color(0.85, 0.88, 0.92), "ambient_energy": 0.8,
+		"moon_color": Color(1.0, 0.97, 0.92), "moon_energy": 1.05, "interior_lights": false, "fog_density": 0.006, "fog_color": Color(0.74, 0.78, 0.84),
 	},
 	# 푸른 어둠 + 안쪽 노란 불빛 (1일차 저녁)
 	"dusk": {
