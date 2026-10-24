@@ -59,7 +59,8 @@ func _apply_doll_look() -> void:
 
 
 # 🟡 눈: 얼굴 그림 위에 진짜 같은 눈을 박는다 (머리 뼈를 따라 움직인다). 위치는 모델의 기본 자세에서 잰 값.
-const EYES := [Vector3(-0.0375, 1.4485, 0.1), Vector3(0.0235, 1.4485, 0.1)]   # 모델 기준 (m, 모델 앞쪽 +Z)
+# 모델 기준 (m, 모델 앞쪽 +Z). 얼굴이 옆으로 휘어서 눈마다 피부 깊이와 바깥쪽 각도(도)가 다르다
+const EYES := [[Vector3(-0.0375, 1.4485, 0.0995), -6.5], [Vector3(0.0235, 1.4485, 0.0968), 10.7]]
 var _eye_mats: Array[ShaderMaterial] = []
 var _eye_nodes: Array[Node3D] = []
 
@@ -74,7 +75,8 @@ func _add_eyes() -> void:
 	_skeleton.add_child(attach)
 	var head_rest := _skeleton.global_transform * _skeleton.get_bone_global_rest(hi)
 	var shader := load("res://shaders/doll_eye.gdshader") as Shader
-	for p: Vector3 in EYES:
+	for spec: Array in EYES:
+		var p: Vector3 = spec[0]
 		var eye := MeshInstance3D.new()
 		var sphere := SphereMesh.new()
 		sphere.radius = 0.5
@@ -87,7 +89,7 @@ func _add_eyes() -> void:
 		eye.material_override = m
 		eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		attach.add_child(eye)
-		var world := rig.global_transform * Transform3D(Basis.from_scale(Vector3(0.0155, 0.0066, 0.004)), p)
+		var world := rig.global_transform * Transform3D(Basis(Vector3.UP, deg_to_rad(spec[1])) * Basis.from_scale(Vector3(0.0155, 0.0066, 0.004)), p)
 		eye.transform = head_rest.affine_inverse() * world
 		_eye_mats.append(m)
 		_eye_nodes.append(eye)
