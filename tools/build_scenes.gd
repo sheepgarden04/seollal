@@ -1638,6 +1638,9 @@ func _invisible_wall(parent: Node, owner_node: Node, wall_name: String, from: Ve
 
 # 맞배지붕: lo~hi(x,z) 바닥 위 base_y에서 height만큼 솟는다. ridge_x면 용마루가 x 방향.
 func _roof(parent: Node, owner_node: Node, roof_name: String, lo: Vector2, hi: Vector2, base_y: float, height: float, mat: Material, ridge_x := true, sag := 0.0) -> MeshInstance3D:
+	# 기와지붕은 한옥처럼 처마가 휘고 네 귀가 들린다. 내려앉은 지붕(sag)·함석·슬레이트는 그대로 삼각 지붕.
+	if sag == 0.0 and _is_tile(mat):
+		return _hanok_roof(parent, owner_node, roof_name, lo, hi, base_y, height, mat, ridge_x)
 	var m := MeshInstance3D.new()
 	m.name = roof_name
 	var prism := PrismMesh.new()
@@ -1650,6 +1653,75 @@ func _roof(parent: Node, owner_node: Node, roof_name: String, lo: Vector2, hi: V
 	m.rotation_degrees = Vector3(0, 90.0 if ridge_x else 0.0, sag)
 	m.material_override = mat
 	_add(parent, m, owner_node)
+	return m
+
+
+func _is_tile(mat: Material) -> bool:
+	var sm := mat as StandardMaterial3D
+	return sm != null and sm.albedo_texture != null and sm.albedo_texture.resource_path.ends_with("roof_tile.jpg")
+
+
+# 한옥 기와지붕: 용마루에서 처마까지 오목하게 휘고, 양 끝(추녀)이 위로 들린다. 앞뒷면 모두 그린다(처마 밑에서 올려다봐도 보이게).
+func _hanok_roof(parent: Node, owner_node: Node, roof_name: String, lo: Vector2, hi: Vector2, base_y: float, height: float, mat: Material, ridge_x: bool) -> MeshInstance3D:
+	var length := (hi.x - lo.x) if ridge_x else (hi.y - lo.y)
+	var depth := (hi.y - lo.y) if ridge_x else (hi.x - lo.x)
+	const NU := 14
+	const NV := 6
+	var curve := height * 0.16     # 지붕면이 오목한 정도
+	var lift := minf(0.55, height * 0.28)   # 추녀가 들리는 높이
+	var point := func(u: float, v: float, side: float) -> Vector3:
+		var e := absf(u * 2.0 - 1.0)
+		var y := height * (1.0 - v) - curve * sin(PI * v) + lift * pow(e, 5.0) * v * v
+		var x := (u - 0.5) * length * (1.0 + 0.025 * v * v * e)
+		return Vector3(x, y, side * v * depth * 0.5 * (1.0 + 0.04 * pow(e, 4.0)))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var quad := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+		for tri in [[a, c, b], [a, d, c]]:
+			for p in tri:
+				st.add_vertex(p)
+	for side in [-1.0, 1.0]:
+		for i in NU:
+			for j in NV:
+				var u0 := float(i) / NU
+				var u1 := float(i + 1) / NU
+				var v0 := float(j) / NV
+				var v1 := float(j + 1) / NV
+				quad.call(point.call(u0, v0, side), point.call(u1, v0, side), point.call(u1, v1, side), point.call(u0, v1, side))
+	# 박공(양 끝 삼각형): 처마 높이 아래로는 막지 않는다
+	for u in [0.0, 1.0]:
+		var bottom := Vector3((u - 0.5) * length, height * 0.08, 0)
+		for j in NV:
+			for side in [-1.0, 1.0]:
+				var a: Vector3 = point.call(u, float(j) / NV, side)
+				var b: Vector3 = point.call(u, float(j + 1) / NV, side)
+				for p in ([a, bottom, b] if (side > 0.0) == (u > 0.5) else [a, b, bottom]):
+					st.add_vertex(p)
+	st.index()
+	st.generate_normals()
+	var m := MeshInstance3D.new()
+	m.name = roof_name
+	m.mesh = st.commit()
+	# 처마 밑에서 올려다봐도 보이게 양면으로 그린다
+	var key := "twosided|" + str(mat.get_instance_id())
+	if not _materials.has(key):
+		var two := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+		two.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_materials[key] = two
+	mat = _materials[key]
+	m.position = Vector3((lo.x + hi.x) * 0.5, base_y, (lo.y + hi.y) * 0.5)
+	m.rotation_degrees.y = 0.0 if ridge_x else 90.0
+	m.material_override = mat
+	_add(parent, m, owner_node)
+	# 용마루: 짙은 기와를 한 줄 올린다
+	var ridge := MeshInstance3D.new()
+	ridge.name = "Ridge"
+	var rb := BoxMesh.new()
+	rb.size = Vector3(length * 1.01, 0.16, 0.26)
+	ridge.mesh = rb
+	ridge.position = Vector3(0, height + 0.02, 0)
+	ridge.material_override = _mat(Color(0.16, 0.16, 0.17))
+	_add(m, ridge, owner_node)
 	return m
 
 
@@ -1677,7 +1749,8 @@ func _strand(parent: Node, owner_node: Node, strand_name: String, a: Vector3, b:
 	var bm := BoxMesh.new()
 	bm.size = Vector3(thickness, thickness, a.distance_to(b))
 	m.mesh = bm
-	m.transform = Transform3D(Basis.looking_at(b - a, Vector3.UP), (a + b) * 0.5)
+	var up := Vector3.UP if absf((b - a).normalized().y) < 0.99 else Vector3.FORWARD   # 수직 줄
+	m.transform = Transform3D(Basis.looking_at(b - a, up), (a + b) * 0.5)
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_add(parent, m, owner_node)
