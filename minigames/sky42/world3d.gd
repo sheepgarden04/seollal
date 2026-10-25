@@ -17,6 +17,8 @@ const MODELS := {
 	"boss": {"path": "res://models/boss.glb", "span": 9.0, "yaw": -PI / 2.0},
 }
 
+const CARRIER := {"path": "res://models/carrier.glb", "length": 17.0, "yaw": PI / 2.0}   # 뱃머리가 +X인 모델
+
 var main: Node
 var cam: Camera3D
 var ocean_mat: ShaderMaterial
@@ -48,7 +50,8 @@ func setup(m: Node) -> void:
 		island_meshes.append(_island_mesh(100 + i * 17, 56 + i * 14, 48 + i * 11))
 	for i in 4:
 		cloud_texs.append(_cloud_tex(500 + i * 31, 128 + i * 24, 64 + i * 10))
-	carrier = _carrier()
+	carrier = _carrier_model() if ResourceLoader.exists(CARRIER["path"]) else _carrier()
+	_add_wake(carrier)
 	add_child(carrier)
 
 
@@ -69,9 +72,10 @@ func _env() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.05
 	env.glow_enabled = true
-	env.glow_intensity = 0.7
-	env.glow_bloom = 0.06
-	env.glow_hdr_threshold = 1.0
+	env.glow_intensity = 1.0
+	env.glow_bloom = 0.08
+	env.glow_hdr_threshold = 0.9
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.12
 	env.adjustment_contrast = 1.06
@@ -211,10 +215,10 @@ func _bullets() -> void:
 	bullet_mesh = cm
 	bullet_mat = StandardMaterial3D.new()
 	bullet_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bullet_mat.albedo_color = Color(1.0, 0.85, 0.35)
+	bullet_mat.albedo_color = Color(1.0, 0.95, 0.7)
 	bullet_mat.emission_enabled = true
-	bullet_mat.emission = Color(1.0, 0.75, 0.2)
-	bullet_mat.emission_energy_multiplier = 4.0
+	bullet_mat.emission = Color(1.0, 0.8, 0.3)
+	bullet_mat.emission_energy_multiplier = 9.0
 	var sm := SphereMesh.new()
 	sm.radius = 0.16
 	sm.height = 0.32
@@ -225,8 +229,30 @@ func _bullets() -> void:
 	ebullet_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ebullet_mat.albedo_color = Color(1.0, 0.45, 0.3)
 	ebullet_mat.emission_enabled = true
-	ebullet_mat.emission = Color(1.0, 0.25, 0.1)
-	ebullet_mat.emission_energy_multiplier = 5.0
+	ebullet_mat.emission = Color(1.0, 0.3, 0.1)
+	ebullet_mat.emission_energy_multiplier = 9.0
+	# 탄 주위에 번지는 빛 (가산 혼합 빌보드)
+	halo_mine = _halo_mat(Color(1.0, 0.75, 0.25, 0.85))
+	halo_enemy = _halo_mat(Color(1.0, 0.3, 0.12, 0.9))
+	halo_mesh = QuadMesh.new()
+	halo_mesh.size = Vector2.ONE
+
+
+var halo_mine: StandardMaterial3D
+var halo_enemy: StandardMaterial3D
+var halo_mesh: QuadMesh
+
+
+func _halo_mat(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_texture = _soft_dot()
+	m.albedo_color = c
+	m.no_depth_test = false
+	return m
 
 
 # ---------------- 섬·구름·항모 ----------------
@@ -365,6 +391,55 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, c: Color, rough := 0.8, m
 	parent.add_child(mi)
 
 
+# Meshy 항공모함 모델: 길이를 맞추고 뱃머리를 화면 위(-Z)로, 갑판 높이를 맞춘다
+func _carrier_model() -> Node3D:
+	var c := Node3D.new()
+	var inst: Node3D = (load(CARRIER["path"]) as PackedScene).instantiate()
+	var pivot := Node3D.new()
+	pivot.add_child(inst)
+	var aabb := _aabb(inst, Transform3D.IDENTITY)
+	var length := maxf(aabb.size.x, aabb.size.z)
+	var s: float = CARRIER["length"] / maxf(length, 0.001)
+	inst.position = -aabb.get_center()
+	pivot.scale = Vector3.ONE * s
+	pivot.rotation.y = CARRIER["yaw"]
+	# 바닥(용골)이 물에 살짝 잠기게
+	pivot.position.y = aabb.size.y * s * 0.5 - 0.35
+	c.add_child(pivot)
+	return c
+
+
+# 배가 지나간 물결 (뒤쪽 흰 항적, 뱃머리 양옆 물보라)
+func _add_wake(c: Node3D) -> void:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = _soft_dot()
+	m.albedo_color = Color(0.92, 0.96, 1.0, 0.55)
+	for i in 7:
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.orientation = PlaneMesh.FACE_Y
+		qm.size = Vector2(2.2 + i * 0.7, 2.6)
+		q.mesh = qm
+		q.material_override = m
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		q.position = Vector3(0, 0.04, 8.6 + i * 1.9)
+		q.transparency = i / 8.0
+		c.add_child(q)
+	for side in [-1.0, 1.0]:
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.orientation = PlaneMesh.FACE_Y
+		qm.size = Vector2(0.7, 4.0)
+		q.mesh = qm
+		q.material_override = m
+		q.transparency = 0.35
+		q.position = Vector3(side * 1.95, 0.04, -5.6)
+		q.rotation.y = side * 0.22
+		c.add_child(q)
+
+
 func _carrier() -> Node3D:
 	var c := Node3D.new()
 	var hull := Color(0.26, 0.28, 0.31)
@@ -408,7 +483,7 @@ func sync(delta: float) -> void:
 		alive[main.player.get_instance_id()] = true
 		pv.visible = main.player.visible and main.state != 0
 		var on_deck: bool = main.state == 1 and main.state_t < 2.0
-		pv.position = to3(main.player.position, 0.95 if on_deck else lerpf(1.0, PLANE_Y, clampf((main.state_t - 2.0) / 0.8, 0, 1)) if main.state == 1 else PLANE_Y)
+		pv.position = to3(main.player.position, 1.15 if on_deck else lerpf(1.0, PLANE_Y, clampf((main.state_t - 2.0) / 0.8, 0, 1)) if main.state == 1 else PLANE_Y)
 		var k: float = 1.0 - main.roll_t / main.ROLL_TIME if main.roll_t > 0.0 else 0.0
 		var vx := _lateral(main.player, pv.position)
 		var b := lerpf(bank.get(main.player.get_instance_id(), 0.0), clampf(-vx * 0.25, -0.7, 0.7), minf(1.0, delta * 8.0))
@@ -450,12 +525,13 @@ func sync(delta: float) -> void:
 		alive[s.get_instance_id()] = true
 		v.position = to3(s.position, PLANE_Y)
 		var vel: Vector2 = b[1]
-		v.rotation = Vector3(-PI / 2.0, -vel.angle() - PI / 2.0, 0)
+		(v.get_child(0) as Node3D).rotation = Vector3(-PI / 2.0, -vel.angle() - PI / 2.0, 0)
 	for b in main.ebullets:
 		var s: Sprite2D = b[0]
 		var v := _get_bullet(s, false)
 		alive[s.get_instance_id()] = true
 		v.position = to3(s.position, PLANE_Y)
+		(v.get_child(1) as Node3D).scale = Vector3.ONE * (0.9 + 0.25 * sin(Time.get_ticks_msec() * 0.02 + s.position.x))
 	for it in main.items:
 		var v := _get_pow(it)
 		alive[it.get_instance_id()] = true
@@ -496,13 +572,35 @@ func _vis_for(n: Node, key: String, red := false) -> Node3D:
 func _get_bullet(n: Node, mine: bool) -> Node3D:
 	var id := n.get_instance_id()
 	if not vis.has(id):
+		var root := Node3D.new()
 		var mi := MeshInstance3D.new()
 		mi.mesh = bullet_mesh if mine else ebullet_mesh
 		mi.material_override = bullet_mat if mine else ebullet_mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
-		vis[id] = mi
+		root.add_child(mi)
+		var halo := MeshInstance3D.new()
+		halo.mesh = halo_mesh
+		halo.material_override = halo_mine if mine else halo_enemy
+		halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		halo.scale = Vector3.ONE * (0.75 if mine else 1.0)
+		halo.name = "Halo"
+		root.add_child(halo)
+		add_child(root)
+		vis[id] = root
+		if mine and main.p_alive:
+			_muzzle(to3((n as Node2D).position, PLANE_Y))
 	return vis[id]
+
+
+# 총구 불꽃 (아주 짧게)
+func _muzzle(at: Vector3) -> void:
+	var f := MeshInstance3D.new()
+	f.mesh = halo_mesh
+	f.material_override = halo_mine
+	f.scale = Vector3.ONE * 1.3
+	f.position = at
+	add_child(f)
+	get_tree().create_timer(0.04).timeout.connect(f.queue_free)
 
 
 func _get_pow(n: Node) -> Node3D:
