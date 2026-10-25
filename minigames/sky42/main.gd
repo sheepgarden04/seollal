@@ -84,6 +84,11 @@ var scroll_y := 0.0
 var island_texs: Array = []
 var cloud_texs: Array = []
 var boom_frames: Array = []
+var _uid := 0
+var w3d: Node3D        # 3D 리메이크 화면 (world3d.gd). 없으면 예전 도트 화면
+var overlay: Node2D    # 점수 팝업 (3D 위에 보이게)
+const USE_3D := true
+var god_mode := false   # 화면 확인용 (테스트에서만 켠다)
 var islands: Array = []      # {pos, blobs:[[offset, r]]}
 var cloud_list: Array = []   # {pos, blobs}
 var island_t := 0.0
@@ -152,7 +157,17 @@ func _ready() -> void:
 	ents = Node2D.new()
 	add_child(ents)
 	clouds = _layer("_draw_clouds")
+	overlay = Node2D.new()
+	add_child(overlay)
 	hud = _layer("_draw_hud")
+	if USE_3D:
+		w3d = preload("res://world3d.gd").new()
+		add_child(w3d)
+		move_child(w3d, 0)
+		w3d.setup(self)
+		bg.visible = false
+		clouds.visible = false
+		ents.visible = false
 	for i in 3:
 		_add_island(randf() * H)
 	player = Sprite2D.new()
@@ -247,6 +262,7 @@ func _begin_stage() -> void:
 	killed = 0
 	boss = null
 	carrier_y = H - 92
+	islands = islands.filter(func(i): return absf(i["pos"].x + i["tex"].get_width() / 2.0 - W / 2.0) > i["tex"].get_width() / 2.0 + 30)
 	p_pos = Vector2(W / 2.0, H - 48)
 	_respawn_player(false)
 	_build_timeline()
@@ -354,6 +370,8 @@ func _process(delta: float) -> void:
 	bg.queue_redraw()
 	clouds.queue_redraw()
 	hud.queue_redraw()
+	if w3d:
+		w3d.sync(delta)
 
 
 func _run_timeline() -> void:
@@ -373,12 +391,18 @@ func _run_timeline() -> void:
 
 func _add_island(y: float) -> void:
 	var t: Texture2D = island_texs[randi() % island_texs.size()]
-	islands.append({"tex": t, "pos": Vector2(randf_range(-20, W - t.get_width() + 20), y - t.get_height()), "flip": randf() < 0.5})
+	var x := randf_range(-20, W - t.get_width() + 20)
+	# 항공모함이 보이는 동안은 가운데(항모 자리)를 피한다
+	if carrier_y > -200 and absf(x + t.get_width() / 2.0 - W / 2.0) < t.get_width() / 2.0 + 30:
+		x = -t.get_width() * 0.6 if randf() < 0.5 else W - t.get_width() * 0.4
+	_uid += 1
+	islands.append({"id": _uid, "kind": island_texs.find(t), "tex": t, "pos": Vector2(x, y - t.get_height()), "flip": randf() < 0.5})
 
 
 func _add_cloud(y: float) -> void:
 	var t: Texture2D = cloud_texs[randi() % cloud_texs.size()]
-	cloud_list.append({"tex": t, "pos": Vector2(randf_range(-30, W - t.get_width() + 30), y - t.get_height())})
+	_uid += 1
+	cloud_list.append({"id": _uid, "kind": cloud_texs.find(t), "tex": t, "pos": Vector2(randf_range(-30, W - t.get_width() + 30), y - t.get_height())})
 
 
 func _update_background(delta: float) -> void:
@@ -484,6 +508,8 @@ func _try_roll() -> void:
 
 
 func _kill_player() -> void:
+	if god_mode:
+		return
 	if not p_alive or p_invuln > 0.0 or roll_t > 0.0 or state != State.PLAY:
 		return
 	p_alive = false
@@ -869,7 +895,7 @@ func _popup(text: String, pos: Vector2, col: Color) -> void:
 	p.text = text
 	p.col = col
 	p.position = pos
-	ents.add_child(p)
+	overlay.add_child(p)
 
 
 func _load_hi() -> void:
