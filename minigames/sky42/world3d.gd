@@ -134,8 +134,8 @@ func _ocean() -> void:
 	var mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(60, 60)
-	pm.subdivide_width = 4
-	pm.subdivide_depth = 4
+	pm.subdivide_width = 160
+	pm.subdivide_depth = 160
 	mi.mesh = pm
 	ocean_mat = ShaderMaterial.new()
 	ocean_mat.shader = load("res://ocean.gdshader")
@@ -581,7 +581,7 @@ func _carrier() -> Node3D:
 # ---------------- 매 프레임 ----------------
 
 func sync(delta: float) -> void:
-	ocean_mat.set_shader_parameter("scroll", -main.scroll_y * U)
+	ocean_mat.set_shader_parameter("scroll", main.scroll_y * U)   # 섬과 같은 방향·속도로 흐른다
 	_sync_islands()
 	_sync_clouds()
 	carrier.visible = main.carrier_y > -200 and main.carrier_y < H + 40
