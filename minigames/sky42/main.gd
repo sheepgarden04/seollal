@@ -30,7 +30,7 @@ class Enemy extends Sprite2D:
 	var speed := 70.0
 	var hp := 1
 	var max_hp := 1
-	var radius := 6.0
+	var radius := 7.0
 	var points := 50
 	var group := -1
 	var fire_t := 1.0
@@ -38,25 +38,17 @@ class Enemy extends Sprite2D:
 	var shots := 0
 
 
-class Boom extends Node2D:
+class Boom extends Sprite2D:
 	var t := 0.0
 	var dur := 0.5
-	var size := 8.0
+	var frames: Array = []
 
 	func _process(delta: float) -> void:
 		t += delta
-		queue_redraw()
 		if t >= dur:
 			queue_free()
-
-	func _draw() -> void:
-		var k := t / dur
-		var r := size * (0.4 + k)
-		var col := Color8(255, 250, 220).lerp(Color8(240, 130, 30), clampf(k * 2.0, 0, 1)).lerp(Color8(90, 90, 90, 0), clampf(k * 1.4 - 0.4, 0, 1))
-		draw_circle(Vector2.ZERO, r, col)
-		for i in 5:
-			var a := i * TAU / 5.0 + size
-			draw_circle(Vector2(cos(a), sin(a)) * r * 0.8, r * 0.45, col.darkened(0.15))
+			return
+		texture = frames[mini(frames.size() - 1, int(t / dur * frames.size()))]
 
 
 class ScorePopup extends Node2D:
@@ -89,7 +81,9 @@ var clouds: Node2D
 var hud: Node2D
 
 var scroll_y := 0.0
-var specks: Array = []
+var island_texs: Array = []
+var cloud_texs: Array = []
+var boom_frames: Array = []
 var islands: Array = []      # {pos, blobs:[[offset, r]]}
 var cloud_list: Array = []   # {pos, blobs}
 var island_t := 0.0
@@ -138,20 +132,27 @@ func _ready() -> void:
 	tex["player"] = Art.from_rows(Art.PLAYER)
 	tex["wingman"] = Art.from_rows(Art.WINGMAN)
 	tex["zero"] = Art.from_rows(Art.ZERO)
-	tex["red"] = Art.from_rows(Art.ZERO, {"G": "R", "g": "D", "R": "W"})
+	tex["red"] = Art.from_rows(Art.ZERO, {"G": "R", "g": "r", "H": "P", "R": "W", "k": "r"})
 	tex["pow"] = Art.from_rows(Art.POW)
 	tex["bullet"] = Art.from_rows(Art.BULLET)
 	tex["bullet1"] = Art.from_rows(Art.BULLET_ONE)
 	tex["ebullet"] = Art.from_rows(Art.EBULLET)
 	tex["bomber"] = Art.bomber()
 	tex["boss"] = Art.boss()
+	tex["ocean"] = Art.ocean(W, H)
+	tex["carrier"] = Art.carrier()
+	island_texs = []
+	for i in 6:
+		island_texs.append(Art.island(100 + i * 17, 56 + i * 14, 48 + i * 11))
+	cloud_texs = []
+	for i in 4:
+		cloud_texs.append(Art.cloud(500 + i * 31, 60 + i * 12, 30 + i * 5))
+	boom_frames = [Art.explosion_frames(1), Art.explosion_frames(2)]
 	bg = _layer("_draw_bg")
 	ents = Node2D.new()
 	add_child(ents)
 	clouds = _layer("_draw_clouds")
 	hud = _layer("_draw_hud")
-	for i in 70:
-		specks.append(Vector2(randf() * W, randf() * H))
 	for i in 3:
 		_add_island(randf() * H)
 	player = Sprite2D.new()
@@ -245,7 +246,7 @@ func _begin_stage() -> void:
 	spawned = 0
 	killed = 0
 	boss = null
-	carrier_y = H - 70
+	carrier_y = H - 92
 	p_pos = Vector2(W / 2.0, H - 48)
 	_respawn_player(false)
 	_build_timeline()
@@ -318,7 +319,7 @@ func _process(delta: float) -> void:
 			pass
 		State.READY:
 			carrier_y += SCROLL * delta
-			p_pos.y = carrier_y + 26 if state_t < 2.0 else lerpf(p_pos.y, H - 60, delta * 2.0)
+			p_pos.y = carrier_y + 52 if state_t < 2.0 else lerpf(p_pos.y, H - 60, delta * 2.0)
 			player.position = p_pos
 			if state_t > 2.8:
 				state = State.PLAY
@@ -371,72 +372,53 @@ func _run_timeline() -> void:
 # ---------------- 배경 ----------------
 
 func _add_island(y: float) -> void:
-	var blobs := []
-	var n := randi_range(3, 7)
-	var size := randf_range(10, 26)
-	for i in n:
-		blobs.append([Vector2(randf_range(-size, size), randf_range(-size * 0.7, size * 0.7)), randf_range(size * 0.45, size * 0.9)])
-	islands.append({"pos": Vector2(randf_range(10, W - 10), y), "blobs": blobs})
+	var t: Texture2D = island_texs[randi() % island_texs.size()]
+	islands.append({"tex": t, "pos": Vector2(randf_range(-20, W - t.get_width() + 20), y - t.get_height()), "flip": randf() < 0.5})
 
 
 func _add_cloud(y: float) -> void:
-	var blobs := []
-	for i in randi_range(4, 8):
-		blobs.append([Vector2(randf_range(-26, 26), randf_range(-8, 8)), randf_range(7, 15)])
-	cloud_list.append({"pos": Vector2(randf_range(0, W), y), "blobs": blobs})
+	var t: Texture2D = cloud_texs[randi() % cloud_texs.size()]
+	cloud_list.append({"tex": t, "pos": Vector2(randf_range(-30, W - t.get_width() + 30), y - t.get_height())})
 
 
 func _update_background(delta: float) -> void:
 	scroll_y += SCROLL * delta
 	for isl in islands:
 		isl["pos"].y += SCROLL * delta
-	islands = islands.filter(func(i): return i["pos"].y < H + 60)
+	islands = islands.filter(func(i): return i["pos"].y < H + 10)
 	island_t -= delta
 	if island_t <= 0.0:
-		island_t = randf_range(4.0, 9.0)
-		_add_island(-50)
+		island_t = randf_range(5.0, 10.0)
+		_add_island(0)
 	for c in cloud_list:
 		c["pos"].y += SCROLL * 2.2 * delta
-	cloud_list = cloud_list.filter(func(c): return c["pos"].y < H + 40)
+	cloud_list = cloud_list.filter(func(c): return c["pos"].y < H + 10)
 	cloud_t -= delta
 	if cloud_t <= 0.0:
-		cloud_t = randf_range(2.5, 6.0)
-		_add_cloud(-30)
+		cloud_t = randf_range(3.5, 8.0)
+		_add_cloud(0)
 
 
 func _draw_bg(ci: CanvasItem) -> void:
-	ci.draw_rect(Rect2(0, 0, W, H), Color8(22, 60, 148))
-	for s in specks:
-		var y := fmod(s.y + scroll_y, H)
-		ci.draw_rect(Rect2(s.x, y, 3, 1), Color8(60, 108, 196))
+	var o: Texture2D = tex["ocean"]
+	var oy := fmod(scroll_y, H)
+	ci.draw_texture(o, Vector2(0, oy))
+	ci.draw_texture(o, Vector2(0, oy - H))
 	for isl in islands:
-		var p: Vector2 = isl["pos"]
-		for b in isl["blobs"]:
-			ci.draw_circle(p + b[0], b[1] + 3, Color8(214, 196, 132))
-		for b in isl["blobs"]:
-			ci.draw_circle(p + b[0], b[1], Color8(58, 120, 52))
-		for b in isl["blobs"]:
-			ci.draw_circle(p + b[0] + Vector2(-1, -1), b[1] * 0.5, Color8(80, 150, 64))
-	if carrier_y > -60 and carrier_y < H + 140:
-		_draw_carrier(ci, carrier_y)
-
-
-func _draw_carrier(ci: CanvasItem, y: float) -> void:
-	var x := W / 2.0 - 22
-	ci.draw_rect(Rect2(x - 2, y - 2, 48, 132), Color8(40, 44, 52))
-	ci.draw_rect(Rect2(x, y, 44, 128), Color8(120, 124, 128))
-	ci.draw_rect(Rect2(x + 21, y + 4, 2, 120), Color8(236, 236, 228))
-	for i in 6:
-		ci.draw_rect(Rect2(x + 6, y + 10 + i * 20, 32, 1), Color8(236, 236, 228, 120))
-	ci.draw_rect(Rect2(x + 36, y + 56, 8, 22), Color8(84, 90, 100))
-	ci.draw_rect(Rect2(x + 38, y + 58, 4, 4), Color8(200, 200, 200))
+		var t: Texture2D = isl["tex"]
+		var p: Vector2 = (isl["pos"] as Vector2).round()
+		if isl["flip"]:
+			ci.draw_texture_rect(t, Rect2(p + Vector2(t.get_width(), 0), Vector2(-t.get_width(), t.get_height())), false)
+		else:
+			ci.draw_texture(t, p)
+	if carrier_y > -200 and carrier_y < H + 20:
+		var c: Texture2D = tex["carrier"]
+		ci.draw_texture(c, Vector2(roundf(W / 2.0 - c.get_width() / 2.0), roundf(carrier_y - 40)))
 
 
 func _draw_clouds(ci: CanvasItem) -> void:
 	for c in cloud_list:
-		var p: Vector2 = c["pos"]
-		for b in c["blobs"]:
-			ci.draw_circle(p + b[0], b[1], Color(1, 1, 1, 0.42))
+		ci.draw_texture(c["tex"], (c["pos"] as Vector2).round(), Color(1, 1, 1, 0.9))
 
 
 # ---------------- 플레이어 ----------------
@@ -547,7 +529,7 @@ func _spawn_bomber(p: Dictionary) -> void:
 	e.pattern = "bomber"
 	e.x0 = p["x"]
 	e.hp = 10 + stage * 2
-	e.radius = 12.0
+	e.radius = 13.0
 	e.points = 1000
 	e.fire_t = 1.0
 	e.rotation = PI
@@ -561,7 +543,7 @@ func _spawn_boss() -> void:
 	e.texture = tex["boss"]
 	e.pattern = "boss"
 	e.hp = 160 + stage * 40
-	e.radius = 24.0
+	e.radius = 26.0
 	e.points = 5000 + stage * 1000
 	e.fire_t = 4.5
 	e.position = _enemy_pos(e)
@@ -804,7 +786,7 @@ func _collide() -> void:
 			var hit := false
 			if en.kind == "boss":
 				var d := s.position - en.position
-				hit = (absf(d.x) < 31 and absf(d.y + 2) < 6) or (absf(d.x) < 5 and absf(d.y) < 20)
+				hit = (absf(d.x) < 35 and d.y > -10 and d.y < 2) or (absf(d.x) < 6 and absf(d.y) < 23)
 			else:
 				hit = s.position.distance_to(en.position) < en.radius + 2.0
 			if hit and en.position.y > -4:
@@ -874,8 +856,10 @@ func _add_score(n: int, at: Vector2) -> void:
 
 func _boom(pos: Vector2, size: float, dur: float) -> void:
 	var b := Boom.new()
-	b.position = pos
-	b.size = size
+	b.position = pos.round()
+	b.frames = boom_frames[randi() % boom_frames.size()]
+	b.texture = b.frames[0]
+	b.scale = Vector2.ONE * snappedf(clampf(size / 10.0, 0.5, 2.0), 0.5)
 	b.dur = dur
 	ents.add_child(b)
 

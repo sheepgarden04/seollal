@@ -53,7 +53,9 @@ static func width(text: String, s := 1) -> int:
 	return text.length() * 6 * s - s
 
 
-static func draw_text(ci: CanvasItem, text: String, pos: Vector2, color: Color, s := 1) -> void:
+static func draw_text(ci: CanvasItem, text: String, pos: Vector2, color: Color, s := 1, shadow := true) -> void:
+	if shadow:   # 섬·구름 위에서도 읽히게 검은 그림자를 먼저
+		draw_text(ci, text, pos + Vector2(s, s), Color(0, 0, 0, 0.75 * color.a), s, false)
 	var x := pos.x
 	for ch in text.to_upper():
 		if G.has(ch):
