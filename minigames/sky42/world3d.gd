@@ -8,18 +8,29 @@ const W := 224
 const H := 256
 const PLANE_Y := 3.0
 const CLOUD_Y := 7.5
+const DECK_Y := 2.9   # 해상 요새 갑판 위
 
 # 모델 파일과 맞춤값: 날개폭(월드 단위), 기수 방향 보정(라디안). Meshy 모델은 기수가 -X라서 -90도 돌려 -Z(화면 위)로 맞춘다
 const MODELS := {
-	"p38": {"path": "res://models/p38.glb", "span": 2.9, "yaw": -PI / 2.0},
-	"zero": {"path": "res://models/zero.glb", "span": 2.1, "yaw": -PI / 2.0},
-	"bomber": {"path": "res://models/bomber.glb", "span": 4.3, "yaw": -PI / 2.0},
-	"boss": {"path": "res://models/boss.glb", "span": 9.0, "yaw": -PI / 2.0},
+	"p38": {"path": "res://models/scifi/player.glb", "span": 3.0, "yaw": -PI / 2.0,
+		"jets": [Vector3(-0.2, 0, 1.2), Vector3(0.2, 0, 1.2)], "jet_color": Color(1.0, 0.55, 0.15), "jet_size": 0.9},
+	"zero": {"path": "res://models/scifi/drone.glb", "span": 2.0, "yaw": -PI / 2.0,
+		"jets": [Vector3(0, 0, 0.85)], "jet_color": Color(1.0, 0.2, 0.1), "jet_size": 0.7},
+	"bomber": {"path": "res://models/scifi/gunship.glb", "span": 4.6, "yaw": -PI / 2.0,
+		"jets": [Vector3(-1.13, 0, 0.7), Vector3(1.13, 0, 0.7)], "jet_color": Color(0.4, 0.7, 1.0), "jet_size": 1.0},
+	"boss": {"path": "res://models/scifi/boss.glb", "span": 10.0, "yaw": -PI / 2.0,
+		"jets": [Vector3(-2.5, 0, 1.8), Vector3(-1.3, 0, 3.0), Vector3(1.3, 0, 3.0), Vector3(2.5, 0, 1.8)], "jet_color": Color(1.0, 0.25, 0.15), "jet_size": 1.6},
 }
-
-const CARRIER := {"path": "res://models/carrier.glb", "length": 17.0, "yaw": PI / 2.0}   # 뱃머리가 +X인 모델
+const CARRIER := {"path": "res://models/scifi/base.glb", "length": 17.0, "yaw": -PI / 2.0}   # 뱃머리가 -X인 모델
 
 var main: Node
+var world_env: Environment
+var sun_light: DirectionalLight3D
+var lightning_t := 5.0
+var flash := 0.0
+var jet_mats := {}
+var _jet_tex: ImageTexture
+var beacons: Array = []   # 섬 위 경고등 (깜빡임)
 var cam: Camera3D
 var ocean_mat: ShaderMaterial
 var protos := {}            # 모델 이름 → 맞춘 Node3D 원본
@@ -65,10 +76,10 @@ func _env() -> void:
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.03, 0.12, 0.3)
+	env.background_color = Color(0.02, 0.04, 0.05)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.55, 0.68, 0.9)
-	env.ambient_light_energy = 0.55
+	env.ambient_light_color = Color(0.55, 0.62, 0.7)
+	env.ambient_light_energy = 0.8
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.05
 	env.glow_enabled = true
@@ -81,16 +92,18 @@ func _env() -> void:
 	env.adjustment_contrast = 1.06
 	we.environment = env
 	add_child(we)
+	world_env = env
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-58, -32, 0)
-	sun.light_energy = 1.35
-	sun.light_color = Color(1.0, 0.96, 0.88)
+	sun.light_energy = 1.25
+	sun.light_color = Color(0.86, 0.9, 1.0)
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 60.0
 	sun.shadow_bias = 0.08
 	sun.shadow_normal_bias = 1.5
 	add_child(sun)
+	sun_light = sun
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.size = H * U
@@ -190,6 +203,20 @@ func _aabb(n: Node, xf: Transform3D) -> AABB:
 
 func _make_plane(key: String, red := false) -> Node3D:
 	var n: Node3D = (protos[key] as Node3D).duplicate()
+	var spec: Dictionary = MODELS[key]
+	var jets := Node3D.new()
+	jets.name = "Jets"
+	for off in spec["jets"]:
+		var f := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.orientation = PlaneMesh.FACE_Y
+		qm.size = Vector2(0.45, 1.4) * spec["jet_size"]
+		f.mesh = qm
+		f.material_override = _jet_mat(spec["jet_color"])
+		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.position = off + Vector3(0, 0.1, 0.55 * spec["jet_size"])
+		jets.add_child(f)
+	n.add_child(jets)
 	if red:
 		for mi in n.find_children("*", "MeshInstance3D", true, false):
 			(mi as MeshInstance3D).material_overlay = _red_overlay()
@@ -206,6 +233,32 @@ func _red_overlay() -> StandardMaterial3D:
 		_red_ov.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_red_ov.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	return _red_ov
+
+
+func _jet_mat(c: Color) -> StandardMaterial3D:
+	var key := c.to_html()
+	if jet_mats.has(key):
+		return jet_mats[key]
+	if _jet_tex == null:
+		# 위쪽(엔진 쪽)이 하얗고 뒤로 갈수록 가늘고 흐려지는 불꽃
+		var img := Image.create(32, 96, false, Image.FORMAT_RGBA8)
+		for y in 96:
+			for x in 32:
+				var k := y / 95.0
+				var w := lerpf(0.5, 0.05, k)
+				var d := absf(x - 15.5) / 16.0
+				var a := clampf(1.0 - d / maxf(w, 0.01), 0, 1) * (1.0 - k) ** 1.3
+				var core := clampf(1.0 - d / maxf(w * 0.4, 0.01), 0, 1) * (1.0 - k * 1.6)
+				img.set_pixel(x, y, Color(1, 1, 1, clampf(a + core, 0, 1)).lerp(Color(1, 1, 1, a), 1.0 - clampf(core, 0, 1)))
+		_jet_tex = ImageTexture.create_from_image(img)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_texture = _jet_tex
+	m.albedo_color = Color(c.r * 2.2, c.g * 2.2, c.b * 2.2, 1.0)
+	jet_mats[key] = m
+	return m
 
 
 func _bullets() -> void:
@@ -287,14 +340,14 @@ func _island_mesh(seed: int, w: int, h: int) -> ArrayMesh:
 			var ht := -0.4
 			if v > 0.47:
 				var t := tn.get_noise_2d(x, y)
-				ht = 0.14 + (v - 0.47) * 3.2 + t * 0.32 + n.get_noise_2d(x * 4.0, y * 4.0) * 0.08
-				c = Color8(28, 66, 24).lerp(Color8(70, 118, 40), clampf(t * 0.8 + 0.5, 0, 1))
+				ht = 0.14 + (v - 0.47) * 4.0 + t * 0.4 + n.get_noise_2d(x * 4.0, y * 4.0) * 0.14
+				c = Color8(46, 48, 46).lerp(Color8(70, 82, 58), clampf(t * 0.8 + 0.5, 0, 1))   # 젖은 바위와 이끼
 			elif v > 0.40:
 				ht = 0.05 + (v - 0.40) * 1.2
-				c = Color8(214, 190, 128)
+				c = Color8(92, 88, 80)
 			elif v > 0.33:
 				ht = 0.02
-				c = Color8(24, 110, 150).lerp(Color8(54, 160, 170), (v - 0.33) / 0.07)
+				c = Color8(22, 48, 54).lerp(Color8(40, 70, 72), (v - 0.33) / 0.07)
 			elif v > 0.30:
 				ht = 0.025
 				c = Color8(220, 236, 248)
@@ -328,6 +381,64 @@ func _island_mesh(seed: int, w: int, h: int) -> ArrayMesh:
 	return mesh
 
 
+# 섬 위 해상 요새: 벙커, 포탑, 안테나 탑, 깜빡이는 붉은 경고등
+func _fortify(isl: Node3D, kind: int, seed: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed * 31 + kind
+	var r := 1.2 + kind * 0.35
+	var metal := Color(0.24, 0.26, 0.27)
+	for i in rng.randi_range(2, 4):
+		var p := Vector3(rng.randf_range(-r, r) * 0.6, 0.0, rng.randf_range(-r, r) * 0.5)
+		var base_h := 0.9 + kind * 0.12
+		_box(isl, Vector3(rng.randf_range(0.6, 1.2), 0.5, rng.randf_range(0.5, 1.0)), p + Vector3(0, base_h, 0), metal, 0.5, 0.6)
+		if rng.randf() < 0.6:
+			_box(isl, Vector3(0.22, 1.2, 0.22), p + Vector3(0.3, base_h + 0.8, 0.2), Color(0.3, 0.31, 0.32), 0.4, 0.7)
+			_beacon(isl, p + Vector3(0.3, base_h + 1.45, 0.2))
+		else:
+			var tur := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.22
+			cm.bottom_radius = 0.3
+			cm.height = 0.25
+			tur.mesh = cm
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color(0.2, 0.22, 0.2)
+			m.metallic = 0.6
+			m.roughness = 0.4
+			tur.material_override = m
+			tur.position = p + Vector3(0, base_h + 0.35, 0)
+			isl.add_child(tur)
+			_box(isl, Vector3(0.07, 0.07, 0.6), p + Vector3(0, base_h + 0.42, -0.35), Color(0.12, 0.12, 0.12), 0.4, 0.8)
+			_beacon(isl, p + Vector3(0.25, base_h + 0.5, 0.25))
+
+
+var _beacon_mat: StandardMaterial3D
+
+func _beacon(parent: Node3D, at: Vector3) -> void:
+	if _beacon_mat == null:
+		_beacon_mat = StandardMaterial3D.new()
+		_beacon_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_beacon_mat.albedo_color = Color(1, 0.15, 0.1)
+		_beacon_mat.emission_enabled = true
+		_beacon_mat.emission = Color(1, 0.1, 0.05)
+		_beacon_mat.emission_energy_multiplier = 6.0
+	var b := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.07
+	sm.height = 0.14
+	b.mesh = sm
+	b.material_override = _beacon_mat
+	b.position = at
+	parent.add_child(b)
+	var halo := MeshInstance3D.new()
+	halo.mesh = halo_mesh
+	halo.material_override = halo_enemy
+	halo.scale = Vector3.ONE * 0.7
+	halo.position = at
+	parent.add_child(halo)
+	beacons.append(halo)
+
+
 func _cloud_tex(seed: int, w: int, h: int) -> ImageTexture:
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var n := FastNoiseLite.new()
@@ -340,7 +451,7 @@ func _cloud_tex(seed: int, w: int, h: int) -> ImageTexture:
 			var dy := (y - h / 2.0) / (h * 0.5)
 			var v := (1.0 - sqrt(dx * dx + dy * dy * 1.3)) + n.get_noise_2d(x, y) * 0.55
 			var a := smoothstep(0.18, 0.5, v)
-			var shade := lerpf(0.78, 1.0, smoothstep(0.2, 0.7, v + n.get_noise_2d(x + 7, y - 9) * 0.3))
+			var shade := lerpf(0.42, 0.72, smoothstep(0.2, 0.7, v + n.get_noise_2d(x + 7, y - 9) * 0.3))   # 먹구름
 			img.set_pixel(x, y, Color(shade, shade, minf(1.0, shade * 1.03), a))
 	return ImageTexture.create_from_image(img)
 
@@ -357,7 +468,7 @@ func _cloud_node(tex: Texture2D) -> Node3D:
 	m.albedo_texture = tex
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(1, 1, 1, 0.92)
+	m.albedo_color = Color(1, 1, 1, 0.95)
 	top.material_override = m
 	top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	top.position.y = CLOUD_Y
@@ -483,7 +594,7 @@ func sync(delta: float) -> void:
 		alive[main.player.get_instance_id()] = true
 		pv.visible = main.player.visible and main.state != 0
 		var on_deck: bool = main.state == 1 and main.state_t < 2.0
-		pv.position = to3(main.player.position, 1.15 if on_deck else lerpf(1.0, PLANE_Y, clampf((main.state_t - 2.0) / 0.8, 0, 1)) if main.state == 1 else PLANE_Y)
+		pv.position = to3(main.player.position, DECK_Y if on_deck else lerpf(DECK_Y, PLANE_Y, clampf((main.state_t - 2.0) / 0.8, 0, 1)) if main.state == 1 else PLANE_Y)
 		var k: float = 1.0 - main.roll_t / main.ROLL_TIME if main.roll_t > 0.0 else 0.0
 		var vx := _lateral(main.player, pv.position)
 		var b := lerpf(bank.get(main.player.get_instance_id(), 0.0), clampf(-vx * 0.25, -0.7, 0.7), minf(1.0, delta * 8.0))
@@ -548,6 +659,26 @@ func sync(delta: float) -> void:
 			vis.erase(id)
 			bank.erase(id)
 			last_flash.erase(id)
+	# 엔진 불꽃 깜빡임
+	var tt := Time.get_ticks_msec() * 0.001
+	for node in vis.values():
+		var j := (node as Node).get_node_or_null("Jets")
+		if j:
+			for f in j.get_children():
+				(f as Node3D).scale = Vector3(1.0, 1.0, 0.85 + 0.3 * sin(tt * 40.0 + (f as Node3D).position.x * 7.0))
+	for b in beacons:
+		if is_instance_valid(b):
+			(b as Node3D).visible = fmod(tt + (b as Node3D).position.x, 1.2) < 0.6
+	beacons = beacons.filter(func(b): return is_instance_valid(b))
+	# 번개: 가끔 하늘이 번쩍인다 (두 번 연달아)
+	lightning_t -= delta
+	if lightning_t <= 0.0:
+		lightning_t = randf_range(6.0, 13.0)
+		flash = 1.0
+		get_tree().create_timer(0.16).timeout.connect(func(): flash = 0.7)
+	flash = maxf(0.0, flash - delta * 6.0)
+	world_env.ambient_light_energy = 0.8 + flash * 2.5
+	sun_light.light_energy = 1.25 + flash * 1.5
 	# 화면 흔들림
 	shake = maxf(0.0, shake - delta * 2.5)
 	cam.position = Vector3(randf_range(-1, 1) * shake * 0.25, 40, randf_range(-1, 1) * shake * 0.25)
@@ -645,6 +776,7 @@ func _sync_islands() -> void:
 			mi.mesh = island_meshes[isl["kind"]]
 			if isl["flip"]:
 				mi.scale.x = -1
+			_fortify(mi, isl["kind"], id)
 			add_child(mi)
 			island_vis[id] = mi
 		var t: Texture2D = main.island_texs[isl["kind"]]
