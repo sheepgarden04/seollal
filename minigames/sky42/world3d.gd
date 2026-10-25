@@ -61,6 +61,7 @@ func setup(m: Node) -> void:
 		island_meshes.append(_island_mesh(100 + i * 17, 56 + i * 14, 48 + i * 11))
 	for i in 4:
 		cloud_texs.append(_cloud_tex(500 + i * 31, 128 + i * 24, 64 + i * 10))
+	_weather_layer()
 	carrier = _carrier_model() if ResourceLoader.exists(CARRIER["path"]) else _carrier()
 	_add_wake(carrier)
 	add_child(carrier)
@@ -88,8 +89,15 @@ func _env() -> void:
 	env.glow_hdr_threshold = 0.9
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.12
-	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 0.82
+	env.adjustment_contrast = 1.16
+	# 영화 같은 색: 어두운 곳은 청록, 밝은 곳은 주황 (폭발·엔진불이 돋보이게)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 1.0])
+	g.colors = PackedColorArray([Color(0.0, 0.03, 0.05), Color(0.2, 0.3, 0.33), Color(0.72, 0.7, 0.66), Color(1.0, 0.94, 0.84)])
+	var gt := GradientTexture1D.new()
+	gt.gradient = g
+	env.adjustment_color_correction = gt
 	we.environment = env
 	add_child(we)
 	world_env = env
@@ -468,7 +476,7 @@ func _cloud_node(tex: Texture2D) -> Node3D:
 	m.albedo_texture = tex
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(1, 1, 1, 0.95)
+	m.albedo_color = Color(0.62, 0.68, 0.72, 0.95)   # 잿빛 먹구름 (색보정에서 누렇게 뜨지 않게)
 	top.material_override = m
 	top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	top.position.y = CLOUD_Y
@@ -576,6 +584,51 @@ func _carrier() -> Node3D:
 	# 물결 자국
 	_box(c, Vector3(3.6, 0.03, 6.0), Vector3(0, 0.03, 11.0), Color(0.85, 0.92, 1.0, 1.0), 0.9)
 	return c
+
+
+# ---------------- 날씨 (2D, HUD 아래) ----------------
+
+var rain: Node2D
+
+class Rain extends Node2D:
+	var world: Node
+	var drops: Array = []
+	var vignette: ImageTexture
+
+	func _ready() -> void:
+		for i in 140:
+			drops.append(Vector3(randf() * 260 - 18, randf() * 256, randf_range(0.6, 1.0)))
+		var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+		for y in 64:
+			for x in 64:
+				var d := Vector2((x - 31.5) / 32.0, (y - 31.5) / 32.0).length()
+				img.set_pixel(x, y, Color(0, 0.01, 0.02, clampf((d - 0.55) / 0.6, 0, 1) * 0.75))
+		vignette = ImageTexture.create_from_image(img)
+
+	func _process(delta: float) -> void:
+		for i in drops.size():
+			var d: Vector3 = drops[i]
+			d.y += 420.0 * d.z * delta
+			d.x -= 120.0 * d.z * delta
+			if d.y > 262:
+				d = Vector3(randf() * 260 - 18, -8, randf_range(0.6, 1.0))
+			drops[i] = d
+		queue_redraw()
+
+	func _draw() -> void:
+		for d in drops:
+			var a: float = 0.12 + 0.16 * (d.z - 0.6) / 0.4
+			draw_line(Vector2(d.x, d.y), Vector2(d.x + 3.0 * d.z, d.y - 10.0 * d.z), Color(0.78, 0.84, 0.9, a), 1.0)
+		draw_texture_rect(vignette, Rect2(-40, -40, 304, 336), false)
+		if world.flash > 0.0:
+			draw_rect(Rect2(-40, -40, 304, 336), Color(0.85, 0.9, 1.0, world.flash * 0.22))
+
+
+func _weather_layer() -> void:
+	rain = Rain.new()
+	rain.world = self
+	main.add_child(rain)
+	main.move_child(rain, main.hud.get_index())
 
 
 # ---------------- 매 프레임 ----------------

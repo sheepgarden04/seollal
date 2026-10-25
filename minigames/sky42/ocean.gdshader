@@ -7,10 +7,10 @@
 shader_type spatial;
 render_mode specular_disabled;
 
-uniform vec3 deep_color : source_color = vec3(0.07, 0.14, 0.19);
-uniform vec3 mid_color : source_color = vec3(0.12, 0.22, 0.27);
-uniform vec3 crest_color : source_color = vec3(0.24, 0.36, 0.4);
-uniform vec3 foam_color : source_color = vec3(0.86, 0.9, 0.92);
+uniform vec3 deep_color : source_color = vec3(0.055, 0.08, 0.09);
+uniform vec3 mid_color : source_color = vec3(0.11, 0.15, 0.16);
+uniform vec3 crest_color : source_color = vec3(0.21, 0.26, 0.27);
+uniform vec3 foam_color : source_color = vec3(0.68, 0.72, 0.73);
 uniform sampler2D wave_a : hint_normal;
 uniform sampler2D wave_b : hint_normal;
 uniform sampler2D foam_noise;
@@ -38,9 +38,10 @@ void vertex() {
 	vec3 t = vec3(1.0, 0.0, 0.0);
 	vec3 b = vec3(0.0, 0.0, 1.0);
 	vec3 off = vec3(0.0);
-	off += gerstner(p, vec2(0.3, 1.0), 0.34, 13.0, 1.4, 0.3, t, b);
-	off += gerstner(p, vec2(-0.6, 0.8), 0.22, 8.0, 1.1, 0.26, t, b);
-	off += gerstner(p, vec2(0.9, 0.4), 0.12, 4.5, 0.9, 0.2, t, b);
+	off += gerstner(p, vec2(0.3, 1.0), 0.2, 7.0, 1.3, 0.34, t, b);
+	off += gerstner(p, vec2(-0.6, 0.8), 0.14, 4.4, 1.0, 0.3, t, b);
+	off += gerstner(p, vec2(0.9, 0.4), 0.08, 2.6, 0.8, 0.26, t, b);
+	off += gerstner(p, vec2(-0.2, -1.0), 0.05, 1.7, 0.7, 0.2, t, b);
 	VERTEX += off;
 	NORMAL = normalize(cross(b, t));
 	wave_h = off.y;
@@ -53,11 +54,11 @@ void fragment() {
 	vec3 nb = texture(wave_b, p * 3.7 + vec2(-TIME * 0.02, TIME * 0.012)).rgb;
 	vec3 nm = normalize(mix(na, nb, 0.5));
 	NORMAL_MAP = nm;
-	NORMAL_MAP_DEPTH = 0.7;
+	NORMAL_MAP_DEPTH = 1.0;
 	vec3 n = normalize(nm * 2.0 - 1.0);
 	float h = wave_h;
-	vec3 col = mix(deep_color, mid_color, smoothstep(-0.45, 0.1, h));
-	col = mix(col, crest_color, smoothstep(0.15, 0.55, h));
+	vec3 col = mix(deep_color, mid_color, smoothstep(-0.3, 0.05, h));
+	col = mix(col, crest_color, smoothstep(0.1, 0.36, h));
 	col *= 0.9 + n.x * 0.3 + n.y * 0.2;
 	// 바람 방향으로 늘린 거품 줄
 	vec2 wd = normalize(wind);
@@ -65,11 +66,11 @@ void fragment() {
 	float streak = smoothstep(0.64, 0.82, texture(foam_noise, sp).r);
 	// 너울 꼭대기에서 부서지는 흰 파도
 	float cap_noise = texture(foam_noise, p * 3.0 + vec2(TIME * 0.02, -TIME * 0.015)).r;
-	float caps = smoothstep(0.52, 0.72, h + cap_noise * 0.3 - 0.1) * smoothstep(0.45, 0.7, cap_noise);
-	float foam = clamp(caps * 0.8 + streak * 0.3 * smoothstep(0.0, 0.4, h), 0.0, 0.85);
+	float caps = smoothstep(0.3, 0.46, h + cap_noise * 0.22 - 0.06) * smoothstep(0.45, 0.7, cap_noise);
+	float foam = clamp(caps * 0.75 + streak * 0.28 * smoothstep(-0.05, 0.25, h), 0.0, 0.8);
 	col = mix(col, foam_color, foam);
 	ALBEDO = col;
 	float glint = pow(clamp(dot(n, normalize(vec3(0.3, 0.2, 1.0))), 0.0, 1.0), 64.0) * (1.0 - foam);
-	EMISSION = vec3(0.6, 0.72, 0.82) * glint * 0.45;
+	EMISSION = vec3(0.55, 0.62, 0.66) * glint * 0.3;
 	ROUGHNESS = 1.0;
 }
