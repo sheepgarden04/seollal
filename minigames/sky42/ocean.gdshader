@@ -7,7 +7,7 @@
 shader_type spatial;
 render_mode specular_disabled;
 
-uniform vec3 deep_color : source_color = vec3(0.055, 0.08, 0.09);
+uniform vec3 deep_color : source_color = vec3(0.07, 0.1, 0.11);
 uniform vec3 mid_color : source_color = vec3(0.11, 0.15, 0.16);
 uniform vec3 crest_color : source_color = vec3(0.21, 0.26, 0.27);
 uniform vec3 foam_color : source_color = vec3(0.68, 0.72, 0.73);
@@ -38,10 +38,9 @@ void vertex() {
 	vec3 t = vec3(1.0, 0.0, 0.0);
 	vec3 b = vec3(0.0, 0.0, 1.0);
 	vec3 off = vec3(0.0);
-	off += gerstner(p, vec2(0.3, 1.0), 0.2, 7.0, 1.3, 0.34, t, b);
-	off += gerstner(p, vec2(-0.6, 0.8), 0.14, 4.4, 1.0, 0.3, t, b);
-	off += gerstner(p, vec2(0.9, 0.4), 0.08, 2.6, 0.8, 0.26, t, b);
-	off += gerstner(p, vec2(-0.2, -1.0), 0.05, 1.7, 0.7, 0.2, t, b);
+	off += gerstner(p, vec2(0.3, 1.0), 0.09, 4.0, 1.0, 0.16, t, b);
+	off += gerstner(p, vec2(-0.6, 0.8), 0.06, 2.6, 0.8, 0.14, t, b);
+	off += gerstner(p, vec2(0.9, 0.4), 0.035, 1.6, 0.7, 0.12, t, b);
 	VERTEX += off;
 	NORMAL = normalize(cross(b, t));
 	wave_h = off.y;
@@ -54,20 +53,21 @@ void fragment() {
 	vec3 nb = texture(wave_b, p * 3.7 + vec2(-TIME * 0.02, TIME * 0.012)).rgb;
 	vec3 nm = normalize(mix(na, nb, 0.5));
 	NORMAL_MAP = nm;
-	NORMAL_MAP_DEPTH = 1.0;
+	NORMAL_MAP_DEPTH = 0.45;
 	vec3 n = normalize(nm * 2.0 - 1.0);
 	float h = wave_h;
-	vec3 col = mix(deep_color, mid_color, smoothstep(-0.3, 0.05, h));
-	col = mix(col, crest_color, smoothstep(0.1, 0.36, h));
-	col *= 0.9 + n.x * 0.3 + n.y * 0.2;
+	// 배경이 게임을 가리지 않게 밝기 차이를 작게
+	vec3 col = mix(deep_color, mid_color, smoothstep(-0.14, 0.04, h) * 0.8);
+	col = mix(col, crest_color, smoothstep(0.08, 0.18, h) * 0.45);
+	col *= 0.96 + n.x * 0.12 + n.y * 0.08;
 	// 바람 방향으로 늘린 거품 줄
 	vec2 wd = normalize(wind);
 	vec2 sp = vec2(dot(p, vec2(wd.y, -wd.x)) * 6.0, dot(p, wd) * 1.4 - TIME * 0.03);
 	float streak = smoothstep(0.64, 0.82, texture(foam_noise, sp).r);
 	// 너울 꼭대기에서 부서지는 흰 파도
 	float cap_noise = texture(foam_noise, p * 3.0 + vec2(TIME * 0.02, -TIME * 0.015)).r;
-	float caps = smoothstep(0.3, 0.46, h + cap_noise * 0.22 - 0.06) * smoothstep(0.45, 0.7, cap_noise);
-	float foam = clamp(caps * 0.75 + streak * 0.28 * smoothstep(-0.05, 0.25, h), 0.0, 0.8);
+	float caps = smoothstep(0.14, 0.2, h + cap_noise * 0.08 - 0.04) * smoothstep(0.62, 0.8, cap_noise);
+	float foam = clamp(caps * 0.45 + streak * 0.12, 0.0, 0.5);
 	col = mix(col, foam_color, foam);
 	ALBEDO = col;
 	float glint = pow(clamp(dot(n, normalize(vec3(0.3, 0.2, 1.0))), 0.0, 1.0), 64.0) * (1.0 - foam);

@@ -596,7 +596,7 @@ class Rain extends Node2D:
 	var vignette: ImageTexture
 
 	func _ready() -> void:
-		for i in 140:
+		for i in 80:
 			drops.append(Vector3(randf() * 260 - 18, randf() * 256, randf_range(0.6, 1.0)))
 		var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
 		for y in 64:
@@ -617,7 +617,7 @@ class Rain extends Node2D:
 
 	func _draw() -> void:
 		for d in drops:
-			var a: float = 0.12 + 0.16 * (d.z - 0.6) / 0.4
+			var a: float = 0.08 + 0.1 * (d.z - 0.6) / 0.4
 			draw_line(Vector2(d.x, d.y), Vector2(d.x + 3.0 * d.z, d.y - 10.0 * d.z), Color(0.78, 0.84, 0.9, a), 1.0)
 		draw_texture_rect(vignette, Rect2(-40, -40, 304, 336), false)
 		if world.flash > 0.0:
