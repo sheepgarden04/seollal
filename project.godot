@@ -27,6 +27,7 @@ Notebook="*res://autoload/notebook.gd"
 GameProgress="*res://autoload/game_progress.gd"
 GraphicsStyle="*res://autoload/graphics_style.gd"
 Settings="*res://autoload/settings.gd"
+AnomalyManager="*res://autoload/anomaly_manager.gd"
 
 [display]
 

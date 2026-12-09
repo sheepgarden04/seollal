@@ -66,6 +66,7 @@ func _setup_project() -> void:
 	ps.set_setting("autoload/GameProgress", "*res://autoload/game_progress.gd")
 	ps.set_setting("autoload/GraphicsStyle", "*res://autoload/graphics_style.gd")
 	ps.set_setting("autoload/Settings", "*res://autoload/settings.gd")
+	ps.set_setting("autoload/AnomalyManager", "*res://autoload/anomaly_manager.gd")
 	var actions := {
 		"move_forward": [KEY_W, KEY_UP],
 		"move_back": [KEY_S, KEY_DOWN],

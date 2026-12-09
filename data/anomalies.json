@@ -1,0 +1,14 @@
+{
+  "anomalies": [
+    {
+      "id": "photo_missing_person",
+      "target_path": "House/Props/FamilyPhoto",
+      "effect": "hide_child",
+      "child": "MissingPerson",
+      "condition": "day1_evening_second_look",
+      "recoverable": true,
+      "status": "framework only; not placed in a scene yet",
+      "description": "가족사진 속 한 사람이 다시 보면 사라졌다가, 또 보면 돌아온다. (설계: Grok)"
+    }
+  ]
+}

@@ -66,6 +66,7 @@ func _initialize() -> void:
 		"test_story_chain",
 		"test_terrain",
 		"test_grandpa_uncanny",
+		"test_anomaly_manager",
 	]
 	for t in tests:
 		_current = t
@@ -1251,4 +1252,41 @@ func test_grandpa_uncanny() -> void:
 	check(absf(head.rotation.y) < 0.05, "보면 고개를 홱 돌린다 (%.2f)" % head.rotation.y)
 	Engine.time_scale = 1.0
 	w.queue_free()
+	await process_frame
+
+
+# 이상현상 관리자: 발동·복구·없는 id·저장/불러오기 (가짜 장면으로 확인)
+func test_anomaly_manager() -> void:
+	var am := root.get_node("AnomalyManager")
+	am.restore_all()
+	check(am.has_anomaly("photo_missing_person"), "가족사진 이상현상이 정의되어 있다")
+	var house := Node3D.new()
+	house.name = "House"
+	root.add_child(house)
+	var props := Node3D.new()
+	props.name = "Props"
+	house.add_child(props)
+	var photo := Node3D.new()
+	photo.name = "FamilyPhoto"
+	props.add_child(photo)
+	var person := Node3D.new()
+	person.name = "MissingPerson"
+	photo.add_child(person)
+	await process_frame
+	check(am.activate("photo_missing_person"), "이상현상이 발동된다")
+	check(not person.visible, "사진 속 사람이 사라진다")
+	check(am.is_active("photo_missing_person"), "발동 상태로 기록된다")
+	check(am.activate("photo_missing_person"), "이미 발동된 것을 다시 불러도 괜찮다")
+	var state: Dictionary = am.get_state()
+	check(am.restore("photo_missing_person"), "복구된다")
+	check(person.visible, "사진 속 사람이 돌아온다")
+	check(not am.is_active("photo_missing_person"), "복구 후에는 발동 상태가 아니다")
+	check(not am.restore("photo_missing_person"), "이미 복구된 것은 다시 복구하지 않는다")
+	check(not am.activate("no_such_anomaly"), "없는 이상현상은 무시한다")
+	am.load_state(state)
+	check(am.is_active("photo_missing_person"), "불러오면 발동 상태가 돌아온다")
+	check(am.restore("photo_missing_person") and person.visible, "불러온 상태에서도 원래대로 복구된다")
+	am.load_state({"active": ["no_such_anomaly"]})
+	check(not am.is_active("no_such_anomaly"), "저장 파일의 모르는 id는 버린다")
+	house.queue_free()
 	await process_frame
