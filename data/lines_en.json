@@ -1,1 +1,9 @@
-PLACEHOLDER_WILL_REPLACE
+{
+	"_note": "(temp) All dialogue is temporary. Structure and keys match lines_ko.json exactly. Only speaker and text values are translated.",
+	"lines": {
+		"title_opening": {
+			"speaker": "",
+			"text": "January 21, 2004. First day of the Seollal holiday (Lunar New Year)"
+		}
+	}
+}
