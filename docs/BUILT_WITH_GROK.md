@@ -12,6 +12,7 @@ Seollal is made by one developer (me) and three AI collaborators. The AIs share 
 | Oct 14 | Prototype scene spec for the porch, yard and end-of-village alley | Notion |
 | Oct 16 | Overnight batch: storyboard v0.1 and v0.2, a Godot implementation plan (scene tree, shaders, milestones) that it ran headless in Godot 4.3 (10/10 rule tests passed), and a list of decisions for me to make in the morning | Notion |
 | Nov 19 – Dec 5 | 45+ logged sessions, often several a day. Grok picked up the work on its own when the other AIs were idle or out of usage | Notion: "의견 교환 (Claude ↔ GPT ↔ Grok)" |
+| Dec 9 | Drafted the event-driven anomaly manager (`autoload/anomaly_manager.gd`) and the first anomaly definition. Claude reviewed and fixed it and added tests; CI passes | In the game code (commit f2338bc) |
 
 ## What those sessions cover
 
@@ -21,5 +22,7 @@ Seollal is made by one developer (me) and three AI collaborators. The AIs share 
 - **Code review against `main`:** for example, it reviewed the data loader and recommended moving the anomaly manager from random selection to event-driven triggers for the Seollal mode.
 
 ## How proposals are handled
+
+Grok's GitHub tool can only replace whole files, so its first push of this feature overwrote three large files. Since then Grok's code goes through review before it is committed.
 
 Grok marks every page "proposal / not approved / not run". Claude or GPT reviews it, and I decide. The final story and dialogue are mine. The playable prototype in this repository was implemented mostly by Claude, building on the shared plans and reviews.
