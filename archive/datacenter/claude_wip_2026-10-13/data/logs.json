@@ -1,0 +1,256 @@
+{
+	"log_entries": [
+		{
+			"id": "handover_day1",
+			"day": 1,
+			"author": "전일 근무자",
+			"text": "B-12 랙 점검 완료. 이상 없음. 인터폰 움리지 않음.",
+			"contradiction": false,
+			"source": "logs"
+		},
+		{
+			"id": "handover_day2_contradict",
+			"day": 2,
+			"author": "전일 근무자",
+			"text": "B-13 점검 요청 수신. 응대 안 함. 규칙대로.",
+			"contradiction": true,
+			"note": "실제로는 B-13 요청이 없었음",
+			"source": "logs"
+		},
+		{
+			"id": "player_log_day3",
+			"day": 3,
+			"author": "플레이어",
+			"text": "인터폰 움림. 받지 않음. 조명 깜빡임.",
+			"auto_edited_to": "인터폰 움림. 받음. 이상 없음.",
+			"source": "logs"
+		},
+		{
+			"id": "senior_log_missing",
+			"day": 4,
+			"author": "선임",
+			"text": "(기록 없음)",
+			"note": "선임의 인수인계 기록이 전혀 없음",
+			"source": "logs"
+		},
+		{
+			"id": "handover_day3_normal",
+			"day": 3,
+			"author": "전일 근무자",
+			"text": "조명 점검 완료. 인터폰 움리지 않음. 이상 없음.",
+			"contradiction": false,
+			"source": "logs_additional"
+		},
+		{
+			"id": "player_log_day4_edited",
+			"day": 4,
+			"author": "플레이어",
+			"text": "B-13 자리 확인. 빈 벽임. 서버 소리 들림.",
+			"auto_edited_to": "B-13 점검 완료. 이상 없음.",
+			"contradiction": true,
+			"source": "logs_additional"
+		},
+		{
+			"id": "manager_note_day4",
+			"day": 4,
+			"author": "관리자",
+			"text": "일지 수정 완료. 개인 기록 제거.",
+			"note": "실제로 플레이어가 쓴 내용이 바뀜",
+			"source": "logs_additional"
+		},
+		{
+			"id": "final_log_day5",
+			"day": 5,
+			"author": "시스템",
+			"text": "인수인계 완료. 다음 근무자 정상 근무 가능.",
+			"note": "플레이어 이름이 없음",
+			"source": "logs_additional"
+		},
+		{
+			"id": "temp_note_day1",
+			"day": 1,
+			"author": "플레이어",
+			"text": "서버 룸이 추운데 일지에는 정상이라고 나와 있다.",
+			"contradiction": true,
+			"source": "logs_more"
+		},
+		{
+			"id": "old_handover_day0",
+			"day": 0,
+			"author": "이전 근무자",
+			"text": "B-13 부근에서 바람 소리가 들렸다. 조사 필요.",
+			"note": "회사 기록에서는 삭제된 이전 일지",
+			"source": "logs_more"
+		},
+		{
+			"id": "manager_override_day3",
+			"day": 3,
+			"author": "관리자",
+			"text": "플레이어 기록 수정 완료. 이상 없음.",
+			"auto_edited_from": "플레이어의 원래 기록",
+			"source": "logs_more"
+		},
+		{
+			"id": "player_day4_hall",
+			"day": 4,
+			"author": "플레이어",
+			"text": "복도가 더 길어진 것 같다. 발자국이 더 멀다.",
+			"contradiction": true,
+			"source": "logs_late"
+		},
+		{
+			"id": "auto_edited_day5",
+			"day": 5,
+			"author": "시스템",
+			"text": "이상 없음. 정상 근무. 다음 인수인계 준비.",
+			"auto_edited_from": "플레이어의 위험 기록",
+			"source": "logs_late"
+		},
+		{
+			"id": "old_final_note",
+			"day": 0,
+			"author": "마지막 근무자",
+			"text": "나가지 마. 그들이 너를 그만두지 않을 것이다.",
+			"note": "삭제된 이전 기록에서 발견",
+			"source": "logs_late"
+		},
+		{
+			"id": "system_final_report",
+			"day": 5,
+			"author": "시스템",
+			"text": "모든 이상 현상 해결. 근무 종료.",
+			"contradiction": true,
+			"note": "플레이어 기록과 충돌",
+			"source": "logs_final"
+		},
+		{
+			"id": "previous_worker_warning",
+			"day": 4,
+			"author": "이전 근무자",
+			"text": "거울을 보지 마라. 나도 보았어.",
+			"contradiction": false,
+			"source": "logs_final"
+		},
+		{
+			"id": "player_final_entry",
+			"day": 5,
+			"author": "플레이어",
+			"text": "더 이상 아무도 없다. 나갈게.",
+			"auto_edited_to": "이상 없음. 인수인계 완료.",
+			"source": "logs_final"
+		},
+		{
+			"id": "ghost_log_day4",
+			"day": 4,
+			"author": "(자동)",
+			"text": "이상 현상 없음. 모든 랙 정상. 근무자 1명 확인.",
+			"contradiction": true,
+			"note": "플레이어가 이상 현상을 목격했음에도 기록됨",
+			"source": "logs_mid"
+		},
+		{
+			"id": "previous_worker_warning_2",
+			"day": 4,
+			"author": "이전 근무자",
+			"text": "다음 사람은 오지 마라. B-13은... (이하 삭제됨)",
+			"note": "일부 텍스트가 지워져 있음",
+			"source": "logs_mid"
+		},
+		{
+			"id": "player_attempt_day5",
+			"day": 5,
+			"author": "플레이어",
+			"text": "불명 목소리 들림. 일지 수정됨. 선임 기록 없음.",
+			"auto_edited_to": "이상 없음. 정상 근무 완료.",
+			"source": "logs_mid"
+		},
+		{
+			"id": "auto_name_removal",
+			"day": 3,
+			"author": "시스템",
+			"text": "근무자 정보 업데이트: [이름 삭제됨]",
+			"contradiction": true,
+			"note": "플레이어가 직접 쓴 기록과 충돌",
+			"source": "logs_supplement"
+		},
+		{
+			"id": "previous_shift_b13",
+			"day": 4,
+			"author": "이전 근무자",
+			"text": "B-13에 들어갔다. 다시 나오지 마. 문을 열면 안 닫힌다.",
+			"contradiction": false,
+			"source": "logs_supplement"
+		},
+		{
+			"id": "player_attempted_edit",
+			"day": 5,
+			"author": "플레이어",
+			"text": "이름을 다시 쓰려고 했다.",
+			"auto_edited_to": "근무 정상. 이상 없음. 인수인계 완료.",
+			"source": "logs_supplement"
+		},
+		{
+			"id": "system_final_count",
+			"day": 5,
+			"author": "시스템",
+			"text": "현재 인원: 0. 다음 근무 예약: 없음.",
+			"contradiction": true,
+			"note": "플레이어가 아직 있음",
+			"source": "logs_supplement"
+		},
+		{
+			"id": "log_self_as_next",
+			"day": 3,
+			"text": "다음 근무자: 플레이어. 이미 인수인계 완료.",
+			"source": "logs_extra"
+		},
+		{
+			"id": "log_future_shift",
+			"day": 4,
+			"text": "[05:12] 플레이어가 퇴근했다. 이상 현상 없음. (아직 일어나지 않음)",
+			"source": "logs_extra"
+		},
+		{
+			"id": "log_zero_personnel",
+			"day": 5,
+			"text": "근무 인원 확인: 0명. 기록 일치: 0명. 다음 근무자 존재하지 않음.",
+			"source": "logs_extra"
+		},
+		{
+			"id": "log_name_overwrite",
+			"day": 4,
+			"text": "이전 기록의 작성자 이름이 '플레이어'로 바뀜었다.",
+			"source": "logs_extra"
+		},
+		{
+			"id": "log_self_next",
+			"day": 5,
+			"text": "다음 근무자: 본인. 인수인계 완료.",
+			"source": "logs_night9"
+		},
+		{
+			"id": "log_zero_staff",
+			"day": 4,
+			"text": "근무 인원: 0명. 정상.",
+			"source": "logs_night9"
+		},
+		{
+			"id": "log_future_overwrite",
+			"day": 4,
+			"text": "이 기록은 내일 작성될 예정이다.",
+			"source": "logs_night9"
+		},
+		{
+			"id": "log_b13_is_player",
+			"day": 5,
+			"text": "B-13 랙 점검 완료: 플레이어.",
+			"source": "logs_night9"
+		},
+		{
+			"id": "log_name_changed",
+			"day": 3,
+			"text": "사원증 이름: [덮어쓰기됨]",
+			"source": "logs_night9"
+		}
+	]
+}

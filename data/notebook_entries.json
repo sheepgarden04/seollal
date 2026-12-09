@@ -1,0 +1,347 @@
+{
+	"_note": "수첩 항목 정의. 출처: 노션 「스토리 원안」(이장의 규칙), 「수첩 시스템 설계 (제안)」, 「구현 초안 — 1일차 저녁 프로토타입 코드 (제안)」. 문구는 임시 문안. kind는 \"규칙\", \"들은 말\", \"본 것\". conflicts_with에 적힌 항목이 둘 다 수첩에 있으면 연필 선(부딪힘 표시)이 뜬다.",
+	"entries": [
+		{
+			"id": "rule_chief_shrine",
+			"kind": "규칙",
+			"text": "뒷산 당집 있는 데는 올라가지 마라. 꼭 지켜야 한다.",
+			"source": "이장",
+			"when": "1일차 오후",
+			"conflicts_with": []
+		},
+		{
+			"id": "rule_chief_empty_house",
+			"kind": "규칙",
+			"text": "마을 끝 빈집에 들어가지 마라. 문이 열려 있어도.",
+			"source": "이장",
+			"when": "1일차 오후",
+			"conflicts_with": []
+		},
+		{
+			"id": "rule_chief_after_dark",
+			"kind": "규칙",
+			"text": "해 지면 밖에 돌아다니지 마라.",
+			"source": "이장",
+			"when": "1일차 오후",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_chief_alone",
+			"kind": "들은 말",
+			"text": "혼자? …그래, 잘 데려왔네.",
+			"source": "이장",
+			"when": "1일차 오후",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_grandma_alone",
+			"kind": "들은 말",
+			"text": "…그래. 혼자구나.",
+			"source": "할머니",
+			"when": "1일차 해 질 녘",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_grandpa_alone",
+			"kind": "들은 말",
+			"text": "…그 애를 혼자 재우면 안 되는데.",
+			"source": "할아버지 (혼잣말)",
+			"when": "1일차 저녁",
+			"conflicts_with": []
+		},
+		{
+			"id": "rule_empty_house",
+			"kind": "규칙",
+			"text": "마을 끝 빈집에는 가지 마라. 문 열려 있어도.",
+			"source": "할머니",
+			"when": "1일차 저녁",
+			"conflicts_with": []
+		},
+		{
+			"id": "rule_bell_dont_look",
+			"kind": "규칙",
+			"text": "방울 소리가 들려도 내다보지 마라. 남의 집 일이다.",
+			"source": "할머니",
+			"when": "1일차 저녁",
+			"conflicts_with": [
+				"heard_grandpa_follow_bell"
+			]
+		},
+		{
+			"id": "rule_no_such_person",
+			"kind": "규칙",
+			"text": "산에 혼자 사는 남자는 이 마을에 없다. 보거든 피해라.",
+			"source": "할머니",
+			"when": "1일차 저녁",
+			"conflicts_with": [
+				"rule_ajussi"
+			]
+		},
+		{
+			"id": "heard_grandma_guest",
+			"kind": "들은 말",
+			"text": "…걔는 몰라도 된다. 손님이잖니.",
+			"source": "할머니",
+			"when": "1일차 저녁",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_grandpa_follow_bell",
+			"kind": "들은 말",
+			"text": "…방울 소리 나면, 따라가 봐야지.",
+			"source": "할아버지 (혼잣말)",
+			"when": "1일차 저녁",
+			"conflicts_with": [
+				"rule_bell_dont_look"
+			]
+		},
+		{
+			"id": "heard_mom_seoul",
+			"kind": "들은 말",
+			"text": "친구는 아침 일찍 서울 올라갔대. 급한 일이 생겼다고.",
+			"source": "엄마",
+			"when": "2일차",
+			"conflicts_with": [
+				"seen_friend_shoes",
+				"heard_grandpa_bus",
+				"seen_bus_timetable",
+				"seen_friend_bowl",
+				"heard_ajussi_alive",
+				"seen_friend_phone"
+			]
+		},
+		{
+			"id": "heard_grandpa_bus",
+			"kind": "들은 말",
+			"text": "…첫차는 아홉 시에 온다.",
+			"source": "할아버지 (혼잣말)",
+			"when": "2일차",
+			"conflicts_with": [
+				"heard_mom_seoul"
+			]
+		},
+		{
+			"id": "seen_friend_shoes",
+			"kind": "본 것",
+			"text": "사랑채 댓돌 위에 친구 운동화가 그대로 있다.",
+			"source": "사랑채 앞",
+			"when": "2일차",
+			"conflicts_with": [
+				"heard_mom_seoul",
+				"heard_chief_seoul"
+			]
+		},
+		{
+			"id": "seen_bus_timetable",
+			"kind": "본 것",
+			"text": "군내버스 시간표. 첫차 09:10. 새벽 차는 없다.",
+			"source": "마을 입구 정류장",
+			"when": "2일차",
+			"conflicts_with": [
+				"heard_mom_seoul"
+			]
+		},
+		{
+			"id": "rule_store_yard",
+			"kind": "규칙",
+			"text": "명절엔 남의 집 마당에 함부로 들어가지 마라.",
+			"source": "가게 주인",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_store_never",
+			"kind": "들은 말",
+			"text": "그런 애 못 봤다.",
+			"source": "가게 주인",
+			"when": "2일차",
+			"conflicts_with": [
+				"seen_drink_pack"
+			]
+		},
+		{
+			"id": "seen_drink_pack",
+			"kind": "본 것",
+			"text": "가게 문 앞 눈 위에 뜯지 않은 음료수 팩. 발자국은 가게 안으로 이어진다.",
+			"source": "구멍가게 앞",
+			"when": "2일차",
+			"conflicts_with": [
+				"heard_store_never"
+			]
+		},
+		{
+			"id": "rule_hall_wander",
+			"kind": "규칙",
+			"text": "명절에 돌아다니지 마라. 복 달아난다.",
+			"source": "마을회관 노인",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_hall_shoes",
+			"kind": "본 것",
+			"text": "설날 아침인데 마을회관 앞에 신발이 스무 켤레가 넘는다.",
+			"source": "마을회관 앞",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_shaman_grandson",
+			"kind": "들은 말",
+			"text": "…그 집 손자구나.",
+			"source": "무당집 사람",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_empty_photo",
+			"kind": "본 것",
+			"text": "먼지 앉은 가족사진. 아버지, 어머니, 어린 아들.",
+			"source": "마을 끝 빈집",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_empty_talisman",
+			"kind": "본 것",
+			"text": "문틀마다 부적. 오래돼서 붉은 글씨가 번졌다.",
+			"source": "마을 끝 빈집",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_empty_marks",
+			"kind": "본 것",
+			"text": "기둥에 칼로 그은 키 눈금. 어느 해에서 멈췄다.",
+			"source": "마을 끝 빈집",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_chief_seoul",
+			"kind": "들은 말",
+			"text": "친구는 서울 갔다며? 그럼 됐다.",
+			"source": "이장",
+			"when": "2일차",
+			"conflicts_with": [
+				"seen_friend_shoes"
+			]
+		},
+		{
+			"id": "seen_rope_footprints",
+			"kind": "본 것",
+			"text": "눈 위 발자국이 금줄 앞에서 끊겼다. 넘어간 자국도, 돌아온 자국도 없다.",
+			"source": "산 입구",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_grandpa_jangdok",
+			"kind": "본 것",
+			"text": "할아버지가 장독대 옆에서 빈집 쪽을 보고 서 있었다. 불러도 돌아보지 않았다.",
+			"source": "할머니 댁 장독대",
+			"when": "2일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_friend_bowl",
+			"kind": "본 것",
+			"text": "친구 자리에도 떡국이 놓여 있다. 아무도 손대지 않고, 아무도 치우지 않는다.",
+			"source": "설날 아침 밥상",
+			"when": "2일차",
+			"conflicts_with": [
+				"heard_mom_seoul"
+			]
+		},
+		{
+			"id": "heard_parents",
+			"kind": "들은 말",
+			"text": "「이번만 지나면 돼.」 「올해만 넘기면 끝이라고.」 「…그래. 올해만 넘기면 된다.」",
+			"source": "엄마·아빠·할머니 (문 너머)",
+			"when": "2일차 밤",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_ajussi_alive",
+			"kind": "들은 말",
+			"text": "어제 그 총각, 네 친구냐. …아직 살아 있다.",
+			"source": "아저씨",
+			"when": "3일차",
+			"conflicts_with": [
+				"heard_mom_seoul"
+			]
+		},
+		{
+			"id": "rule_ajussi",
+			"kind": "규칙",
+			"text": "밤에 당집 쪽으로는 누구도 따라가지 마. 너희 할머니 말 다 믿지 마.",
+			"source": "아저씨",
+			"when": "3일차",
+			"conflicts_with": [
+				"rule_no_such_person"
+			]
+		},
+		{
+			"id": "seen_hideout",
+			"kind": "본 것",
+			"text": "산속 움막. 낯선 가방들, 운동화 한 짝, 이름이 다른 신분증 몇 장.",
+			"source": "산속 움막",
+			"when": "3일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "heard_ajussi_photo",
+			"kind": "들은 말",
+			"text": "…그 집 할매가 골랐다.",
+			"source": "아저씨",
+			"when": "3일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_ritual_site",
+			"kind": "본 것",
+			"text": "당집 마당에 새끼줄, 흰 천, 상을 차릴 자리. 굿 준비가 다 되어 있다.",
+			"source": "뒷산 당집",
+			"when": "3일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "seen_friend_phone",
+			"kind": "본 것",
+			"text": "당집 마루 밑에 친구 휴대폰. 화면이 깨져 있고 배터리가 없다.",
+			"source": "뒷산 당집",
+			"when": "3일차",
+			"conflicts_with": [
+				"heard_mom_seoul"
+			]
+		},
+		{
+			"id": "heard_grandpa_twice",
+			"kind": "들은 말",
+			"text": "내가 한 번이면 됐다. 두 번은 안 된다.",
+			"source": "할아버지 (혼잣말)",
+			"when": "3일차",
+			"conflicts_with": []
+		},
+		{
+			"id": "rule_grandma_lastnight",
+			"kind": "규칙",
+			"text": "오늘 밤은 문 잠그고, 누가 불러도 나가지 마라.",
+			"source": "할머니",
+			"when": "마지막 밤",
+			"conflicts_with": [
+				"heard_ajussi_bye"
+			]
+		},
+		{
+			"id": "heard_ajussi_bye",
+			"kind": "들은 말",
+			"text": "내일 밤. 다들 나가면, 뒷문으로 나와라.",
+			"source": "아저씨",
+			"when": "3일차",
+			"conflicts_with": [
+				"rule_grandma_lastnight"
+			]
+		}
+	]
+}
