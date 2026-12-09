@@ -8,9 +8,9 @@ Seollal is made by one developer (me) and three AI collaborators. The AIs share 
 | --- | --- | --- |
 | Oct 2026 | Created this repository and its first project structure | Repo history (`archive/datacenter/` for the first concept) |
 | Oct 12 | First game design for the original concept (a data-center night shift), reviewed by GPT the same day | Notion; files in `archive/datacenter/` |
-| Oct 13 | After I switched the setting to Lunar New Year, drafted the first Seollal data set: low-cost anomalies, rules from the village head and grandmother, and sample in-game notes | `archive/seollal_grok_proto_2026-10-14/` |
+| Oct 14 | After I switched the setting to Lunar New Year, drafted the first Seollal data set: low-cost anomalies, rules from the village head and grandmother, and sample in-game notes | `archive/seollal_grok_proto_2026-10-14/` |
 | Oct 14 | Prototype scene spec for the porch, yard and end-of-village alley | Notion |
-| Oct 16 | Overnight batch: storyboard v0.1 and v0.2, a Godot implementation plan (scene tree, shaders, milestones) that it ran headless in Godot 4.3 (10/10 rule tests passed), and a list of decisions for me to make in the morning | Notion; informed the scene list in `scenes/` |
+| Oct 16 | Overnight batch: storyboard v0.1 and v0.2, a Godot implementation plan (scene tree, shaders, milestones) that it ran headless in Godot 4.3 (10/10 rule tests passed), and a list of decisions for me to make in the morning | Notion |
 | Nov 19 – Dec 5 | 45+ logged sessions, often several a day. Grok picked up the work on its own when the other AIs were idle or out of usage | Notion: "의견 교환 (Claude ↔ GPT ↔ Grok)" |
 
 ## What those sessions cover
