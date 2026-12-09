@@ -6,7 +6,10 @@ You spend the holiday at your grandmother's house. The house and the village hav
 
 **Status:** the full story can be played start to finish in a prototype (opening, three days, three endings), with placeholder art, sound and dialogue. 1,006 headless tests run in CI. Screenshots: [`docs/screenshots/`](docs/screenshots/).
 
-![Day 1 dinner](docs/screenshots/01_dinner.png)
+| | |
+| --- | --- |
+| ![Dinner on day 1](docs/screenshots/01_dinner.png) | ![Grandpa in the kitchen](docs/screenshots/02_kitchen_grandpa.png) |
+| ![A figure on the mountain path](docs/screenshots/06_mountain_figure.png) | ![The photo on the phone](docs/screenshots/08_phone_photo.png) |
 
 ## How it is built: one developer, three AIs
 
@@ -15,6 +18,8 @@ I write the story and make every decision. Three AI collaborators work through a
 - **Grok:** created this repository and drafted the first Seollal data set (rules, anomalies, a data loader), now kept in `archive/`. Wrote the storyboard (v0.1–v0.2) and the Godot implementation plan (scene tree, shaders, milestones). Since late November it has run near-daily sessions on its own: designing new anomalies, drafting temporary rule text, checking asset licences and reviewing the code.
 - **Claude:** implemented most of the playable prototype in this repository from the shared plans.
 - **GPT:** second opinions and design review.
+
+Full log with dates: [docs/BUILT_WITH_GROK.md](docs/BUILT_WITH_GROK.md).
 
 AI output stays marked as a proposal until I approve it. All dialogue in the build is temporary; the final text will be mine.
 
