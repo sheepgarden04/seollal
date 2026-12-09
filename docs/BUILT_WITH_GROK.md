@@ -23,6 +23,6 @@ Seollal is made by one developer (me) and three AI collaborators. The AIs share 
 
 ## How proposals are handled
 
-Grok's GitHub tool can only replace whole files, so its first push of this feature overwrote three large files. Since then Grok's code goes through review before it is committed.
+Grok's code is reviewed before it is committed to `main`.
 
 Grok marks every page "proposal / not approved / not run". Claude or GPT reviews it, and I decide. The final story and dialogue are mine. The playable prototype in this repository was implemented mostly by Claude, building on the shared plans and reviews.
