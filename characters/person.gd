@@ -13,6 +13,10 @@ extends Node3D
 @export_enum("short", "long", "bun", "cap", "none") var hair_style := "short"
 @export var seated := false: set = set_seated
 @export var lying := false: set = set_lying
+# Meshy 뼈대 모델 (비어 있으면 기본 도형 사람). 모델은 키 1.7m로 나오므로 model_height로 맞춘다.
+@export_file("*.glb") var model_path := ""
+@export var model_height := 1.7
+@export var model_tint := Color(1, 1, 1)   # 공포 톤: 1보다 작으면 어둡고 탁하게
 
 const STANDING_BODY_Y := 1.05
 const SEATED_BODY_Y := 0.45
@@ -31,6 +35,16 @@ var _look: BoneLook
 const ANIM_IDLE := "Idle_4"   # 정면으로 반듯이 선다 (Meshy 기본 Idle은 몸이 45도 틀어져 있다)
 const ANIM_WALK := "Thoughtful_Walk"
 const ANIM_SIT := "Sit_Cross_Legged_on_Floor"
+# 모델마다 동작 이름이 달라서 있는 것을 고른다 (앞쪽이 우선)
+const IDLE_NAMES := ["Idle_4", "Idle"]
+const WALK_NAMES := ["Thoughtful_Walk", "Casual_Walk", "Walking"]
+const SIT_NAMES := ["Sit_Cross_Legged_on_Floor"]
+const MESHY_HEIGHT := 1.7
+const SIT_DROP := 0.62   # 앉는 동작이 없는 모델은 서 있는 채로 이만큼(키 1.7 기준) 내려 상 뒤에 앉은 것처럼 보이게 한다
+
+var _anim_idle := ANIM_IDLE
+var _anim_walk := ANIM_WALK
+var _anim_sit := ""
 
 
 func _ready() -> void:
@@ -70,6 +84,7 @@ func _ready() -> void:
 			if leg_mesh:
 				leg_mesh.material_override = trousers
 				(leg_mesh.get_node("Shoe") as MeshInstance3D).material_override = shoe_mat
+	_attach_model()
 	_build_hair()
 	_setup_rig()
 	_apply_pose()
@@ -127,6 +142,42 @@ func _build_hair() -> void:
 	hair.add_child(back)
 
 
+# model_path가 있으면 기본 도형을 치우고 뼈대 모델을 붙인다 (할아버지는 씬 생성 때 이미 붙어 있다)
+func _attach_model() -> void:
+	if model_path == "" or has_node("Rig") or not ResourceLoader.exists(model_path):
+		return
+	body.mesh = null
+	for joint in [body.get_node_or_null("ArmL"), body.get_node_or_null("ArmR"), get_node_or_null("Legs/LegL"), get_node_or_null("Legs/LegR")]:
+		if joint and joint.get_node_or_null("Mesh"):
+			joint.get_node("Mesh").free()
+	for n in ["HeadMesh", "Face", "Neck", "Hair"]:
+		if head.get_node_or_null(n):
+			head.get_node(n).free()
+	var rig: Node3D = (load(model_path) as PackedScene).instantiate()
+	rig.name = "Rig"
+	rig.rotation_degrees.y = 180.0   # Meshy 모델은 +Z를 본다. 사람의 앞은 -Z
+	rig.scale = Vector3.ONE * (model_height / MESHY_HEIGHT)
+	add_child(rig)
+	if model_tint != Color(1, 1, 1):
+		for mi in rig.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			for i in m.mesh.get_surface_count():
+				var src := m.get_active_material(i) as BaseMaterial3D
+				if src:
+					var dup := src.duplicate() as BaseMaterial3D
+					dup.albedo_color = src.albedo_color * model_tint
+					m.set_surface_override_material(i, dup)
+	set_meta("has_model", true)
+	set_meta("rigged", true)
+
+
+func _pick_anim(names: Array) -> String:
+	for n in names:
+		if _anim.has_animation(n):
+			return n
+	return ""
+
+
 func _setup_rig() -> void:
 	var rig := get_node_or_null("Rig")
 	if rig == null:
@@ -136,7 +187,10 @@ func _setup_rig() -> void:
 	if players.is_empty() or skeletons.is_empty():
 		return
 	_anim = players[0]
-	for a in [ANIM_IDLE, ANIM_WALK, ANIM_SIT]:
+	_anim_idle = _pick_anim(IDLE_NAMES)
+	_anim_walk = _pick_anim(WALK_NAMES)
+	_anim_sit = _pick_anim(SIT_NAMES)
+	for a in [_anim_idle, _anim_walk, _anim_sit]:
 		if _anim.has_animation(a):
 			_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	_look = BoneLook.new()
@@ -164,7 +218,11 @@ func set_lying(value: bool) -> void:
 
 func _apply_pose() -> void:
 	if _anim:
-		_play(ANIM_SIT if seated else ANIM_IDLE, 0.0 if not is_node_ready() else 0.3)
+		var sit_ok := seated and _anim_sit != ""
+		_play(_anim_sit if sit_ok else _anim_idle, 0.0 if not is_node_ready() else 0.3)
+		var rig := get_node_or_null("Rig") as Node3D
+		if rig and _anim_sit == "":
+			rig.position.y = -SIT_DROP * (model_height / MESHY_HEIGHT) if seated else 0.0
 		hitbox.position.y = 0.0
 		return
 	if lying:
@@ -272,7 +330,7 @@ func walk_to(pos: Vector3, seconds: float) -> void:
 	var t := create_tween()
 	_walk = t
 	set_process(true)
-	_play(ANIM_WALK)
+	_play(_anim_walk)
 	t.tween_property(self, "global_position", flat, seconds)
 	await t.finished
 
@@ -284,7 +342,7 @@ func _process(delta: float) -> void:
 	var walking := _walk != null and _walk.is_valid() and _walk.is_running()
 	if _anim:
 		if not walking:
-			_play(ANIM_SIT if seated else ANIM_IDLE)
+			_play(_anim_sit if seated and _anim_sit != "" else _anim_idle)
 			set_process(false)
 		return
 	if walking:

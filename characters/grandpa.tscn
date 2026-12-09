@@ -7,38 +7,38 @@
 radius = 0.3
 height = 1.75
 
-[node name="Grandpa" type="Node3D" unique_id=1657562267]
+[node name="Grandpa" type="Node3D" unique_id=1290055161]
 script = ExtResource("1_g6bpd")
 metadata/has_model = true
 metadata/rigged = true
 
-[node name="Body" type="MeshInstance3D" parent="." unique_id=926778292]
+[node name="Body" type="MeshInstance3D" parent="." unique_id=799514133]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
-[node name="ArmL" type="Node3D" parent="Body" unique_id=655600733]
+[node name="ArmL" type="Node3D" parent="Body" unique_id=158942005]
 transform = Transform3D(0.9945219, 0.104528464, 0, -0.104528464, 0.9945219, 0, 0, 0, 1, -0.275, 0.44, 0)
 
-[node name="ArmR" type="Node3D" parent="Body" unique_id=328036650]
+[node name="ArmR" type="Node3D" parent="Body" unique_id=928751407]
 transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 0.275, 0.44, 0)
 
-[node name="Legs" type="Node3D" parent="." unique_id=1117247064]
+[node name="Legs" type="Node3D" parent="." unique_id=1558489625]
 
-[node name="LegL" type="Node3D" parent="Legs" unique_id=233930840]
+[node name="LegL" type="Node3D" parent="Legs" unique_id=1378320438]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.69, 0)
 
-[node name="LegR" type="Node3D" parent="Legs" unique_id=1760197081]
+[node name="LegR" type="Node3D" parent="Legs" unique_id=143599569]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.69, 0)
 
-[node name="Head" type="Node3D" parent="." unique_id=824398230]
+[node name="Head" type="Node3D" parent="." unique_id=1023166300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
 
-[node name="Hitbox" type="StaticBody3D" parent="." unique_id=1468602464]
+[node name="Hitbox" type="StaticBody3D" parent="." unique_id=776695835]
 collision_layer = 2
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="Hitbox" unique_id=1586791166]
+[node name="Shape" type="CollisionShape3D" parent="Hitbox" unique_id=379068598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
 shape = SubResource("CapsuleShape3D_cucju")
 
-[node name="Rig" type="Node3D" parent="." unique_id=965674852 instance=ExtResource("2_xsrhx")]
+[node name="Rig" type="Node3D" parent="." unique_id=57381093 instance=ExtResource("2_xsrhx")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)

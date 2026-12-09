@@ -1395,6 +1395,19 @@ const LOOKS := {
 }
 
 
+# Meshy 인물 모델: [경로, 키(m), 색 보정]. 🟡 공포 톤 — 밤 장면에서 너무 깨끗해 보이지 않게 조금 탁하게,
+# 어둠 속의 남자(Figure)는 거의 실루엣만 보이게 아주 어둡게.
+const MODELS := {
+	"Mom": ["res://art/characters/mother/mother.glb", 1.60, Color(0.9, 0.88, 0.86)],
+	"Dad": ["res://art/characters/father/father.glb", 1.74, Color(0.9, 0.88, 0.86)],
+	"Grandma": ["res://art/characters/grandma/grandma.glb", 1.48, Color(0.88, 0.86, 0.84)],
+	"Friend": ["res://art/characters/friend/friend.glb", 1.55, Color(0.92, 0.9, 0.88)],
+	"Chief": ["res://art/characters/village_head/village_head.glb", 1.68, Color(0.85, 0.83, 0.8)],
+	"Ajussi": ["res://art/characters/ajussi/ajussi.glb", 1.72, Color(0.8, 0.78, 0.76)],
+	"Figure": ["res://art/characters/ajussi/ajussi.glb", 1.72, Color(0.12, 0.12, 0.13)],
+}
+
+
 func _style_person(person: Node3D, person_name: String) -> void:
 	var key := person_name
 	if not LOOKS.has(key):
@@ -1403,6 +1416,10 @@ func _style_person(person: Node3D, person_name: String) -> void:
 	person.set("skin_color", look[0])
 	person.set("hair_color", look[1])
 	person.set("hair_style", look[2])
+	if MODELS.has(person_name) and ResourceLoader.exists(MODELS[person_name][0]):
+		person.set("model_path", MODELS[person_name][0])
+		person.set("model_height", MODELS[person_name][1])
+		person.set("model_tint", MODELS[person_name][2])
 
 
 # 말없이 쳐다보는 마을 사람들 (systems/watcher.gd). 위치는 집 마커와 같은 좌표.

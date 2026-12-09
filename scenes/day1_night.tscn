@@ -9,32 +9,38 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="7_2xf5h"]
 [ext_resource type="Script" path="res://scenes/day1_night.gd" id="8_eghty"]
 
-[node name="Day1Night" type="Node3D" unique_id=1064887418]
+[node name="Day1Night" type="Node3D" unique_id=129184725]
 
-[node name="House" type="Node3D" parent="." unique_id=226503050 instance=ExtResource("1_xtj71")]
+[node name="House" type="Node3D" parent="." unique_id=777647942 instance=ExtResource("1_xtj71")]
 script = ExtResource("2_8snsh")
 
-[node name="Characters" type="Node3D" parent="." unique_id=639133707]
+[node name="Characters" type="Node3D" parent="." unique_id=288431410]
 
-[node name="Friend" type="Node3D" parent="Characters" unique_id=1911819507 instance=ExtResource("3_h5qrk")]
+[node name="Friend" type="Node3D" parent="Characters" unique_id=652094015 instance=ExtResource("3_h5qrk")]
 script = ExtResource("4_4g0ay")
 speaker_id = "friend"
 outfit_color = Color(0.3, 0.45, 0.32, 1)
 hair_color = Color(0.09, 0.07, 0.06, 1)
+model_path = "res://art/characters/friend/friend.glb"
+model_height = 1.55
+model_tint = Color(0.92, 0.9, 0.88, 1)
 
-[node name="Man" type="Node3D" parent="Characters" unique_id=1765658277 instance=ExtResource("3_h5qrk")]
+[node name="Man" type="Node3D" parent="Characters" unique_id=571617266 instance=ExtResource("3_h5qrk")]
 script = ExtResource("4_4g0ay")
 outfit_color = Color(0.03, 0.03, 0.03, 1)
 skin_color = Color(0.12, 0.1, 0.09, 1)
 hair_color = Color(0.02, 0.02, 0.02, 1)
+model_path = "res://art/characters/ajussi/ajussi.glb"
+model_height = 1.72
+model_tint = Color(0.12, 0.12, 0.13, 1)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=804706712 instance=ExtResource("5_a2a7p")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1637830333 instance=ExtResource("5_a2a7p")]
 script = ExtResource("6_g8cvr")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=863413693]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=622492103]
 script = ExtResource("7_2xf5h")
 
-[node name="Director" type="Node" parent="." unique_id=818049874 node_paths=PackedStringArray("house", "friend", "man", "player", "hud")]
+[node name="Director" type="Node" parent="." unique_id=436632542 node_paths=PackedStringArray("house", "friend", "man", "player", "hud")]
 script = ExtResource("8_eghty")
 house = NodePath("../House")
 friend = NodePath("../Characters/Friend")
